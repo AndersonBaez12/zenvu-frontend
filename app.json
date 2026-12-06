@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "ZENVU",
+    "slug": "zenvu-frontend",
+    "version": "1.0.0",
+    "scheme": "zenvu",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "co.zenvu.marketplace"
+    },
+    "android": {
+      "package": "co.zenvu.marketplace",
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "ZENVU — Crafted for few",
+      "lang": "es"
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}

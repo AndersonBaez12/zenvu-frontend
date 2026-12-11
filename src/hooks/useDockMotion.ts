@@ -110,7 +110,7 @@ export function useDockMotion(
       }),
       Animated.spring(bagBadgeScale, {
         toValue: 1,
-        ...MOTION_SPRING.microPop,
+        ...MOTION_SPRING.bump,
         useNativeDriver: NATIVE_DRIVER,
       }),
     ]);

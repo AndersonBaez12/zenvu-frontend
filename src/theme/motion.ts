@@ -20,13 +20,25 @@ export const MOTION_DURATION = {
   heroCopyDelay: 20,
   staggerStep: 35,
   staggerMaxItems: 4,
+  progress: 240,
+  countUp: 400,
+  hover: 150,
+  release: 150,
+  banner: 180,
 } as const;
+
+/** `true` bajo Jest: las entradas no animan y el contenido es visible desde el primer render. */
+export const IS_TEST_ENV: boolean =
+  typeof process !== 'undefined' &&
+  typeof process.env.JEST_WORKER_ID === 'string';
 
 export const MOTION_EASING_CSS = {
   easeOutQuint: 'cubic-bezier(0.22, 1, 0.36, 1)',
   easeOutCubic: 'cubic-bezier(0.33, 1, 0.68, 1)',
   easeInQuad: 'cubic-bezier(0.4, 0, 1, 1)',
   easeInOutSine: 'cubic-bezier(0.37, 0, 0.63, 1)',
+  /** Retorno suave con un leve sobrepaso (equivalente CSS del spring `tactileReturn`) */
+  softSpring: 'cubic-bezier(0.34, 1.3, 0.64, 1)',
 } as const;
 
 export const MOTION_EASING = {
@@ -49,6 +61,13 @@ export const MOTION_SPRING = {
     mass: 0.7,
     overshootClamping: false,
   },
+  /** Rebote elástico visible pero corto (insignias, corazón, checks) */
+  bump: {
+    stiffness: 320,
+    damping: 11,
+    mass: 0.8,
+    overshootClamping: false,
+  },
   crispSettle: {
     stiffness: 340,
     damping: 30,
@@ -57,9 +76,43 @@ export const MOTION_SPRING = {
   },
 } as const;
 
+/** Efectos de acción (decoración paralela: la acción ocurre al instante, el efecto nunca la bloquea). */
+export const MOTION_EFFECT = {
+  /** Ráfaga de mini corazones/chispas */
+  burst: 650,
+  burstCount: 7,
+  burstDistance: 30,
+  shake: 320,
+  shakeAmplitude: 6,
+  flash: 650,
+  flashPeak: 0.22,
+  /** Trazo del check dibujado */
+  checkDraw: 320,
+  /** Tiempo que el check de confirmación permanece sobre el botón */
+  confirmHold: 900,
+  /** Deslizamiento vertical de números al cambiar */
+  slide: 180,
+  slideOffset: 10,
+  bump: 1.3,
+  /** Pulso continuo del paso actual del seguimiento */
+  pulse: 1400,
+  pulseScale: 1.12,
+  indicator: 220,
+  /** Retraso entre estrellas encendidas en cascada */
+  starCascade: 40,
+  lineDraw: 360,
+  /** Salida de una fila quitada: desliza 24px y pliega la altura */
+  remove: 220,
+  removeSlide: 24,
+} as const;
+
 export const MOTION_SCALE = {
+  rowPress: 0.99,
   cardPress: 0.98,
   buttonPress: 0.97,
+  selectPop: 1.05,
+  /** Zoom sutil de la foto de producto al pasar el cursor (web) */
+  mediaHover: 1.03,
   tilePress: 0.96,
   iconPress: 0.95,
   iconHover: 1.04,
@@ -74,6 +127,9 @@ export const MOTION_SCALE = {
 
 export const MOTION_OFFSET = {
   cardEnterY: 8,
+  /** Tarjeta de producto: sube 3px en hover */
+  productHoverY: -3,
+  bannerEnterY: -14,
   cardHoverY: -2,
   heroSlideX: 10,
   ctaArrowHoverX: 2,
@@ -156,6 +212,53 @@ export function getWebTransitionStyle(
     transitionDuration: `${durationMs}ms`,
     transitionTimingFunction: easingCss,
   };
+  return style;
+}
+
+/**
+ * Feedback de pulsación para `Pressable` (escala leve + opacidad, `100ms easeOutCubic` en web).
+ * Con `reduceMotion` solo cambia la opacidad, sin transición ni escala.
+ */
+export function getPressFeedbackStyle(
+  pressed: boolean,
+  reduceMotion: boolean,
+  scale: number = MOTION_SCALE.buttonPress,
+  hovered = false,
+  hoverKind: 'lift' | 'highlight' = 'lift',
+): ViewStyle {
+  const web: WebTransitionCssStyle & { readonly cursor?: string } =
+    Platform.OS === 'web' ? { cursor: 'pointer' } : {};
+  if (reduceMotion) {
+    return pressed ? { ...web, opacity: 0.85 } : web;
+  }
+  // Pulsar: rápido y marcado; soltar: retorno suave con leve sobrepaso (estilo spring).
+  const transition = getWebTransitionStyle(
+    ['transform', 'opacity', 'box-shadow', 'background-color', 'border-color'],
+    pressed ? MOTION_DURATION.press : hovered ? MOTION_DURATION.hover : MOTION_DURATION.release,
+    pressed ? MOTION_EASING_CSS.easeOutCubic : MOTION_EASING_CSS.softSpring,
+    reduceMotion,
+  );
+  if (pressed) {
+    return { ...web, ...transition, opacity: 0.92, transform: [{ scale }] };
+  }
+  if (hovered) {
+    // Filas: resalte de fondo suave sin movimiento. Chips, tarjetas y botones: elevación de 2px.
+    return hoverKind === 'highlight'
+      ? { ...web, ...transition, backgroundColor: HOVER_HIGHLIGHT_COLOR }
+      : { ...web, ...getHoverLiftStyle(), ...transition, transform: [{ translateY: MOTION_OFFSET.cardHoverY }] };
+  }
+  return { ...web, ...transition };
+}
+
+/** Gris neutro translúcido: se lee igual sobre superficies claras y oscuras. */
+export const HOVER_HIGHLIGHT_COLOR = 'rgba(127, 127, 127, 0.10)';
+
+/** Sombra algo más fuerte al elevar 2px en hover (solo web). */
+export function getHoverLiftStyle(): ViewStyle {
+  if (Platform.OS !== 'web') {
+    return {};
+  }
+  const style: ViewStyle = { boxShadow: '0 6px 16px rgba(27, 27, 25, 0.12)' };
   return style;
 }
 

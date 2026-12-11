@@ -48,7 +48,7 @@ export function useFavoritePop(
           }),
           Animated.spring(scaleAnim, {
             toValue: 1,
-            ...MOTION_SPRING.microPop,
+            ...MOTION_SPRING.bump,
             useNativeDriver: NATIVE_DRIVER,
           }),
         ])

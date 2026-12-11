@@ -130,7 +130,7 @@ Usado en **P01 (`FeaturedOffersSection`)** y **P02 (`P02CatalogScreen`)**.
 
 | Interacción / Estado | Propiedades animadas (GPU) | Timing / Física | Comportamiento `reduceMotion: true` |
 | :--- | :--- | :--- | :--- |
-| **Entrada escalonada** (prop opcional `entranceIndex?: number`) | `opacity: 0 -> 1`<br>`translateY: 8 -> 0` | `220ms` (`MOTION_DURATION.normal`)<br>`easeOutQuint`<br>Stagger: `35ms × min(index, 3)` (máx. 4 ítems: `0, 35, 70, 105ms`; `index >= 4` entra sin delay adicional o `105ms` tope, nunca `> 105ms`) | Montaje directo (`opacity: 1`, `translateY: 0`, `0ms`) |
+| **Entrada** (prop `entranceIndex?: number`, sin efecto) | Retirada: el contenido nunca espera a una animación | — | — |
 | **Press táctil en tarjeta** | `scale: 1 -> 0.98`<br>`opacity: 1 -> 0.94` | Entrada: `100ms` (`easeOutCubic`)<br>Salida: `160ms` (`easeOutCubic`) | Sin `scale`; solo `opacity: 0.88` instantáneo |
 | **Hover desktop (web)** | Sobre la imagen del producto flotante (`isFloatingCutout`): `translateY: 0 -> -2px`<br>Sobre `contactShadow`: `scaleX: 1 -> 1.06` + `opacity: 1 -> 0.72`<br>Sobre el borde de `SurfaceCard`: transición sutil hacia `--border-interactive` al 55% | `160ms` (`easeOutCubic`) vía CSS transition en web | Sin `translateY` ni `scaleX`; solo cambio inmediato de color de borde |
 | **Botón favorito — Press** | `scale: 1 -> 0.92`<br>`opacity: 1 -> 0.82` | `100ms` (`easeOutCubic`) | Sin `scale`; `opacity: 0.80` instantáneo |
@@ -138,7 +138,7 @@ Usado en **P01 (`FeaturedOffersSection`)** y **P02 (`P02CatalogScreen`)**.
 | **Botón favorito — Toggle OFF (`true -> false`)** | Micro-descarga contenida: `scale: 1 -> 0.92 -> 1` | `140ms` total (`easeOutCubic`) | Cambio instantáneo a icono `heart` outline |
 
 > **Nota crítica de implementación (`ProductCard`):**
-> - La entrada escalonada se dispara **solo en el montaje inicial** (o cuando cambia la `key` por cambio de filtro real), jamás al pulsar el corazón favorito ni al enfocar por teclado.
+> - **Regla global:** el contenido (pantallas, tarjetas, listas, filas) aparece de inmediato; solo se anima la respuesta a una acción (pulsación y hover ≤ 150 ms, pop de selección `1.05 -> 1`, barras de progreso `240 ms`, conteo de KPI de P10/P30 `400 ms`) y los avisos que aparecen por un evento (deslizan `14px` desde arriba, `180 ms`). Pulsación: botón `0.97`, tarjeta `0.98`, fila `0.99`. Hover web: elevación `2px` con sombra en botones/chips/tarjetas y resalte de fondo en filas y dock.
 > - La animación del corazón vive exclusivamente en un `<Animated.View>` interno alrededor del `<Icon name={isFavorite ? 'heart-filled' : 'heart'} />`, sin tocar el área táctil `44×44` del `<Pressable>` ni provocar recorte del anillo de foco.
 
 ---
@@ -223,6 +223,30 @@ Archivos: `src/screens/p02a-product-detail/components/ProductMediaStage.tsx` y `
 | **`ProductMediaStage` — Miniaturas (`thumbButton`)** | Press táctil / Hover web / Selección | Press: `scale: 1 -> 0.96` (`100ms`)<br>Hover web (no seleccionada): `opacity: 0.88` + borde sutil<br>Activa: transición de `border-color` (`160ms`) | `100ms` press / `160ms` estado | Sin `scale`; cambio directo de borde |
 | **`ProductMediaStage` — Botón favorito** | Press y toggle ON/OFF | Idéntica coreografía que `ProductCard`: press `scale(0.92)` (`100ms`); toggle ON **micro-pop `1 -> 1.18 -> 1`** (`180ms`); toggle OFF `1 -> 0.92 -> 1` (`140ms`) | `180ms` pop / `140ms` off | Cambio instantáneo de icono |
 | **`GuestPurchaseCard` — CTA `Iniciar sesión para comprar`** | Press táctil y hover web | Hereda `Button` (`variant="primary"`, `fullWidth`): press **`scale(0.97)`** (`100ms`) + retorno `160ms` (`easeOutCubic`). Si `disabled` (`Agotado`), `scale: 1` inmóvil sin respuesta táctil engañosa | `100ms` in / `160ms` out | `scale: 1`, `opacity: 0.85` en press |
+
+---
+
+## 3.9 Catálogo de efectos de acción (`src/components/ui/Effects.tsx`)
+
+Decoración paralela a una acción del usuario: la acción ocurre al instante y el efecto (300–900 ms) nunca la bloquea ni retrasa contenido. Con `reduceMotion` o bajo Jest no hay partículas, movimiento ni timers. Constantes en `MOTION_EFFECT` (`src/theme/motion.ts`).
+
+| Efecto | Dónde se usa | Qué hace |
+| :--- | :--- | :--- |
+| `Burst` | `ProductFavoriteButton` (tarjeta, galería, detalle) | Al marcar favorito: pop con rebote (`MOTION_SPRING.bump`) y 7 mini corazones en abanico hacia arriba (650 ms). Al quitar: solo encogimiento suave |
+| `SlideOnChange` (`bump`) | Contador de bolsa en `BuyerHeader` y `DockTabButton`, `QuantityStepper` | El número entra en vertical (sube = desde abajo) y la insignia rebota `1.3 -> 1` |
+| `DrawCheck` | `Button` con `confirmOnPress` ("Añadido" ~900 ms), `CheckRow`, `RegisterStepComplete` | Check que se dibuja con `strokeDashoffset` (320 ms) |
+| `Shake` | `GlassTextField` al aparecer un error nuevo | 3 oscilaciones horizontales, 320 ms |
+| `FlashHighlight` / `FlashWhen` | `NotificationList` al marcar leída | Destello suave de acento (650 ms) |
+| `BurstOnMount` | Confirmación final de P03B | Chispas (rombos y rayitas) una sola vez |
+| `Pulse` | Paso actual de P15 | Pulso continuo `1 -> 1.12` (1400 ms), solo ese marcador |
+| Indicador deslizante | `SegmentedTabs` | La píldora de selección se desplaza entre pestañas (220 ms, `translateX`) |
+| `PopIn` (`burst`) | Avisos de éxito (comprador/auth), cupón aplicado (P12A), verificaciones de P12C/P14A, "Enlace copiado" | Check con pop y chispas pequeñas |
+| `PopWhenActive` | `ReviewForm` (P12) | Estrellas que se encienden en cascada de 40 ms con pop |
+| `ExitRow` + `useExitList` | Quitar del carrito (P12A) y favoritos (P13) | La fila se desliza 24 px y pliega su altura (220 ms); el borrado real corre al terminar (de inmediato con reduce-motion/Jest) |
+| `FlashOnChange` | Filas de P31 y P31C | Destello verde suave al cambiar stock o visibilidad |
+| `DrawLine` | Seguimiento P15 | La línea del paso completado se dibuja al avanzar el estado |
+| `Shake` | `GlassTextField` (incluye cupón inválido de P12A) y `AuthTextField` | Temblor al aparecer un error nuevo |
+| Hover web | `ProductCard`, `Button` (`hoverEffect="highlight"` en sidebars) | Tarjeta sube 3 px y la foto escala 1.03; ítems de sidebar solo resaltan el fondo |
 
 ---
 

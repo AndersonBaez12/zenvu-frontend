@@ -30,6 +30,13 @@ describe('Sistema de motion ZENVU (docs/MOTION.md)', () => {
 
     expect(MOTION_SCALE.cardPress).toBe(0.98);
     expect(MOTION_SCALE.buttonPress).toBe(0.97);
+    expect(MOTION_SCALE.rowPress).toBe(0.99);
+    expect(MOTION_SCALE.selectPop).toBe(1.05);
+    expect(MOTION_DURATION.hover).toBe(150);
+    expect(MOTION_DURATION.release).toBe(150);
+    expect(MOTION_DURATION.banner).toBe(180);
+    expect(MOTION_DURATION.countUp).toBe(400);
+    expect(MOTION_DURATION.progress).toBe(240);
     expect(MOTION_SCALE.heartPop).toBe(1.18);
     expect(MOTION_SCALE.badgePop).toBe(1.22);
     expect(MOTION_OFFSET.cardEnterY).toBe(8);

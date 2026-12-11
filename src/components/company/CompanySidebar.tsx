@@ -48,7 +48,7 @@ export function CompanySidebar({ activeScreen, collapsed, onNavigate }: CompanyS
   const current = PARENT_SCREEN[activeScreen] ?? activeScreen;
   return <View testID="company-sidebar" role={Platform.OS === 'web' ? 'navigation' : undefined} accessibilityLabel="Navegación de empresa" style={[styles.sidebar, collapsed ? styles.collapsed : null, { backgroundColor: colors.bgSurface, borderColor: sidebarBorder, borderWidth: components.borderWidth }]}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.items, collapsed ? styles.itemsCollapsed : null]}>
-    {NAVIGATION.map((item) => <Button key={item.id} testID={`company-sidebar-${item.id}`} variant={current === item.id ? 'secondary' : 'ghost'} isPressed={current === item.id} accessibilityLabel={item.label} label={collapsed ? undefined : item.label} leadingIcon={<CompanyNavIcon name={item.icon} />} onPress={() => onNavigate(item.id)} style={styles.navButton} />)}
+    {NAVIGATION.map((item) => <Button key={item.id} testID={`company-sidebar-${item.id}`} variant={current === item.id ? 'secondary' : 'ghost'} isPressed={current === item.id} accessibilityLabel={item.label} label={collapsed ? undefined : item.label} leadingIcon={<CompanyNavIcon name={item.icon} />} onPress={() => onNavigate(item.id)} hoverEffect="highlight" style={styles.navButton} />)}
     </ScrollView>
   </View>;
 }

@@ -13,6 +13,7 @@ import type { RoleDockTab } from '../navigation/RoleDock';
 import { ScreenContainer } from '../navigation/ScreenContainer';
 import { WorkspaceTopbar } from '../navigation/WorkspaceTopbar';
 import { Button } from '../ui/Button';
+import { Reveal } from '../ui/Reveal';
 
 /** `companies` no tiene pestaña propia: se abre con el botón Z. */
 export type AdminDockTab = 'dashboard' | 'users' | 'categories' | 'audit' | 'companies';
@@ -85,15 +86,17 @@ export function AdminWorkspaceShell({ children, activeScreen, title, notice, onS
         {!responsive.showBottomDock ? (
           <View testID="admin-sidebar" role={Platform.OS === 'web' ? 'navigation' : undefined} accessibilityLabel="Navegación de administración" style={[styles.sidebar, collapsed ? styles.collapsed : null, { backgroundColor: colors.bgSurface, borderColor: isHighContrast ? colors.borderInteractive : isDark ? colors.borderSubtle : colors.divider, borderWidth: components.borderWidth }]}>
             {SIDEBAR.map((item) => (
-              <Button key={item.tab} testID={`admin-sidebar-${item.tab}`} variant={section === item.tab ? 'secondary' : 'ghost'} isPressed={section === item.tab} accessibilityLabel={item.label} label={collapsed ? undefined : item.label} leadingIcon={<Icon name={item.icon} size={18} color={colors.accentIcon} />} onPress={() => onSelectTab(item.tab)} style={styles.navButton} />
+              <Button key={item.tab} testID={`admin-sidebar-${item.tab}`} variant={section === item.tab ? 'secondary' : 'ghost'} isPressed={section === item.tab} accessibilityLabel={item.label} label={collapsed ? undefined : item.label} leadingIcon={<Icon name={item.icon} size={18} color={colors.accentIcon} />} onPress={() => onSelectTab(item.tab)} hoverEffect="highlight" style={styles.navButton} />
             ))}
           </View>
         ) : null}
         <View style={styles.mainColumn}>
           {notice ? (
-            <View testID="admin-notice" role={Platform.OS === 'web' ? 'status' : undefined} accessibilityLiveRegion="polite" style={[styles.notice, { backgroundColor: colors.bgSubtle, borderColor: colors.borderSubtle, borderWidth: components.borderWidth }]}>
-              <Text style={[typography.micro, { color: colors.textPrimary }]}>{notice}</Text>
-            </View>
+            <Reveal resetKey={notice}>
+              <View testID="admin-notice" role={Platform.OS === 'web' ? 'status' : undefined} accessibilityLiveRegion="polite" style={[styles.notice, { backgroundColor: colors.bgSubtle, borderColor: colors.borderSubtle, borderWidth: components.borderWidth }]}>
+                <Text style={[typography.micro, { color: colors.textPrimary }]}>{notice}</Text>
+              </View>
+            </Reveal>
           ) : null}
           <ScrollView key={activeScreen} testID="admin-scroll" style={webScrollPaddingStyle} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.scrollContent, responsive.showBottomDock ? { paddingBottom: 120 + insets.bottom } : null]}>
             <View style={styles.page}>{children}</View>

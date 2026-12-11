@@ -4,6 +4,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { RADII, TOUCH_TARGETS } from '../../theme/tokens';
 import { TABULAR_NUMS_STYLE } from '../../theme/typography';
 import { Button } from '../ui/Button';
+import { SlideOnChange } from '../ui/Effects';
 import { BuyerIcon } from './BuyerIcons';
 
 export interface QuantityStepperProps {
@@ -47,7 +48,9 @@ export function QuantityStepper({ value, max, onChange, disabled = false, testID
           leadingIcon={<BuyerIcon name="minus" color={colors.textPrimary} />}
           style={styles.stepButton}
         />
-        <Text testID={`${testID}-value`} accessibilityLiveRegion="polite" {...webTabProps} style={[typography.bodyDense, styles.value, { color: colors.textPrimary }, TABULAR_NUMS_STYLE]}>{safeValue}</Text>
+        <SlideOnChange value={safeValue}>
+          <Text testID={`${testID}-value`} accessibilityLiveRegion="polite" {...webTabProps} style={[typography.bodyDense, styles.value, { color: colors.textPrimary }, TABULAR_NUMS_STYLE]}>{safeValue}</Text>
+        </SlideOnChange>
         <Button
           variant="icon"
           testID={`${testID}-increase`}

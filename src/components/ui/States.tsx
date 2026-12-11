@@ -5,6 +5,7 @@ import { RADII, SPACING } from '../../theme/tokens';
 import type { IconName } from '../icons/Icons';
 import { Icon } from '../icons/Icons';
 import { Button } from './Button';
+import { Reveal } from './Reveal';
 import { SurfaceCard } from './SurfaceCard';
 
 export {
@@ -178,6 +179,7 @@ export function OfflineBanner({
   const { colors, components, typography } = useTheme();
 
   return (
+    <Reveal>
     <View
       testID={testID}
       role={Platform.OS === 'web' ? 'status' : undefined}
@@ -213,6 +215,7 @@ export function OfflineBanner({
         />
       ) : null}
     </View>
+    </Reveal>
   );
 }
 

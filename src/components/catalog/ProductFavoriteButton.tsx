@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { GestureResponderEvent, StyleProp, ViewStyle } from 'react-native';
 import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useFavoritePop } from '../../hooks/useFavoritePop';
@@ -12,6 +12,7 @@ import {
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII, TOUCH_TARGETS } from '../../theme/tokens';
 import { Icon } from '../icons/Icons';
+import { Burst } from '../ui/Effects';
 
 export interface ProductFavoriteButtonProps {
   readonly productName: string;
@@ -43,6 +44,17 @@ export function ProductFavoriteButton({
   const { colors, components, reduceMotion } = useTheme();
   const [isFocused, setIsFocused] = useState<boolean>(false);
   const popScale = useFavoritePop(isFavorite, reduceMotion);
+  const [burstCount, setBurstCount] = useState<number>(0);
+  const prevFavoriteRef = useRef<boolean>(isFavorite);
+
+  // Ráfaga de mini corazones solo al activar; al quitar, solo el encogimiento suave del corazón.
+  useEffect(() => {
+    const wasFavorite = prevFavoriteRef.current;
+    prevFavoriteRef.current = isFavorite;
+    if (isFavorite && !wasFavorite) {
+      setBurstCount((count) => count + 1);
+    }
+  }, [isFavorite]);
 
   const webAria = Platform.OS === 'web' ? { 'aria-pressed': isFavorite } : {};
   const pressTransition = getWebTransitionStyle(
@@ -110,6 +122,7 @@ export function ProductFavoriteButton({
           />
         </View>
       </Animated.View>
+      <Burst fire={burstCount} kind="hearts" />
     </Pressable>
   );
 }

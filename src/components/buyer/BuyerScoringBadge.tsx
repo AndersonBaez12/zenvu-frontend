@@ -8,6 +8,7 @@ import type { BuyerScoringSummary } from '../../types/buyer';
 import { AccessibleModal } from '../ui/AccessibleModal';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
+import { ProgressFill } from '../ui/Reveal';
 import { Icon } from '../icons/Icons';
 import { BuyerIcon } from './BuyerIcons';
 
@@ -59,7 +60,7 @@ export function BuyerScoringBadge({ scoring, testID = 'buyer-scoring' }: BuyerSc
         accessibilityLabel={`Tu reputación: ${safeScore.toFixed(2)} de 5.00`}
         style={[styles.progressTrack, { backgroundColor: colors.bgSubtle, borderColor: colors.borderSubtle, borderWidth: components.borderWidth }]}
       >
-        <View style={[styles.progressFill, { width: `${(safeScore / 5) * 100}%`, backgroundColor: isHighContrast ? colors.accentIcon : colors.accentBg }]} />
+        <ProgressFill percent={(safeScore / 5) * 100} style={[styles.progressFill, { backgroundColor: isHighContrast ? colors.accentIcon : colors.accentBg }]} />
       </View>
       <View style={styles.scaleRow}>
         <Text style={[typography.micro, { color: colors.textSecondary }, TABULAR_NUMS_STYLE]}>0.00</Text>

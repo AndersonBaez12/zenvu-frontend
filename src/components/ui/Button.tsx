@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type {
   GestureResponderEvent,
   Insets,
@@ -17,14 +17,19 @@ import {
 } from 'react-native';
 import { getWebFocusRingStyle } from '../../theme/focus';
 import {
+  getHoverLiftStyle,
   getWebTransitionStyle,
+  HOVER_HIGHLIGHT_COLOR,
+  IS_TEST_ENV,
   MOTION_DURATION,
   MOTION_EASING_CSS,
+  MOTION_EFFECT,
   MOTION_OFFSET,
   MOTION_SCALE,
 } from '../../theme/motion';
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII, TOUCH_TARGETS } from '../../theme/tokens';
+import { DrawCheck } from './Effects';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'icon';
 
@@ -49,6 +54,12 @@ export interface ButtonProps {
   readonly isPressed?: boolean;
   /** Desliza sutilmente `trailingIcon` (+2px) en hover web (ej. CTA `Ver →` del Hero) */
   readonly animateTrailingArrowOnHover?: boolean;
+  /** Tras pulsar, muestra un check dibujado sobre el botón (~900 ms). La acción ocurre al instante. */
+  readonly confirmOnPress?: boolean;
+  /** Texto breve junto al check mientras dura la confirmación (p. ej. "Añadido"). */
+  readonly confirmLabel?: string;
+  /** `highlight`: en hover solo resalta el fondo, sin elevar (ítems de menú lateral). */
+  readonly hoverEffect?: 'lift' | 'highlight';
   readonly hitSlop?: Insets;
   readonly style?: StyleProp<ViewStyle>;
   readonly textStyle?: StyleProp<TextStyle>;
@@ -71,6 +82,9 @@ export function Button({
   accessibilityHint,
   isPressed,
   animateTrailingArrowOnHover = false,
+  confirmOnPress = false,
+  confirmLabel,
+  hoverEffect = 'lift',
   hitSlop,
   style,
   textStyle,
@@ -87,6 +101,33 @@ export function Button({
   } = useTheme();
   const [isFocused, setIsFocused] = useState<boolean>(false);
   const [isHovered, setIsHovered] = useState<boolean>(false);
+  const [isConfirmed, setIsConfirmed] = useState<boolean>(false);
+  const confirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (confirmTimerRef.current !== null) {
+        clearTimeout(confirmTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  const handlePress = (event: GestureResponderEvent): void => {
+    onPress?.(event);
+    // Decoración paralela: nunca en pruebas ni con movimiento reducido (sin timers pendientes).
+    if (!confirmOnPress || reduceMotion || IS_TEST_ENV) {
+      return;
+    }
+    if (confirmTimerRef.current !== null) {
+      clearTimeout(confirmTimerRef.current);
+    }
+    setIsConfirmed(true);
+    confirmTimerRef.current = setTimeout(() => {
+      confirmTimerRef.current = null;
+      setIsConfirmed(false);
+    }, MOTION_EFFECT.confirmHold);
+  };
 
   const isDisabled = disabled || isSubmitting;
 
@@ -171,12 +212,22 @@ export function Button({
     variant === 'icon' && isHovered && !isDisabled && !reduceMotion
       ? MOTION_SCALE.iconHover
       : 1;
+  // Soltar/salir de hover: retorno suave con leve sobrepaso (equivalente CSS de `tactileReturn`).
   const webTransition = getWebTransitionStyle(
-    ['transform', 'opacity', 'background-color', 'border-color'],
-    MOTION_DURATION.fast,
-    MOTION_EASING_CSS.easeOutCubic,
+    ['transform', 'opacity', 'background-color', 'border-color', 'box-shadow'],
+    isHovered ? MOTION_DURATION.hover : MOTION_DURATION.release,
+    isHovered ? MOTION_EASING_CSS.easeOutCubic : MOTION_EASING_CSS.softSpring,
     reduceMotion,
   );
+  const isHoveredActive = isHovered && !isDisabled && !reduceMotion;
+  const isLifted = isHoveredActive && hoverEffect === 'lift';
+  const webHoverStyle: ViewStyle = Platform.OS === 'web' && !isDisabled
+    ? {
+        ...(isLifted && variant !== 'secondary' ? getHoverLiftStyle() : {}),
+        ...(isHoveredActive && hoverEffect === 'highlight' ? { backgroundColor: HOVER_HIGHLIGHT_COLOR } : {}),
+        ...({ cursor: 'pointer' } as ViewStyle),
+      }
+    : {};
   const webPressTransition = getWebTransitionStyle(
     ['transform', 'opacity'],
     MOTION_DURATION.press,
@@ -193,7 +244,7 @@ export function Button({
   return (
     <Pressable
       testID={testID}
-      onPress={isDisabled ? undefined : onPress}
+      onPress={isDisabled ? undefined : confirmOnPress ? handlePress : onPress}
       disabled={isDisabled}
       hitSlop={hitSlop}
       onFocus={() => setIsFocused(true)}
@@ -228,8 +279,11 @@ export function Button({
           transform:
             pressed && !isDisabled && !reduceMotion
               ? [{ scale: pressScale }]
-              : [{ scale: hoverScale }],
+              : isLifted
+                ? [{ translateY: MOTION_OFFSET.cardHoverY }, { scale: hoverScale }]
+                : [{ scale: hoverScale }],
         },
+        webHoverStyle,
         pressed ? webPressTransition : webTransition,
         variant === 'icon' ? components.elevation.headerButton : null,
         webSecondaryGlass,
@@ -244,7 +298,7 @@ export function Button({
           color={textColor}
         />
       ) : (
-        <View style={styles.innerRow}>
+        <View style={[styles.innerRow, isConfirmed ? styles.hiddenWhileConfirmed : null]}>
           {leadingIcon ? <View style={styles.iconSlot}>{leadingIcon}</View> : null}
           {label ? (
             <Text
@@ -276,6 +330,16 @@ export function Button({
           ) : null}
         </View>
       )}
+      {isConfirmed ? (
+        <View pointerEvents="none" style={styles.confirmLayer}>
+          <DrawCheck size={20} color={textColor} />
+          {confirmLabel ? (
+            <Text style={[typography.bodyDense, styles.label, { color: textColor }]}>
+              {confirmLabel}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -306,6 +370,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     flexShrink: 1,
+  },
+  /** El contenido original sigue en el árbol (accesible y medible); solo se oculta mientras dura el check. */
+  hiddenWhileConfirmed: {
+    opacity: 0,
+  },
+  confirmLayer: {
+    ...StyleSheet.absoluteFillObject,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
   },
   iconSlot: {
     alignItems: 'center',

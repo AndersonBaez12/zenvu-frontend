@@ -3,6 +3,7 @@ import type { PressableProps, SwitchProps } from 'react-native';
 import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { PRIMITIVE_COLORS, RADII, SPACING, TOUCH_TARGETS } from '../../theme/tokens';
+import { SelectPop } from './Reveal';
 
 interface WebSwitchProps extends SwitchProps {
   readonly activeThumbColor?: string;
@@ -88,6 +89,7 @@ export function SwitchSettingRow({
       </Pressable>
 
       <View style={styles.switchControlWrap}>
+        <SelectPop selected={value}>
         <TypedSwitch
           testID={switchTestID}
           accessibilityLabel={accessibilityLabel}
@@ -103,6 +105,7 @@ export function SwitchSettingRow({
           thumbColor={thumbColor}
           {...webSwitchProps}
         />
+        </SelectPop>
       </View>
     </View>
   );

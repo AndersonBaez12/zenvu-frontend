@@ -110,6 +110,8 @@ export function BuyerProductCard({
             accessibilityLabel={compact ? `Añadir ${product.name} al carrito` : undefined}
             disabled={product.stockAvailable === 0 || isOffline}
             isSubmitting={isSubmitting}
+            confirmOnPress
+            confirmLabel={compact ? undefined : 'Añadido'}
             onPress={() => onAddToCart(product.id)}
             leadingIcon={cartQuantity > 0 ? <Icon name="check" size={15} color={colors.accentIcon} /> : undefined}
             style={styles.addButton}

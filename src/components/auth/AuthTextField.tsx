@@ -14,6 +14,7 @@ import {
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII, TOUCH_TARGETS } from '../../theme/tokens';
 import { Icon } from '../icons/Icons';
+import { Shake } from '../ui/Effects';
 import { AuthIcon, isAuthIconName, type AuthIconName } from './AuthIcons';
 
 export interface AuthTextFieldProps {
@@ -121,6 +122,16 @@ export function AuthTextField({
 
   const isDisabled = disabled || !editable;
   const hasError = Boolean(error);
+  const [shakeCount, setShakeCount] = useState<number>(0);
+  const prevErrorRef = useRef<string | null | undefined>(error);
+
+  // Temblor corto cuando aparece un error nuevo (no al montar con un error ya presente).
+  useEffect(() => {
+    if (error && error !== prevErrorRef.current) {
+      setShakeCount((count) => count + 1);
+    }
+    prevErrorRef.current = error;
+  }, [error]);
   const hasPasswordToggle = secureTextEntry && showPasswordToggle;
 
   useEffect(() => {
@@ -193,6 +204,7 @@ export function AuthTextField({
         {label}
       </Text>
 
+      <Shake fire={shakeCount}>
       <View
         style={[
           styles.inputBox,
@@ -271,6 +283,7 @@ export function AuthTextField({
           </Pressable>
         ) : null}
       </View>
+      </Shake>
 
       {hasError ? (
         <Animated.View

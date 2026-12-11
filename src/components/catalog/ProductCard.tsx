@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import type { GestureResponderEvent, StyleProp, ViewStyle } from 'react-native';
 import {
-  Animated,
   Platform,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { useCardEntrance } from '../../hooks/useCardEntrance';
 import { useResponsive } from '../../hooks/useResponsive';
 import { getWebFocusRingStyle } from '../../theme/focus';
 import {
@@ -43,7 +41,7 @@ export interface ProductCardProps {
   readonly aspectRatio?: Extract<MediaAspectRatio, '4/3' | '16/10'>;
   /** Compacta el título a 1 línea uniforme (usado en P01 móvil para alinear 2.ª fila detrás del dock) */
   readonly singleLineTitle?: boolean;
-  /** Índice opcional para entrada escalonada sutil (máx. 4 ítems: 0, 35, 70, 105ms) */
+  /** Sin efecto: se conserva por compatibilidad (la entrada animada se retiró). */
   readonly entranceIndex?: number;
   readonly style?: StyleProp<ViewStyle>;
   readonly testID?: string;
@@ -62,7 +60,6 @@ export function ProductCard({
   onToggleFavorite,
   aspectRatio = '4/3',
   singleLineTitle = false,
-  entranceIndex,
   style,
   testID,
 }: ProductCardProps): React.JSX.Element {
@@ -70,8 +67,6 @@ export function ProductCard({
   const responsive = useResponsive();
   const [isCardFocused, setIsCardFocused] = useState<boolean>(false);
   const [isCardHovered, setIsCardHovered] = useState<boolean>(false);
-
-  const entrance = useCardEntrance(entranceIndex, reduceMotion);
 
   const scale = createTypographyScale(accessibility.fontScaleMultiplier, {
     readingMode: accessibility.readingMode,
@@ -118,15 +113,13 @@ export function ProductCard({
     reduceMotion,
   );
   const hoverLiftActive = isCardHovered && isFloatingCutout && !reduceMotion;
+  const webPointerStyle: ViewStyle | undefined =
+    Platform.OS === 'web' ? ({ cursor: 'pointer' } as ViewStyle) : undefined;
 
   return (
-    <Animated.View
+    <View
       style={[
         styles.focusOuterShell,
-        {
-          opacity: entrance.opacity,
-          transform: [{ translateY: entrance.translateY }],
-        },
         getWebFocusRingStyle(isCardFocused, colors.focusRing),
         style,
       ]}
@@ -158,9 +151,12 @@ export function ProductCard({
                 transform:
                   pressed && !reduceMotion
                     ? [{ scale: MOTION_SCALE.cardPress }]
-                    : [{ scale: 1 }],
+                    : isCardHovered && !reduceMotion
+                      ? [{ translateY: MOTION_OFFSET.productHoverY }]
+                      : [{ scale: 1 }],
               },
               pressed ? cardPressTransition : cardTransition,
+              webPointerStyle,
             ]}
           >
             <View
@@ -186,8 +182,13 @@ export function ProductCard({
                 style={[
                   styles.imageLiftWrap,
                   cardTransition,
-                  hoverLiftActive
-                    ? { transform: [{ translateY: MOTION_OFFSET.cardHoverY }] }
+                  isCardHovered && !reduceMotion
+                    ? {
+                        transform: [
+                          { translateY: hoverLiftActive ? MOTION_OFFSET.cardHoverY : 0 },
+                          { scale: MOTION_SCALE.mediaHover },
+                        ],
+                      }
                     : null,
                 ]}
               >
@@ -302,7 +303,7 @@ export function ProductCard({
           />
         </View>
       </SurfaceCard>
-    </Animated.View>
+    </View>
   );
 }
 

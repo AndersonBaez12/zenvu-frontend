@@ -1,10 +1,11 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { SPACING } from '../../theme/tokens';
+import { RADII, SPACING } from '../../theme/tokens';
 import type { AppNotification } from '../../types/notification';
 import type { UiAsyncState } from '../../types/ui';
 import { eventDayLabel, eventTimeLabel } from '../../utils/adminDates';
+import { FlashWhen } from './Effects';
 import { PageHeading } from './FormParts';
 import { ListCard, PressableRow, StatusPill, TextAction } from './ListParts';
 import { EmptyState, ErrorState, OfflineBanner, Skeleton } from './States';
@@ -40,6 +41,7 @@ export function NotificationList({ testID, uiState, notifications, now, onMarkRe
               <Text style={[typography.micro, { color: colors.textSecondary }]}>{eventDayLabel(item.createdAtIso, now)} · {eventTimeLabel(item.createdAtIso)}</Text>
             </View>
             {item.isRead ? null : <StatusPill label="Nueva" tone="ok" />}
+            <FlashWhen active={item.isRead} borderRadius={RADII.md} />
           </PressableRow>
         ))}
       </ListCard>

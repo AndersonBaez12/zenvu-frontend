@@ -17,8 +17,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { MODAL_SCRIM, RADII, SPACING } from '../../theme/tokens';
 import { Icon } from '../icons/Icons';
 import { Button } from './Button';
-import { useWebModalFocusTrap } from './modalFocusTrap';
-import { SurfaceCard } from './SurfaceCard';
+import { useWebModalFocusTrap } from './modalFocusTrap';import { SurfaceCard } from './SurfaceCard';
 
 export interface AccessibleModalProps {
   readonly visible: boolean;

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import type { StyleProp, TextInputProps, TextStyle, ViewStyle } from 'react-native';
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { getWebFocusRingStyle } from '../../theme/focus';
@@ -11,6 +11,7 @@ import {
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII } from '../../theme/tokens';
 import { Icon } from '../icons/Icons';
+import { Shake } from './Effects';
 
 export interface GlassTextFieldProps {
   readonly label?: string;
@@ -88,6 +89,17 @@ export function GlassTextField({
   } = useTheme();
   const generatedId = useId();
   const [isFocused, setIsFocused] = useState<boolean>(false);
+  const [shakeCount, setShakeCount] = useState<number>(0);
+  const prevErrorRef = useRef<string | null | undefined>(error || (ariaInvalid ? 'invalid' : null));
+
+  // Temblor corto cuando aparece un error nuevo (no al montar con un error ya presente).
+  const invalidSignal = error || (ariaInvalid ? 'invalid' : null);
+  useEffect(() => {
+    if (invalidSignal && invalidSignal !== prevErrorRef.current) {
+      setShakeCount((count) => count + 1);
+    }
+    prevErrorRef.current = invalidSignal;
+  }, [invalidSignal]);
 
   const hasError = Boolean(error) || Boolean(ariaInvalid);
   const resolvedErrorId = errorTestID ?? (testID ? `${testID}-error` : `${generatedId}-error`);
@@ -145,6 +157,7 @@ export function GlassTextField({
         </Text>
       ) : null}
 
+      <Shake fire={shakeCount}>
       <View
         style={[
           styles.inputBox,
@@ -207,6 +220,7 @@ export function GlassTextField({
           ]}
         />
       </View>
+      </Shake>
 
       {error ? (
         <View

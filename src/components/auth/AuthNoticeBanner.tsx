@@ -4,6 +4,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { RADII, SPACING } from '../../theme/tokens';
 import type { AuthBannerNotice } from '../../types/auth';
 import { Icon } from '../icons/Icons';
+import { PopIn, Reveal } from '../ui/Reveal';
 
 export interface AuthNoticeBannerProps {
   readonly notice: AuthBannerNotice;
@@ -59,7 +60,10 @@ export function AuthNoticeBanner({
 
   const isDanger = notice.tone === 'danger';
 
+  const iconNode = <Icon name={palette.icon} size={16} color={palette.text} />;
+
   return (
+    <Reveal resetKey={`${notice.title}|${notice.message}`}>
     <View
       testID={testID}
       role={
@@ -76,7 +80,7 @@ export function AuthNoticeBanner({
       ]}
     >
       <View style={styles.iconWrap}>
-        <Icon name={palette.icon} size={16} color={palette.text} />
+        {notice.tone === 'success' ? <PopIn burst>{iconNode}</PopIn> : iconNode}
       </View>
       <View style={styles.copy}>
         <Text
@@ -92,6 +96,7 @@ export function AuthNoticeBanner({
         </Text>
       </View>
     </View>
+    </Reveal>
   );
 }
 

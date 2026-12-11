@@ -9,6 +9,7 @@ import { RADII, TOUCH_TARGETS } from '../../theme/tokens';
 import type { BuyerNavDestination } from '../../types/buyer';
 import { AccessibilityPopover } from '../ui/AccessibilityPopover';
 import { Button } from '../ui/Button';
+import { SlideOnChange } from '../ui/Effects';
 import { SurfaceCard } from '../ui/SurfaceCard';
 import { Icon } from '../icons/Icons';
 import { ZenvuLogo } from '../brand/ZenvuLogo';
@@ -60,7 +61,7 @@ export function BuyerHeader({
       testID={`${testID}-cart`}
       accessibilityLabel={`Abrir bolsa, ${bagCount} productos`}
       onPress={onOpenCart}
-      leadingIcon={<View style={styles.cartIconWrap}><Icon name="bag" size={19} color={colors.textPrimary} />{bagCount > 0 ? <Text style={[styles.cartCount, { backgroundColor: colors.accentBg, color: colors.accentOnBg }]}>{bagCount > 99 ? '99+' : bagCount}</Text> : null}</View>}
+      leadingIcon={<View style={styles.cartIconWrap}><Icon name="bag" size={19} color={colors.textPrimary} />{bagCount > 0 ? <SlideOnChange value={bagCount} bump style={styles.cartCountSlot}><Text style={[styles.cartCount, { backgroundColor: colors.accentBg, color: colors.accentOnBg }]}>{bagCount > 99 ? '99+' : bagCount}</Text></SlideOnChange> : null}</View>}
       style={styles.headerIcon}
     />
   );
@@ -194,7 +195,8 @@ const styles = StyleSheet.create({
   compactControls: { gap: 6 },
   headerIcon: { width: TOUCH_TARGETS.min, height: TOUCH_TARGETS.min, minHeight: TOUCH_TARGETS.min },
   cartIconWrap: { position: 'relative', alignItems: 'center', justifyContent: 'center' },
-  cartCount: { position: 'absolute', top: -10, right: -13, minWidth: 18, height: 18, lineHeight: 18, paddingHorizontal: 4, textAlign: 'center', borderRadius: RADII.pill, fontSize: 12, fontWeight: '700', overflow: 'hidden' },
+  cartCountSlot: { position: 'absolute', top: -10, right: -13 },
+  cartCount: { minWidth: 18, height: 18, lineHeight: 18, paddingHorizontal: 4, textAlign: 'center', borderRadius: RADII.pill, fontSize: 12, fontWeight: '700', overflow: 'hidden' },
   mobileRoot: { minHeight: 60, width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingBottom: 8 },
   mobileLeft: { width: TOUCH_TARGETS.min, flexShrink: 0 },
   leftPlaceholder: { width: TOUCH_TARGETS.min, height: TOUCH_TARGETS.min },

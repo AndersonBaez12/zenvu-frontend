@@ -4,6 +4,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { RADII } from '../../theme/tokens';
 import type { BuyerBannerNotice } from '../../types/buyer';
 import { Icon } from '../icons/Icons';
+import { PopIn, Reveal } from '../ui/Reveal';
 import { BuyerIcon } from './BuyerIcons';
 
 export interface BuyerNoticeBannerProps {
@@ -21,14 +22,17 @@ export function BuyerNoticeBanner({ notice, testID = 'buyer-banner-notice' }: Bu
       : notice.tone === 'danger'
         ? { color: colors.statusDanger, bg: colors.statusDangerBg, border: colors.statusDangerBorder, icon: 'alert' as const }
         : { color: colors.accentText, bg: colors.bgAccentSoft, border: colors.borderSubtle, icon: 'info' as const };
+  const iconNode = palette.icon === 'info' ? <BuyerIcon name="info" size={17} color={palette.color} /> : <Icon name={palette.icon} size={17} color={palette.color} />;
   return (
-    <View testID={testID} role={Platform.OS === 'web' ? 'status' : undefined} accessibilityLiveRegion="polite" style={[styles.root, { backgroundColor: palette.bg, borderColor: palette.border, borderWidth: Math.max(1, components.statusBorderWidth) }]}>
-      {palette.icon === 'info' ? <BuyerIcon name="info" size={17} color={palette.color} /> : <Icon name={palette.icon} size={17} color={palette.color} />}
-      <View style={styles.copy}>
-        <Text style={[typography.bodyDense, { color: palette.color, fontWeight: '600' }]}>{notice.title}</Text>
-        <Text style={[typography.micro, { color: colors.textSecondary }]}>{notice.message}</Text>
+    <Reveal resetKey={`${notice.title}|${notice.message}`}>
+      <View testID={testID} role={Platform.OS === 'web' ? 'status' : undefined} accessibilityLiveRegion="polite" style={[styles.root, { backgroundColor: palette.bg, borderColor: palette.border, borderWidth: Math.max(1, components.statusBorderWidth) }]}>
+        {notice.tone === 'success' ? <PopIn burst>{iconNode}</PopIn> : iconNode}
+        <View style={styles.copy}>
+          <Text style={[typography.bodyDense, { color: palette.color, fontWeight: '600' }]}>{notice.title}</Text>
+          <Text style={[typography.micro, { color: colors.textSecondary }]}>{notice.message}</Text>
+        </View>
       </View>
-    </View>
+    </Reveal>
   );
 }
 

@@ -4,6 +4,7 @@ import type { ViewStyle } from 'react-native';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenContainer } from '../navigation/ScreenContainer';
+import { Reveal } from '../ui/Reveal';
 import { useResponsive } from '../../hooks/useResponsive';
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII, SPACING } from '../../theme/tokens';
@@ -56,7 +57,7 @@ export function B2BWorkspaceShell({ children, testID, activeScreen, title, sessi
     <View testID={`${testID}-workspace-layout`} style={[styles.layout, responsive.showBottomDock ? styles.mobileLayout : null]}>
       {!responsive.showBottomDock ? <CompanySidebar activeScreen={activeScreen} collapsed={sidebarCollapsed} onNavigate={onNavigate} /> : null}
       <View style={styles.mainColumn}>
-        {notice ? <View testID={`${testID}-notice`} role={Platform.OS === 'web' ? 'status' : undefined} accessibilityLiveRegion="polite" style={[styles.notice, { backgroundColor: colors.bgSubtle, borderColor: colors.borderSubtle, borderWidth: components.borderWidth }]}><Text style={[typography.micro, { color: colors.textPrimary }]}>{notice}</Text></View> : null}
+        {notice ? <Reveal resetKey={notice}><View testID={`${testID}-notice`} role={Platform.OS === 'web' ? 'status' : undefined} accessibilityLiveRegion="polite" style={[styles.notice, { backgroundColor: colors.bgSubtle, borderColor: colors.borderSubtle, borderWidth: components.borderWidth }]}><Text style={[typography.micro, { color: colors.textPrimary }]}>{notice}</Text></View></Reveal> : null}
         {pageContent}
       </View>
     </View>

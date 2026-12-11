@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
+import type { ViewStyle } from 'react-native';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { DockMotionValues } from '../../hooks/useDockMotion';
+import { useHover } from '../../hooks/useHover';
 import { getWebFocusRingStyle } from '../../theme/focus';
 import {
   getWebTransitionStyle,
+  HOVER_HIGHLIGHT_COLOR,
   MOTION_DURATION,
   MOTION_EASING_CSS,
   MOTION_SCALE,
@@ -11,6 +14,7 @@ import {
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII, TOUCH_TARGETS } from '../../theme/tokens';
 import { Icon } from '../icons/Icons';
+import { SlideOnChange } from '../ui/Effects';
 
 export interface DockTabButtonProps<T extends string = string> {
   readonly tabId: T;
@@ -46,6 +50,9 @@ export function DockTabButton<T extends string>({
   const { colors, components, isDark, isHighContrast, reduceMotion } =
     useTheme();
   const [isFocused, setIsFocused] = useState<boolean>(false);
+  const hover = useHover();
+  const webCursorStyle: ViewStyle | undefined =
+    Platform.OS === 'web' ? ({ cursor: 'pointer' } as ViewStyle) : undefined;
 
   const showLabel = isActive && !collapseActiveLabel;
   const displayLabel = isCompact && compactLabel ? compactLabel : label;
@@ -83,6 +90,8 @@ export function DockTabButton<T extends string>({
       onPress={() => onSelect(tabId)}
       onFocus={() => setIsFocused(true)}
       onBlur={() => setIsFocused(false)}
+      onHoverIn={hover.onHoverIn}
+      onHoverOut={hover.onHoverOut}
       {...webAriaCurrent}
       style={({ pressed }) => [
         showLabel
@@ -96,7 +105,10 @@ export function DockTabButton<T extends string>({
               borderColor: activePillBorder,
               borderWidth: isHighContrast ? components.borderWidth : 1,
             }
-          : null,
+          : hover.hovered && !reduceMotion
+            ? { backgroundColor: HOVER_HIGHLIGHT_COLOR }
+            : null,
+        webCursorStyle,
         {
           opacity: pressed ? 0.86 : 1,
           transform:
@@ -136,12 +148,14 @@ export function DockTabButton<T extends string>({
                 },
               ]}
             >
-              <Text
-                allowFontScaling={false}
-                style={[styles.bagBadgeText, { color: colors.accentOnBg }]}
-              >
-                {bagCount > 99 ? '99+' : String(bagCount)}
-              </Text>
+              <SlideOnChange value={bagCount}>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.bagBadgeText, { color: colors.accentOnBg }]}
+                >
+                  {bagCount > 99 ? '99+' : String(bagCount)}
+                </Text>
+              </SlideOnChange>
             </Animated.View>
           ) : null}
         </View>

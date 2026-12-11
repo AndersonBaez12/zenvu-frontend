@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getWebFocusRingStyle } from '../../theme/focus';
+import { getPressFeedbackStyle, MOTION_SCALE } from '../../theme/motion';
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII, SPACING, TOUCH_TARGETS } from '../../theme/tokens';
 import { Icon } from '../icons/Icons';
+import { SelectPop } from './Reveal';
 
 export function PageHeading({ title, subtitle }: { readonly title: string; readonly subtitle: string }): React.JSX.Element {
   const { colors, typography } = useTheme();
@@ -26,8 +28,9 @@ export interface ChoiceChipsProps<T extends string> {
 }
 
 export function ChoiceChips<T extends string>({ label, options, value, onChange, testID }: ChoiceChipsProps<T>): React.JSX.Element {
-  const { colors, typography, components, isDark, isHighContrast } = useTheme();
+  const { colors, typography, components, isDark, isHighContrast, reduceMotion } = useTheme();
   const [focused, setFocused] = useState<T | null>(null);
+  const [hovered, setHovered] = useState<T | null>(null);
   return (
     <View style={styles.field}>
       <Text style={[typography.micro, styles.label, { color: colors.textPrimary }]}>{label}</Text>
@@ -43,8 +46,11 @@ export function ChoiceChips<T extends string>({ label, options, value, onChange,
               onPress={() => onChange(option.id)}
               onFocus={() => setFocused(option.id)}
               onBlur={() => setFocused(null)}
-              style={[
+              onHoverIn={Platform.OS === 'web' ? () => setHovered(option.id) : undefined}
+              onHoverOut={Platform.OS === 'web' ? () => setHovered(null) : undefined}
+              style={({ pressed }) => [
                 styles.chip,
+                getPressFeedbackStyle(pressed, reduceMotion, MOTION_SCALE.buttonPress, hovered === option.id),
                 {
                   backgroundColor: checked ? (isHighContrast ? colors.accentBg : colors.bgAccentSoft) : colors.bgSubtle,
                   borderColor: checked ? (isHighContrast ? colors.borderInteractive : colors.accentIcon) : isDark ? colors.borderSubtle : colors.divider,
@@ -53,7 +59,9 @@ export function ChoiceChips<T extends string>({ label, options, value, onChange,
                 getWebFocusRingStyle(focused === option.id, colors.focusRing),
               ]}
             >
-              <Text style={[typography.micro, { color: checked && isHighContrast ? colors.accentOnBg : colors.textPrimary, fontWeight: checked ? '700' : '500' }]}>{option.label}</Text>
+              <SelectPop selected={checked}>
+                <Text style={[typography.micro, { color: checked && isHighContrast ? colors.accentOnBg : colors.textPrimary, fontWeight: checked ? '700' : '500' }]}>{option.label}</Text>
+              </SelectPop>
             </Pressable>
           );
         })}

@@ -7,7 +7,6 @@ import { useResponsive } from '../../hooks/useResponsive';
 import { getWebFocusRingStyle } from '../../theme/focus';
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII } from '../../theme/tokens';
-
 export interface ScreenContainerProps {
   readonly children: ReactNode;
   readonly header?: ReactNode;

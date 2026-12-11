@@ -9,6 +9,12 @@
 
 Nadie hace commits directos en `main` ni en `develop`. `main` solo recibe versiones publicadas (PR de `develop` a `main`).
 
+## Revision de un Pull Request
+La persona que revisa comprueba que:
+- El cambio corresponde a una actividad del plan.
+- Cumple los estandares de codigo y el check `verificar` esta en verde.
+- No contiene secretos ni datos personales reales.
+
 ## Ramas
 | Prefijo | Uso | Ejemplo |
 |---|---|---|

@@ -39,5 +39,8 @@ Ramas `main` (versiones) y `develop` (integracion); todo cambio entra por Pull R
 ## Alcance
 Este repositorio contiene solo el frontend. No incluye backend ni base de datos; los datos son simulados (`src/data`).
 
+## Verificacion antes de un Pull Request
+Antes de abrir un PR ejecute en local `npm run lint && npm run typecheck && npm test`. La integracion continua repite estas tres verificaciones en el check `verificar`.
+
 ## Licencia
 Ver [LICENSE](LICENSE).

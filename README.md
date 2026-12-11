@@ -8,7 +8,7 @@ Aplicacion cliente de ZENVU construida con Expo / React Native (con salida web),
 
 ## Instalacion
 ```bash
-git clone https://github.com/USUARIO/zenvu-frontend.git
+git clone https://github.com/AndersonBaez12/zenvu-frontend.git
 cd zenvu-frontend
 cp .env.example .env
 npm ci

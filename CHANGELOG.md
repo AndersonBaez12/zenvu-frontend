@@ -13,5 +13,5 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Integracion continua con GitHub Actions (lint, typecheck y pruebas).
 - Documentacion del repositorio: README, CONTRIBUTING, LICENSE, plantilla de PR.
 
-[Sin publicar]: https://github.com/USUARIO/zenvu-frontend/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/USUARIO/zenvu-frontend/releases/tag/v1.0.0
+[Sin publicar]: https://github.com/AndersonBaez12/zenvu-frontend/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/AndersonBaez12/zenvu-frontend/releases/tag/v1.0.0

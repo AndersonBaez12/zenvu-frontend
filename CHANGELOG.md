@@ -17,5 +17,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Reglas de rama en `main` y `develop`: Pull Request con 1 aprobacion y check `verificar` obligatorio.
 - Dependabot alerts, Dependabot security updates, secret scanning y push protection activados.
 
+### Known issues
+- Alerta de Dependabot en `zod` (severidad alta, dependencia transitiva de `@expo/cli`): descartada como riesgo tolerable porque solo afecta herramientas de desarrollo; su correccion exige Expo 58 y se revisara al actualizar Expo.
+
 [Sin publicar]: https://github.com/AndersonBaez12/zenvu-frontend/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/AndersonBaez12/zenvu-frontend/releases/tag/v1.0.0

@@ -104,7 +104,6 @@ export function P31CStockControlScreen({
   }
 
   const headingLevel = responsive.isMobileLayout ? 1 : 2;
-  const subHeadingLevel = responsive.isMobileLayout ? 2 : 3;
 
   const selectProduct = (product: CompanyProduct): void => {
     setSelectedId(product.id);
@@ -128,6 +127,41 @@ export function P31CStockControlScreen({
       setIsSubmitting(false);
     }
   };
+
+  const updateForm = selectedProduct ? (
+    <SurfaceCard testID="p31c-update-form" contentStyle={styles.updateCard}>
+      <View style={styles.updateRow}>
+        <GlassTextField
+          testID="p31c-stock-input"
+          accessibilityLabel={`Nuevas existencias de ${selectedProduct.name}`}
+          value={stockValue}
+          onChangeText={setStockValue}
+          keyboardType="numeric"
+          placeholder="0"
+          style={styles.updateField}
+          leadingIcon={(focused) => (
+            <Icon name="package" size={18} color={focused ? colors.accentIcon : colors.textSecondary} />
+          )}
+        />
+        <Button
+          testID="p31c-save-stock"
+          label="Actualizar stock"
+          disabled={isSubmitting || stockValue.trim() === ''}
+          isSubmitting={isSubmitting}
+          onPress={() => void updateStock()}
+        />
+      </View>
+      {message ? (
+        <Text
+          testID="p31c-update-message"
+          accessibilityLiveRegion="polite"
+          style={[typography.micro, { color: message.startsWith('Stock') ? colors.statusSuccess : colors.statusDanger }]}
+        >
+          {message}
+        </Text>
+      ) : null}
+    </SurfaceCard>
+  ) : null;
 
   return (
     <View testID="p31c-content" style={styles.content}>
@@ -191,12 +225,14 @@ export function P31CStockControlScreen({
 
       <View style={styles.productList}>
         {visibleProducts.map((product) => (
-          <StockProductRow
-            key={product.id}
-            product={product}
-            selected={selectedId === product.id}
-            onPress={() => selectProduct(product)}
-          />
+          <React.Fragment key={product.id}>
+            <StockProductRow
+              product={product}
+              selected={selectedId === product.id}
+              onPress={() => selectProduct(product)}
+            />
+            {selectedId === product.id ? updateForm : null}
+          </React.Fragment>
         ))}
         {visibleProducts.length === 0 ? (
           <Text testID="p31c-no-results" style={[typography.micro, { color: colors.textSecondary }]}>
@@ -225,54 +261,6 @@ export function P31CStockControlScreen({
         />
       </View>
 
-      {selectedProduct ? (
-        <SurfaceCard testID="p31c-update-form" contentStyle={styles.updateCard}>
-          <Text
-            role={Platform.OS === 'web' ? 'heading' : undefined}
-            aria-level={Platform.OS === 'web' ? subHeadingLevel : undefined}
-            accessibilityRole="header"
-            style={[typography.sectionTitle, { color: colors.textPrimary }]}
-          >
-            Actualizar existencias
-          </Text>
-          <Text style={[typography.micro, { color: colors.textSecondary }]}>{selectedProduct.name}</Text>
-          <GlassTextField
-            testID="p31c-stock-input"
-            accessibilityLabel="Nuevas existencias"
-            value={stockValue}
-            onChangeText={setStockValue}
-            keyboardType="numeric"
-            placeholder="0"
-            leadingIcon={(focused) => (
-              <Icon name="package" size={18} color={focused ? colors.accentIcon : colors.textSecondary} />
-            )}
-          />
-          <Text style={[typography.micro, { color: colors.textSecondary }]}>
-            Ingresa 0 si no hay unidades disponibles.
-          </Text>
-          {message ? (
-            <Text
-              testID="p31c-update-message"
-              accessibilityLiveRegion="polite"
-              style={[
-                typography.micro,
-                { color: message.startsWith('Stock') ? colors.statusSuccess : colors.statusDanger },
-              ]}
-            >
-              {message}
-            </Text>
-          ) : null}
-          <Button
-            testID="p31c-save-stock"
-            label="Actualizar stock"
-            disabled={isSubmitting || stockValue.trim() === ''}
-            isSubmitting={isSubmitting}
-            onPress={() => void updateStock()}
-            fullWidth
-            style={styles.saveButton}
-          />
-        </SurfaceCard>
-      ) : null}
     </View>
   );
 }
@@ -284,6 +272,7 @@ const styles = StyleSheet.create({
   filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   productList: { width: '100%', gap: 10 },
   pagination: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  updateCard: { padding: 16, gap: 10 },
-  saveButton: { minHeight: 50 },
+  updateCard: { padding: 10, gap: 8 },
+  updateRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  updateField: { flex: 1, minWidth: 0 },
 });

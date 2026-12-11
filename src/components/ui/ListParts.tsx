@@ -130,6 +130,33 @@ export function SegmentedTabs<T extends string>({ tabs, value, onChange, testID,
   );
 }
 
+export interface PressableRowProps {
+  readonly children: React.ReactNode;
+  readonly accessibilityLabel: string;
+  readonly onPress: () => void;
+  readonly testID: string;
+  readonly expanded?: boolean;
+}
+
+export function PressableRow({ children, accessibilityLabel, onPress, testID, expanded }: PressableRowProps): React.JSX.Element {
+  const { colors } = useTheme();
+  const [focused, setFocused] = useState(false);
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      {...(Platform.OS === 'web' && expanded !== undefined ? ({ 'aria-expanded': expanded } as object) : {})}
+      onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={[styles.row, getWebFocusRingStyle(focused, colors.focusRing)]}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   track: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: RADII.pill },
   tab: { flex: 1, minHeight: TOUCH_TARGETS.min, paddingHorizontal: 8, borderRadius: RADII.pill, alignItems: 'center', justifyContent: 'center' },
@@ -140,4 +167,5 @@ const styles = StyleSheet.create({
   box: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 1, flexShrink: 0 },
   checkCopy: { flex: 1, minWidth: 0, gap: 2 },
   semibold: { fontWeight: '600' },
+  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderRadius: RADII.md },
 });

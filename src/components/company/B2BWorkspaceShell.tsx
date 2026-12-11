@@ -31,7 +31,7 @@ export function B2BWorkspaceShell({ children, testID, activeScreen, title, sessi
   const insets = useSafeAreaInsets();
   const { colors, typography, components } = useTheme();
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => responsive.width < 1024);
-  const dockTab: CompanyDockTab = activeScreen === 'p36-company-profile' || activeScreen === 'p36a-store-activation' || activeScreen === 'p38-company-team'
+  const dockTab: CompanyDockTab = activeScreen === 'p36-company-profile' || activeScreen === 'p36a-store-activation' || activeScreen === 'p38-company-team' || activeScreen === 'p39-company-account' || activeScreen === 'p39a-company-activity' || activeScreen === 'p40-company-branches' || activeScreen === 'p41-company-notifications' || activeScreen === 'p42-company-bot'
     ? 'profile'
     : activeScreen === 'p30-company-dashboard' || activeScreen === 'p33-company-reservations' || activeScreen === 'p33a-reservation-rules' || activeScreen === 'p34-promotions-coupons' || activeScreen === 'p34a-new-promotion' || activeScreen === 'p34b-new-coupon'
     ? 'dashboard'
@@ -65,7 +65,7 @@ export function B2BWorkspaceShell({ children, testID, activeScreen, title, sessi
 
 const styles = StyleSheet.create({
   screenMain: { flexDirection: 'row', gap: SPACING[3], paddingBottom: 0 },
-  layout: { flex: 1, width: '100%', flexDirection: 'row', gap: SPACING[3], minWidth: 0 },
+  layout: { flex: 1, width: '100%', flexDirection: 'row', gap: SPACING[3], minWidth: 0, minHeight: 0 },
   mobileLayout: { flexDirection: 'column' },
   mainColumn: { flex: 1, minWidth: 0, minHeight: 0 },
   scrollContent: { flexGrow: 1, gap: SPACING[4], paddingTop: SPACING[2], paddingBottom: SPACING[6] },

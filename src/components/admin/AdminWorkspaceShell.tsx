@@ -48,6 +48,11 @@ const SECTION: Record<AdminPreviewScreenId, AdminDockTab> = {
   'p54a-activity-log': 'audit',
   'p54b-global-settings': 'audit',
   'p55-admin-returns': 'dashboard',
+  'p56-admin-coupons': 'dashboard',
+  'p56a-admin-coupon-form': 'dashboard',
+  'p57-admin-account': 'dashboard',
+  'p58-admin-notifications': 'dashboard',
+  'p59-admin-bot': 'dashboard',
 };
 
 export interface AdminWorkspaceShellProps {

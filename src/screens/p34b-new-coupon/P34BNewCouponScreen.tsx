@@ -43,6 +43,7 @@ export function P34BNewCouponScreen({ uiState, now, onCreate, onCreated, onRetry
   const [discount, setDiscount] = useState<Discount>('15');
   const [duration, setDuration] = useState<OfferDuration>('month');
   const [singleUse, setSingleUse] = useState(true);
+  const [maxUses, setMaxUses] = useState('100');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,7 +59,7 @@ export function P34BNewCouponScreen({ uiState, now, onCreate, onCreated, onRetry
 
   const save = async (): Promise<void> => {
     setSaving(true);
-    const result = await onCreate({ kind: 'coupon', code, percent: Number(discount), singleUse, endsAtIso });
+    const result = await onCreate({ kind: 'coupon', code, percent: Number(discount), singleUse, endsAtIso, maxUses: Number(maxUses) });
     setSaving(false);
     if (result.ok) onCreated();
     else setError(result.error.message);
@@ -94,6 +95,7 @@ export function P34BNewCouponScreen({ uiState, now, onCreate, onCreated, onRetry
       </View>
       <ChoiceChips testID="p34b-discount" label="Descuento" options={DISCOUNTS} value={discount} onChange={setDiscount} />
       <ChoiceChips testID="p34b-duration" label="Dura hasta" options={OFFER_DURATIONS} value={duration} onChange={setDuration} />
+      <GlassTextField testID="p34b-max" label="Usos máximos" value={maxUses} onChangeText={(text) => { setMaxUses(text.replace(/\D/g, '')); setError(null); }} keyboardType="number-pad" />
       <SurfaceCard borderRadius={RADII.card} contentStyle={styles.switchCard}>
         <SwitchSettingRow title="Un uso por cliente" description="Cada persona lo usa una sola vez." value={singleUse} onValueChange={setSingleUse} switchTestID="p34b-single" accessibilityLabel="Un uso por cliente" />
       </SurfaceCard>

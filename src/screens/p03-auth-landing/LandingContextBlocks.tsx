@@ -72,7 +72,7 @@ export function LandingContextBlocks({
               </Text>
               <Text style={[typography.micro, { color: colors.textSecondary }]}>
                 {activeSession.role === 'seller'
-                  ? `${activeSession.maskedEmail} · Tienda en borrador`
+                  ? `${activeSession.maskedEmail} · Tienda en revisión`
                   : `${activeSession.maskedEmail} · Sesión iniciada`}
               </Text>
             </View>

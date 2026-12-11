@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BuyerAfterSalesFrame, BuyerAfterSalesStatePanel } from '../../components/buyer';
+import { Icon } from '../../components/icons/Icons';
 import { AccessibleModal } from '../../components/ui/AccessibleModal';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -78,8 +79,8 @@ export function P14ReservationsScreen({
                     <SafeImage
                       source={reservation.thumbnail.source}
                       alt={reservation.thumbnail.alt}
-                      width={64}
-                      height={64}
+                      width={48}
+                      height={48}
                       aspectRatio="1/1"
                       fitMode="contain"
                       padding={2}
@@ -87,59 +88,58 @@ export function P14ReservationsScreen({
                       style={styles.thumbnail}
                     />
                     <View style={styles.productCopy}>
-                      <Text style={[typography.micro, { color: colors.textSecondary }, TABULAR_NUMS_STYLE]}>
-                        {reservation.reservationCode}
+                      <Text role="heading" aria-level={2} accessibilityRole="header" style={[typography.bodyDense, styles.name, { color: colors.textPrimary }]}>
+                        {reservation.productName}{reservation.variantLabel ? ` · ${reservation.variantLabel}` : ''}
                       </Text>
-                      <Text role="heading" aria-level={2} accessibilityRole="header" style={[typography.sectionTitle, { color: colors.textPrimary }]}>
-                        {reservation.productName}
-                      </Text>
-                      <Text style={[typography.micro, { color: reservation.sellerVerified ? colors.accentText : colors.textSecondary }]}>
-                        {reservation.sellerName} · {reservation.sellerVerified ? 'Vendedor verificado' : 'Vendedor'}
+                      <View style={styles.codeRow}>
+                        <Text style={[typography.micro, { color: colors.textSecondary }, TABULAR_NUMS_STYLE]}>{reservation.reservationCode}</Text>
+                        <Badge variant={paid ? 'success' : 'warning'} label={paid ? 'Pagada' : 'Pendiente'} />
+                      </View>
+                      <Text numberOfLines={1} style={[typography.micro, { color: reservation.sellerVerified ? colors.accentText : colors.textSecondary }]}>
+                        {reservation.sellerName}{reservation.sellerVerified ? ' · Verificado' : ''}
                       </Text>
                     </View>
                   </View>
 
-                  <Badge
-                    variant={paid ? 'success' : 'warning'}
-                    label={paid ? 'Pago completo · Confirmada' : 'Pendiente'}
-                  />
-
-                  <View style={styles.amountsGroup}>
-                    <AmountRow label="Abonado" value={formatCop(paidCop)} />
-                    <AmountRow label="Restante" value={formatCop(reservation.remainingCop)} strong={!paid} />
-                  </View>
-
-                  <View
-                    testID={`p14-progress-${reservation.reservationCode}`}
-                    accessibilityRole="progressbar"
-                    accessibilityLabel={`Progreso de pago de ${reservation.reservationCode}`}
-                    accessibilityValue={{ min: 0, max: reservation.totalCop, now: paidCop }}
-                    style={[styles.progressTrack, { backgroundColor: colors.bgSubtle }]}
-                  >
-                    <View style={[styles.progressFill, { backgroundColor: colors.accentBg, width: `${progress}%` }]} />
-                  </View>
-
-                  <View style={[styles.divider, { backgroundColor: colors.divider }]} />
-
-                  <Text style={[typography.micro, styles.conditions, { color: colors.textSecondary }]}>
-                    Condiciones de la empresa: {reservation.sellerConditions}
-                  </Text>
-                  <Button
-                    testID={`p14-conditions-${reservation.reservationCode}`}
-                    variant="ghost"
-                    label="Condiciones de la reserva"
-                    onPress={() => setConditionsReservation(reservation)}
-                  />
-
                   {!paid ? (
-                    <Button
-                      testID={`p14-pay-remaining-${reservation.reservationCode}`}
-                      fullWidth
-                      label="Pagar restante"
-                      onPress={() => onPayRemaining(reservation.id)}
-                      style={styles.primaryCta}
-                    />
-                  ) : null}
+                    <>
+                      <View
+                        testID={`p14-progress-${reservation.reservationCode}`}
+                        accessibilityRole="progressbar"
+                        accessibilityLabel={`Progreso de pago de ${reservation.reservationCode}`}
+                        accessibilityValue={{ min: 0, max: reservation.totalCop, now: paidCop }}
+                        style={[styles.progressTrack, { backgroundColor: colors.bgSubtle }]}
+                      >
+                        <View style={[styles.progressFill, { backgroundColor: colors.accentBg, width: `${progress}%` }]} />
+                      </View>
+                      <View style={styles.payRow}>
+                        <View style={styles.productCopy}>
+                          <Text style={[typography.bodyDense, styles.name, { color: colors.priceTextOnSurface }, TABULAR_NUMS_STYLE]}>Faltan {formatCop(reservation.remainingCop)}</Text>
+                          <Text style={[typography.micro, { color: colors.textSecondary }, TABULAR_NUMS_STYLE]}>Abonaste {formatCop(paidCop)}</Text>
+                        </View>
+                        <Button
+                          testID={`p14-pay-remaining-${reservation.reservationCode}`}
+                          label="Pagar restante"
+                          onPress={() => onPayRemaining(reservation.id)}
+                        />
+                      </View>
+                    </>
+                  ) : (
+                    <Text style={[typography.micro, { color: colors.textSecondary }, TABULAR_NUMS_STYLE]}>Pago completo · Confirmada</Text>
+                  )}
+
+                  <Pressable
+                    testID={`p14-conditions-${reservation.reservationCode}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Ver condiciones de la reserva ${reservation.reservationCode}`}
+                    onPress={() => setConditionsReservation(reservation)}
+                    style={[styles.conditionsRow, { borderTopColor: colors.divider }]}
+                  >
+                    <Text numberOfLines={1} style={[typography.micro, styles.conditionsText, { color: colors.textSecondary }]}>
+                      Condiciones de la empresa: {reservation.sellerConditions}
+                    </Text>
+                    <Icon name="chevron-right" size={16} color={colors.textSecondary} />
+                  </Pressable>
                 </SurfaceCard>
               );
             })
@@ -172,39 +172,19 @@ export function P14ReservationsScreen({
   );
 }
 
-function AmountRow({
-  label,
-  value,
-  strong = false,
-}: {
-  readonly label: string;
-  readonly value: string;
-  readonly strong?: boolean;
-}): React.JSX.Element {
-  const { colors, typography } = useTheme();
-  return (
-    <View style={styles.amountRow}>
-      <Text style={[typography.micro, { color: colors.textSecondary, flex: 1 }]}>{label}</Text>
-      <Text style={[typography.bodyDense, { color: strong ? colors.priceTextOnSurface : colors.textPrimary, fontWeight: strong ? '700' : '500' }, TABULAR_NUMS_STYLE]}>
-        {value}
-      </Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  content: { gap: SPACING[4] },
+  content: { gap: SPACING[3] },
   heading: { gap: 5 },
-  card: { gap: 12, padding: SPACING[4] },
+  card: { gap: 10, padding: 14 },
   productRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  thumbnail: { width: 64, height: 64, flexShrink: 0 },
-  productCopy: { flex: 1, minWidth: 0, gap: 4 },
-  amountsGroup: { gap: 6 },
-  amountRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 },
-  progressTrack: { height: 8, width: '100%', borderRadius: RADII.pill, overflow: 'hidden' },
+  thumbnail: { width: 48, height: 48, flexShrink: 0 },
+  productCopy: { flex: 1, minWidth: 0, gap: 2 },
+  name: { fontWeight: '700' },
+  codeRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
+  progressTrack: { height: 6, borderRadius: RADII.pill, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: RADII.pill },
-  divider: { height: 1, width: '100%' },
-  conditions: { lineHeight: 19 },
-  conditionsModal: { gap: 16 },
-  primaryCta: { minHeight: 48 },
+  payRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  conditionsRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth },
+  conditionsText: { flex: 1, minWidth: 0 },
+  conditionsModal: { gap: 12 },
 });

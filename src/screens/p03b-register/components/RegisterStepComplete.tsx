@@ -52,7 +52,7 @@ export function RegisterStepComplete({
         ]}
       >
         {role === 'seller'
-          ? `Creamos ${displayName} en borrador. Entra para empezar a armar tu catálogo.`
+          ? `Creamos ${displayName}. Está en revisión; mientras la aprobamos puedes armar tu catálogo.`
           : 'Ya puedes guardar favoritos y comprar cuando quieras.'}
       </Text>
 

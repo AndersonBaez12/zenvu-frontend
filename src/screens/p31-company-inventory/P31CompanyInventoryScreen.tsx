@@ -212,6 +212,16 @@ export function P31CompanyInventoryScreen({
                 <CompanyStatusBadge status={inventoryStatus(product.stock)} />
                 <StatusPill label={product.isActive === false ? 'Oculto' : 'Visible'} tone={product.isActive === false ? 'muted' : 'ok'} />
               </View>
+            </View>
+            <View style={styles.productActions}>
+            <Button
+              testID={`p31-edit-${product.id}`}
+              variant="secondary"
+              label="Editar"
+              accessibilityLabel={`Editar ${product.name}`}
+              onPress={() => onEditProduct(product.id)}
+              style={styles.editButton}
+            />
               {onSetActive ? (
                 <TextAction
                   testID={`p31-visibility-${product.id}`}
@@ -222,14 +232,6 @@ export function P31CompanyInventoryScreen({
                 />
               ) : null}
             </View>
-            <Button
-              testID={`p31-edit-${product.id}`}
-              variant="secondary"
-              label="Editar"
-              accessibilityLabel={`Editar ${product.name}`}
-              onPress={() => onEditProduct(product.id)}
-              style={styles.editButton}
-            />
           </SurfaceCard>
         ))}
       </View>
@@ -326,4 +328,5 @@ const styles = StyleSheet.create({
   productImage: { width: 64, height: 52, flexShrink: 0 },
   productCopy: { flex: 1, minWidth: 0, gap: 4 },
   editButton: { minWidth: 64, paddingHorizontal: 10 },
+  productActions: { alignItems: 'center', flexShrink: 0 },
 });

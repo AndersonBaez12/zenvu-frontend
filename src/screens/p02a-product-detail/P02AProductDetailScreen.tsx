@@ -18,6 +18,7 @@ import {
   OfflineBanner,
   ScreenContainer,
 } from '../../components';
+import { ReviewList } from '../../components/ui/ReviewList';
 import { useResponsive } from '../../hooks/useResponsive';
 import { getWebFocusRingStyle } from '../../theme/focus';
 import { useTheme } from '../../theme/ThemeContext';
@@ -53,6 +54,7 @@ export function P02AProductDetailScreen({
   onLoginToBuy,
   onOpenMenu,
   onRetry,
+  reviews = [],
 }: P02AProductDetailScreenProps): React.JSX.Element {
   const { colors, typography } = useTheme();
   const responsive = useResponsive();
@@ -175,6 +177,7 @@ export function P02AProductDetailScreen({
               />
               <ProductDescriptionCard product={product} />
               <ProductLegalNoticeCard product={product} />
+              <ReviewList testID="p02a-reviews" rating={product.rating} reviewCount={product.reviewCount} reviews={reviews} />
             </View>
 
             <View style={[styles.rightCol, WEB_STICKY_CARD_STYLE]}>
@@ -200,6 +203,7 @@ export function P02AProductDetailScreen({
                 <>
                   <ProductDescriptionCard product={product} embedded />
                   <ProductLegalNoticeCard product={product} />
+                  <ReviewList embedded testID="p02a-reviews" rating={product.rating} reviewCount={product.reviewCount} reviews={reviews} />
                 </>
               }
             />
@@ -217,7 +221,7 @@ export function P02AProductDetailScreen({
       >
         <Text style={[typography.bodyDense, { color: colors.textSecondary }]}>
           {product
-            ? `Para comprar o reservar "${product.name}" debes iniciar sesión en tu cuenta ZENVU. El módulo de autenticación y registro (P03 y P03A) se integrará en la siguiente fase.`
+            ? `Para comprar o reservar "${product.name}" debes iniciar sesión en tu cuenta ZENVU.`
             : 'Para continuar con la compra debes iniciar sesión en tu cuenta ZENVU.'}
         </Text>
         <Button

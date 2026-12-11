@@ -51,6 +51,9 @@ export function P10BuyerDashboardScreen({
   } else if (uiState === 'empty' || !summary) {
     body = <EmptyState testID="p10-empty-state" title="Todavía no tienes actividad" description="Aquí verás tus pedidos, reservas y favoritos." actionLabel="Explorar catálogo" onAction={emptyAction} icon="bag" />;
   } else {
+    const quickActions = (
+  <BuyerQuickActionsCard compact={responsive.isMobileLayout} cartCount={cartSummary.totalItems} inTransitCount={summary.kpis.inTransitCount} onNavigate={onNavigateBuyer} onOpenCart={onOpenCart} onOpenProfile={() => setProfileOpen(true)} />
+    );
     body = (
       <>
         {uiState === 'offline' ? <OfflineBanner testID="p10-offline-banner" message="Sin conexión. Mostramos la información disponible en esta sesión." onRetry={onRetry} /> : null}
@@ -65,7 +68,6 @@ export function P10BuyerDashboardScreen({
                 />
               </View>
               <Text testID="p10-heading" role={Platform.OS === 'web' ? 'heading' : undefined} aria-level={Platform.OS === 'web' ? 1 : undefined} accessibilityRole="header" style={[typography.pageTitle, styles.heading, { color: colors.textPrimary }]}>{summary.greeting}</Text>
-              <Text style={[typography.bodyDense, { color: colors.textSecondary }]}>Tus pedidos, reservas y favoritos en un solo lugar.</Text>
               <View style={[styles.divider, { backgroundColor: colors.divider }]} />
               <BuyerScoringBadge scoring={summary.scoring} />
               <Text style={[typography.micro, { color: colors.textSecondary }]}>{summary.scoring.completedOrdersCount} compras · {Math.round(summary.scoring.onTimePaymentsRatio * 100)} % de pagos a tiempo</Text>
@@ -78,8 +80,9 @@ export function P10BuyerDashboardScreen({
             />
           </View>
           <View style={[styles.rightColumn, responsive.isMobileLayout ? styles.mobileColumn : null]}>
-            <BuyerQuickActionsCard compact={responsive.isMobileLayout} cartCount={cartSummary.totalItems} inTransitCount={summary.kpis.inTransitCount} onNavigate={onNavigateBuyer} onOpenCart={onOpenCart} onOpenProfile={() => setProfileOpen(true)} />
+            {responsive.isMobileLayout ? null : quickActions}
             <BuyerRecentOrdersCard orders={summary.recentOrders} onSelectOrder={onSelectOrder} onOpenOrdersTab={onOpenOrdersTab} onExploreCatalog={emptyAction} />
+            {responsive.isMobileLayout ? quickActions : null}
           </View>
         </View>
         <AccessibleModal visible={profileOpen} onClose={() => setProfileOpen(false)} title="Tu cuenta" placement={responsive.isMobileLayout ? 'sheet' : 'center'} maxWidth={420} testID="p10-profile-modal">

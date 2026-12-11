@@ -1,3 +1,4 @@
+import { MOCK_PRODUCT_REVIEWS } from './src/data/reviewsMock';
 import { FontDisplay, useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
@@ -24,6 +25,7 @@ import {
   PREVIEW_SCREEN_OPTIONS,
   resolveInitialPreviewScreen,
 } from './src/preview/previewConfig';
+import { useScreenHistory } from './src/hooks/useScreenHistory';
 import { P01HomeScreen } from './src/screens/p01-home';
 import {
   DEFAULT_CATALOG_FILTERS,
@@ -44,6 +46,7 @@ const PreviewSwitcher = lazy(async () => ({ default: (await import('./src/previe
 const P02CatalogScreen = lazy(async () => ({ default: (await import('./src/screens/p02-catalog')).P02CatalogScreen }));
 const P02AProductDetailScreen = lazy(async () => ({ default: (await import('./src/screens/p02a-product-detail')).P02AProductDetailScreen }));
 
+const HOME_BY_ROLE = { buyer: 'p10-buyer-dashboard', seller: 'p30-company-dashboard', admin: 'p50-admin-dashboard' } as const;
 const HOME_CATEGORIES = MOCK_CATEGORIES.filter((c) => c.featuredInHome);
 
 function ZenvuPreviewShell(): React.JSX.Element {
@@ -67,6 +70,8 @@ function ZenvuPreviewShell(): React.JSX.Element {
   const [favoriteIds, setFavoriteIds] = useState<readonly string[]>([
     'prod-laptop-z15',
   ]);
+
+  useScreenHistory(activeScreen, setActiveScreen);
 
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
@@ -174,9 +179,11 @@ function ZenvuPreviewShell(): React.JSX.Element {
             onSelectScreen={setActiveScreen}
             onExitAuth={handleExitAuth}
             onRetry={handleRetry}
+            onSignedIn={(role) => setActiveScreen(role === 'buyer' && pendingAuthProductId ? 'p11a-buyer-product-detail' : HOME_BY_ROLE[role])}
           />
         ) : isBuyerScreenId(activeScreen) ? (
           <BuyerPreviewRouter
+            initialProductId={pendingAuthProductId ?? undefined}
             activeScreen={activeScreen}
             uiState={uiState}
             favoriteIds={favoriteIds}
@@ -249,6 +256,7 @@ function ZenvuPreviewShell(): React.JSX.Element {
           />
         ) : (
           <P02AProductDetailScreen
+            reviews={MOCK_PRODUCT_REVIEWS.filter((review) => review.productId === selectedProductId)}
             uiState={uiState}
             product={selectedProduct}
             isFavorite={favoriteIds.includes(selectedProductId)}

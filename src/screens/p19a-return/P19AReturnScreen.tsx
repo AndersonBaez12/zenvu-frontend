@@ -94,6 +94,9 @@ export function P19AReturnScreen({ uiState, errorInfo, order, now, cartSummary, 
                 </View>
               ))}
             </ListCard>
+            {returning.filter((item) => item.resolutionNote).map((item) => (
+              <Text key={item.id} style={[typography.bodyDense, { color: colors.textPrimary }]}>Decisión de ZENVU sobre {item.name}: {item.resolutionNote}</Text>
+            ))}
             {awaitingGuide ? (
               <>
                 <GlassTextField testID="p19a-carrier" label="Transportadora" value={carrier} placeholder="Inter Rapidísimo" onChangeText={(value) => { setCarrier(value); setError(null); }} />

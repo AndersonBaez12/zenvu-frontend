@@ -1,6 +1,12 @@
-import { MOCK_ADMIN_CATEGORIES, MOCK_ADMIN_COMPANIES, MOCK_ADMIN_EVENTS, MOCK_ADMIN_OVERVIEW, MOCK_ADMIN_RETURNS, MOCK_ADMIN_ROLES, MOCK_ADMIN_SETTINGS, MOCK_ADMIN_USERS } from '../data/adminMock';
-import type { AdminCategory, AdminCompany, AdminCompanyDraft, AdminCompanyStatus, AdminEvent, AdminEventCategory, AdminEventLevel, AdminOverview, AdminPermission, AdminResult, AdminReturnCase, AdminRole, AdminSession, AdminSettings, AdminUser } from '../types/admin';
+import { MOCK_ADMIN_CATEGORIES, MOCK_ADMIN_COMPANIES, MOCK_ADMIN_EVENTS, MOCK_ADMIN_OVERVIEW, MOCK_ADMIN_RETURNS, MOCK_ADMIN_ROLES, MOCK_ADMIN_SETTINGS, MOCK_ADMIN_USERS, MOCK_ADMIN_ACCOUNT, MOCK_ADMIN_COUPONS, MOCK_ADMIN_NOTIFICATIONS, MOCK_ADMIN_BOT } from '../data/adminMock';
+import type { BotSettings } from '../types/bot';
+import type { AppNotification } from '../types/notification';
+import { validateBotSettings } from '../utils/botSettings';
+import type { PersonalData } from '../types/account';
+import type { AdminCategory, AdminCompany, AdminCompanyDraft, AdminCompanyStatus, AdminEvent, AdminEventCategory, AdminEventLevel, AdminOverview, AdminPermission, AdminResult, AdminReturnCase, AdminRole, AdminSession, AdminSettings, AdminUser, AdminCoupon, AdminCouponDraft, AdminCouponChanges } from '../types/admin';
 import { childrenOf, totalProducts } from '../utils/adminCategories';
+import { normalizeCouponCode } from '../utils/couponCode';
+import { cleanPersonalData, validatePersonalData } from '../utils/personalData';
 
 const NIT_PATTERN = /^\d{3}\.?\d{3}\.?\d{3}-\d$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,17 +45,118 @@ export class MockAdminService {
   private settings: AdminSettings = MOCK_ADMIN_SETTINGS;
   private sequence = 0;
   private returns: AdminReturnCase[] = [...MOCK_ADMIN_RETURNS];
+  private account: PersonalData = MOCK_ADMIN_ACCOUNT;
+  private coupons: AdminCoupon[] = [...MOCK_ADMIN_COUPONS];
+  private notifications: readonly AppNotification[] = MOCK_ADMIN_NOTIFICATIONS;
+  private bot: BotSettings = MOCK_ADMIN_BOT;
 
   constructor(private readonly session: AdminSession | null, private readonly now: () => Date = () => new Date()) {}
 
   /** Cada cambio queda en el registro de actividad. */
   private record(category: AdminEventCategory, level: AdminEventLevel, title: string, subject: string): void {
     this.sequence += 1;
-    this.events = [{ id: `ev-new-${this.sequence}`, category, level, title, detail: `${subject} · por ${this.session?.email ?? ''}`, atIso: this.now().toISOString() }, ...this.events];
+    this.events = [{ id: `ev-new-${this.sequence}`, category, level, title, detail: `${subject} · por ${this.account.email}`, atIso: this.now().toISOString() }, ...this.events];
   }
 
   private guard<T>(): AdminResult<T> | null {
     return this.session?.role === 'admin' ? null : fail<T>('FORBIDDEN', 'No tienes permiso para esta acción.');
+  }
+
+  listNotifications(): AdminResult<readonly AppNotification[]> {
+    return this.guard<readonly AppNotification[]>() ?? ok(this.notifications);
+  }
+
+  /** Sin id marca todas. */
+  markNotificationsRead(notificationId?: string): AdminResult<readonly AppNotification[]> {
+    const denied = this.guard<readonly AppNotification[]>();
+    if (denied) return denied;
+    this.notifications = this.notifications.map((item) => (!notificationId || item.id === notificationId ? { ...item, isRead: true } : item));
+    return ok(this.notifications);
+  }
+
+  getBot(): AdminResult<BotSettings> {
+    return this.guard<BotSettings>() ?? ok(this.bot);
+  }
+
+  saveBot(settings: BotSettings): AdminResult<BotSettings> {
+    const denied = this.guard<BotSettings>();
+    if (denied) return denied;
+    const error = validateBotSettings(settings);
+    if (error) return fail('INVALID', error);
+    this.bot = settings;
+    this.record('system', 'ok', 'Bot de la plataforma actualizado', 'Canales de soporte y ventas');
+    return ok(this.bot);
+  }
+
+  getAccount(): AdminResult<PersonalData> {
+    return this.guard<PersonalData>() ?? ok(this.account);
+  }
+
+  saveAccount(draft: PersonalData): AdminResult<PersonalData> {
+    const denied = this.guard<PersonalData>();
+    if (denied) return denied;
+    const error = validatePersonalData(draft);
+    if (error) return fail('INVALID', error);
+    const clean = cleanPersonalData(draft);
+    const previous = this.account.email;
+    if (clean.email !== previous && this.users.some((item) => item.email === clean.email)) return fail('INVALID', 'Ya existe una cuenta con ese correo.');
+    this.account = clean;
+    this.users = this.users.map((item) => (item.email === previous ? { ...item, email: clean.email } : item));
+    this.record('security', 'ok', 'Datos de la cuenta actualizados', clean.email);
+    return ok(clean);
+  }
+
+  listCoupons(): AdminResult<readonly AdminCoupon[]> {
+    return this.guard<readonly AdminCoupon[]>() ?? ok([...this.coupons]);
+  }
+
+  createCoupon(draft: AdminCouponDraft): AdminResult<AdminCoupon> {
+    const denied = this.guard<AdminCoupon>();
+    if (denied) return denied;
+    const code = normalizeCouponCode(draft.code.trim());
+    if (!/^[A-Z0-9-]{4,24}$/.test(code)) return fail('INVALID', 'El código lleva de 4 a 24 letras, números o guiones.');
+    if (this.coupons.some((item) => item.code === code)) return fail('INVALID', 'Ya existe un cupón con ese código.');
+    const error = this.checkCoupon(draft.discountType, draft, 0);
+    if (error) return fail('INVALID', error);
+    if (!(new Date(draft.endsAtIso).getTime() > new Date(draft.startsAtIso).getTime())) return fail('INVALID', 'La fecha final debe ser después de la inicial.');
+    const coupon: AdminCoupon = { ...draft, code, id: `coupon-${this.coupons.length + 1}`, usedCount: 0, isActive: true };
+    this.coupons = [...this.coupons, coupon];
+    this.record('system', 'ok', 'Cupón creado', code);
+    return ok(coupon);
+  }
+
+  /** El código no cambia: puede estar ya compartido. */
+  updateCoupon(couponId: string, changes: AdminCouponChanges): AdminResult<AdminCoupon> {
+    const denied = this.guard<AdminCoupon>();
+    if (denied) return denied;
+    const current = this.coupons.find((item) => item.id === couponId);
+    if (!current) return fail('NOT_FOUND', 'No encontramos el cupón.');
+    const error = this.checkCoupon(current.discountType, changes, current.usedCount);
+    if (error) return fail('INVALID', error);
+    return ok(this.replaceCoupon({ ...current, ...changes }, 'Cupón editado'));
+  }
+
+  setCouponActive(couponId: string, isActive: boolean): AdminResult<AdminCoupon> {
+    const denied = this.guard<AdminCoupon>();
+    if (denied) return denied;
+    const current = this.coupons.find((item) => item.id === couponId);
+    if (!current) return fail('NOT_FOUND', 'No encontramos el cupón.');
+    return ok(this.replaceCoupon({ ...current, isActive }, isActive ? 'Cupón activado' : 'Cupón desactivado'));
+  }
+
+  private checkCoupon(discountType: AdminCoupon['discountType'], terms: AdminCouponChanges, used: number): string | null {
+    const fixed = discountType === 'fixed';
+    if (!Number.isInteger(terms.value) || terms.value < 1 || (!fixed && terms.value > 90)) return fixed ? 'Escribe el valor del descuento.' : 'El descuento debe estar entre 1% y 90%.';
+    if (!Number.isInteger(terms.maxUses) || terms.maxUses < Math.max(1, used)) return used > 0 ? `Ya se usó ${used} veces: el tope no puede ser menor.` : 'Escribe cuántas veces se puede usar.';
+    if (!Number.isInteger(terms.minAmountCop) || terms.minAmountCop < 0) return 'Escribe la compra mínima en pesos.';
+    if (!(new Date(terms.endsAtIso).getTime() > this.now().getTime())) return 'El cupón debe terminar en una fecha futura.';
+    return null;
+  }
+
+  private replaceCoupon(next: AdminCoupon, event: string): AdminCoupon {
+    this.coupons = this.coupons.map((item) => (item.id === next.id ? next : item));
+    this.record('system', 'ok', event, next.code);
+    return next;
   }
 
   listCompanies(): AdminResult<readonly AdminCompany[]> {
@@ -113,6 +220,7 @@ export class MockAdminService {
     const company: AdminCompany = { id: `co-new-${this.sequence}`, name, nit, email, about: draft.about.trim(), status: 'pending' };
     this.companies = [company, ...this.companies];
     this.record('system', 'ok', 'Empresa registrada', name);
+    this.notifications = [{ id: `admin-notice-new-${this.sequence}`, title: 'Empresa por revisar', message: `${name} quedó registrada.`, createdAtIso: this.now().toISOString(), isRead: false }, ...this.notifications];
     return ok(company);
   }
 

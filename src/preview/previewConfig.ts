@@ -121,6 +121,11 @@ export const PHASE8_PREVIEW_SCREENS = [
   { id: 'p36a-store-activation', shortLabel: 'P36A', label: 'P36A · Activar la tienda', pageTitle: 'ZENVU — Activar la tienda', group: 'phase8-company' },
   { id: 'p37-company-returns', shortLabel: 'P37', label: 'P37 · Devoluciones', pageTitle: 'ZENVU — Devoluciones', group: 'phase8-company' },
   { id: 'p38-company-team', shortLabel: 'P38', label: 'P38 · Equipo', pageTitle: 'ZENVU — Equipo', group: 'phase8-company' },
+  { id: 'p39-company-account', shortLabel: 'P39', label: 'P39 · Mis datos', pageTitle: 'ZENVU — Mis datos', group: 'phase8-company' },
+  { id: 'p39a-company-activity', shortLabel: 'P39A', label: 'P39A · Actividad', pageTitle: 'ZENVU — Actividad', group: 'phase8-company' },
+  { id: 'p40-company-branches', shortLabel: 'P40', label: 'P40 · Sucursales', pageTitle: 'ZENVU — Sucursales', group: 'phase8-company' },
+  { id: 'p41-company-notifications', shortLabel: 'P41', label: 'P41 · Notificaciones', pageTitle: 'ZENVU — Notificaciones', group: 'phase8-company' },
+  { id: 'p42-company-bot', shortLabel: 'P42', label: 'P42 · Bot de ayuda', pageTitle: 'ZENVU — Bot de ayuda', group: 'phase8-company' },
 ] as const satisfies readonly PreviewScreenOption[];
 
 export const ADMIN_PREVIEW_SCREENS = [
@@ -137,6 +142,11 @@ export const ADMIN_PREVIEW_SCREENS = [
   { id: 'p54a-activity-log', shortLabel: 'P54A', label: 'P54A · Registro de actividad', pageTitle: 'ZENVU — Registro de actividad', group: 'phase9-admin' },
   { id: 'p54b-global-settings', shortLabel: 'P54B', label: 'P54B · Configuración global', pageTitle: 'ZENVU — Configuración global', group: 'phase9-admin' },
   { id: 'p55-admin-returns', shortLabel: 'P55', label: 'P55 · Devoluciones objetadas', pageTitle: 'ZENVU — Devoluciones objetadas', group: 'phase9-admin' },
+  { id: 'p56-admin-coupons', shortLabel: 'P56', label: 'P56 · Cupones', pageTitle: 'ZENVU — Cupones', group: 'phase9-admin' },
+  { id: 'p56a-admin-coupon-form', shortLabel: 'P56A', label: 'P56A · Nuevo cupón', pageTitle: 'ZENVU — Nuevo cupón', group: 'phase9-admin' },
+  { id: 'p57-admin-account', shortLabel: 'P57', label: 'P57 · Mis datos', pageTitle: 'ZENVU — Mis datos', group: 'phase9-admin' },
+  { id: 'p58-admin-notifications', shortLabel: 'P58', label: 'P58 · Notificaciones', pageTitle: 'ZENVU — Notificaciones', group: 'phase9-admin' },
+  { id: 'p59-admin-bot', shortLabel: 'P59', label: 'P59 · Bot de ayuda', pageTitle: 'ZENVU — Bot de ayuda', group: 'phase9-admin' },
 ] as const satisfies readonly PreviewScreenOption[];
 
 export const PREVIEW_SCREEN_OPTIONS: readonly PreviewScreenOption[] = [

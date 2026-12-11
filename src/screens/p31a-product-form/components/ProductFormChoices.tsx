@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Button } from '../../../components/ui/Button';
+import { TextAction } from '../../../components/ui/ListParts';
 import { SafeImage } from '../../../components/ui/SafeImage';
 import { getWebFocusRingStyle } from '../../../theme/focus';
 import { useTheme } from '../../../theme/ThemeContext';
@@ -124,20 +124,12 @@ export function ProductImageSection({
 
   return (
     <View style={styles.imageSection}>
-      <View style={styles.imageCopy}>
-        <Text style={[typography.micro, { color: colors.textPrimary, fontWeight: '700' }]}>
-          Imagen principal
-        </Text>
-        <Text style={[typography.micro, { color: colors.textSecondary }]}>
-          Añade una imagen de muestra en un toque.
-        </Text>
-      </View>
       {primaryImage ? (
         <SafeImage
           source={primaryImage.source}
           alt={primaryImage.alt}
-          width={120}
-          height={90}
+          width={64}
+          height={48}
           aspectRatio="4/3"
           fitMode="contain"
           borderRadius={RADII.md}
@@ -146,25 +138,13 @@ export function ProductImageSection({
       ) : (
         <View
           testID="p31a-image-empty"
-          style={[
-            styles.imagePlaceholder,
-            {
-              backgroundColor: colors.bgSubtle,
-              borderColor: subtleBorder,
-              borderWidth: components.borderWidth,
-            },
-          ]}
+          style={[styles.imagePlaceholder, { backgroundColor: colors.bgSubtle, borderColor: subtleBorder, borderWidth: components.borderWidth }]}
         >
-          <Text style={[typography.micro, { color: colors.textSecondary }]}>Sin imagen principal</Text>
+          <Text style={[typography.micro, { color: colors.textSecondary }]}>Sin foto</Text>
         </View>
       )}
-      <Button
-        testID="p31a-add-image"
-        variant="secondary"
-        label="Añadir imagen de muestra"
-        onPress={onAddSample}
-        disabled={disabled}
-      />
+      <Text style={[typography.micro, styles.imageCopy, { color: colors.textPrimary, fontWeight: '700' }]}>Imagen principal</Text>
+      <TextAction testID="p31a-add-image" label="Añadir muestra" accessibilityLabel="Añadir imagen de muestra" onPress={onAddSample} disabled={disabled} />
     </View>
   );
 }
@@ -183,14 +163,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     justifyContent: 'center',
   },
-  imageSection: { gap: 10 },
-  imageCopy: { gap: 2 },
-  previewImage: { width: 128, height: 96, alignSelf: 'flex-start' },
-  imagePlaceholder: {
-    width: 128,
-    height: 96,
-    borderRadius: RADII.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  imageSection: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  imageCopy: { flex: 1, minWidth: 0 },
+  previewImage: { width: 64, height: 48 },
+  imagePlaceholder: { width: 64, height: 48, borderRadius: RADII.md, alignItems: 'center', justifyContent: 'center' },
 });

@@ -46,7 +46,7 @@ export const DEMO_ROLE_PRESETS: readonly DemoRolePresetOption[] = [
   {
     preset: 'seller',
     label: 'Tienda',
-    description: 'Taller Norte · En borrador',
+    description: 'Cuenta de vendedor',
     badgeLabel: 'Cuenta tienda',
     targetRole: 'seller',
   },

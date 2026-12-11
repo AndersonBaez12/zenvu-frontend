@@ -14,3 +14,11 @@ Thumbs.db
 .playwright-mcp/
 .impeccable/hook.cache.json
 .phase12-protected-before.json
+
+# Capturas y cachés locales (no se versionan)
+dock-*.png
+zenvu-preview-*.png
+qa-captures/
+.wrangler/
+.claude/
+.impeccable/

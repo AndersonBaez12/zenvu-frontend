@@ -104,7 +104,7 @@ describe('P02CatalogScreen — Catálogo público aislado', () => {
     expect(mobile.view.getByTestId('p02-mobile-search')).toBeTruthy();
     expect(mobile.view.queryByTestId('p02-desktop-search')).toBeNull();
     expect(mobile.view.getByTestId('p02-bottom-dock')).toBeTruthy();
-    expect(mobile.view.getByText('Catálogo público')).toBeTruthy();
+    expect(mobile.view.getByText('Catálogo')).toBeTruthy();
     expect(mobile.view.getByText('8 productos encontrados')).toBeTruthy();
     expect(mobile.view.getByText('Todos')).toBeTruthy();
     expect(mobile.view.getByText('Laptops')).toBeTruthy();

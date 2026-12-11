@@ -17,7 +17,7 @@ describe('servicio B2B company con tenant obligatorio', () => {
   test('el preview de empresa permite solo los cinco ids de Fase 8', () => {
     expect(PHASE8_PREVIEW_SCREENS.map((screen) => screen.id)).toEqual([
       'p30-company-dashboard', 'p31-company-inventory', 'p31a-product-form', 'p31b-product-media', 'p31c-stock-control', 'p32-company-orders', 'p32a-order-status', 'p33-company-reservations', 'p33a-reservation-rules', 'p34-promotions-coupons',
-      'p34a-new-promotion', 'p34b-new-coupon', 'p35-order-dispatch', 'p35a-tracking-guides', 'p36-company-profile', 'p36a-store-activation', 'p37-company-returns', 'p38-company-team',
+      'p34a-new-promotion', 'p34b-new-coupon', 'p35-order-dispatch', 'p35a-tracking-guides', 'p36-company-profile', 'p36a-store-activation', 'p37-company-returns', 'p38-company-team', 'p39-company-account', 'p39a-company-activity', 'p40-company-branches', 'p41-company-notifications', 'p42-company-bot',
     ]);
     expect(isCompanyScreenId('p30-company-dashboard')).toBe(true);
     expect(isCompanyScreenId('p31c-stock-control')).toBe(true);
@@ -35,7 +35,7 @@ describe('servicio B2B company con tenant obligatorio', () => {
       pendingOrders: MOCK_COMPANY_ORDERS.filter((order) => order.status === 'Pendiente' || order.status === 'En preparación').length,
       lowStockProducts: 3,
       shipments: MOCK_COMPANY_ORDERS.filter((order) => order.status === 'Enviado').length,
-      promotions: 4,
+      promotions: 3, // una de las cuatro ofertas de muestra está pausada
       reservations: 3,
     });
     expect(dashboard.ok && dashboard.data.kpis.lowStockProducts).toBe(3);

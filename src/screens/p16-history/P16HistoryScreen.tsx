@@ -1,18 +1,23 @@
 import React, { useMemo, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BuyerAfterSalesFrame, BuyerAfterSalesStatePanel } from '../../components/buyer';
+import { AccessibleModal } from '../../components/ui/AccessibleModal';
 import { Button } from '../../components/ui/Button';
+import { ListCard, PressableRow, StatusPill } from '../../components/ui/ListParts';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
 import { useResponsive } from '../../hooks/useResponsive';
 import { getWebFocusRingStyle } from '../../theme/focus';
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII, SPACING } from '../../theme/tokens';
 import { TABULAR_NUMS_STYLE } from '../../theme/typography';
-import type { BuyerOperationRecord, BuyerOrderSummary } from '../../types/buyer';
+import type { BuyerOperationRecord, BuyerOrderSummary, BuyerPaymentRecord } from '../../types/buyer';
 import type { P16HistoryScreenProps } from '../../types/navigation';
-import { formatCop } from '../../utils/formatters';
+import { formatBogotaDate, formatCop } from '../../utils/formatters';
 
-type HistoryTab = 'purchases' | 'operations';
+type HistoryTab = 'purchases' | 'payments' | 'operations';
+
+const TAB_LABEL: Record<HistoryTab, string> = { purchases: 'Compras', payments: 'Pagos', operations: 'Operaciones' };
+const PAYMENT_TONE = { Aprobado: 'ok', Pendiente: 'warn', 'En proceso': 'warn', Rechazado: 'muted', Reembolsado: 'muted' } as const;
 type HistoryRow = {
   readonly id: string;
   readonly label: string;
@@ -20,6 +25,7 @@ type HistoryRow = {
   readonly status: string;
   readonly amountCop: number;
   readonly createdAtIso: string;
+  readonly payment?: BuyerPaymentRecord;
 };
 
 export function P16HistoryScreen({
@@ -27,6 +33,7 @@ export function P16HistoryScreen({
   errorInfo,
   orders,
   operations,
+  payments = [],
   cartSummary,
   onNavigateBuyer,
   onOpenCart,
@@ -39,8 +46,9 @@ export function P16HistoryScreen({
   const [month, setMonth] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [page, setPage] = useState(1);
+  const [selectedPayment, setSelectedPayment] = useState<BuyerPaymentRecord | null>(null);
   const [focusedTab, setFocusedTab] = useState<HistoryTab | null>(null);
-  const pageSize = 2;
+  const pageSize = tab === 'payments' ? 5 : 2;
 
   const stackSummary = responsive.isCompact && accessibility.fontScaleMultiplier >= 1.5;
   const subtleBorder = isHighContrast
@@ -55,10 +63,10 @@ export function P16HistoryScreen({
 
   const rows = useMemo(
     () =>
-      (tab === 'purchases' ? orders.map(toOrderRow) : operations.map(toOperationRow)).sort(
+      (tab === 'purchases' ? orders.map(toOrderRow) : tab === 'payments' ? payments.map(toPaymentRow) : operations.map(toOperationRow)).sort(
         (a, b) => new Date(b.createdAtIso).getTime() - new Date(a.createdAtIso).getTime(),
       ),
-    [tab, orders, operations],
+    [tab, orders, operations, payments],
   );
   const monthOptions = useMemo(() => [...new Set(rows.map((row) => getMonthKey(row.createdAtIso)))], [rows]);
   const filtered = month === 'all' ? rows : rows.filter((row) => getMonthKey(row.createdAtIso) === month);
@@ -127,7 +135,7 @@ export function P16HistoryScreen({
         </View>
 
         <View testID="p16-tabs" accessibilityRole="tablist" style={[styles.tabs, stackSummary ? styles.tabsStacked : null]}>
-          {(['purchases', 'operations'] as const).map((tabId) => {
+          {(['purchases', 'payments', 'operations'] as const).map((tabId) => {
             const selected = tab === tabId;
             return (
               <Pressable
@@ -159,7 +167,7 @@ export function P16HistoryScreen({
                 ]}
               >
                 <Text style={[typography.bodyDense, { color: selected && isHighContrast ? colors.accentOnBg : colors.textPrimary, fontWeight: selected ? '700' : '500' }]}>
-                  {tabId === 'purchases' ? 'Compras' : 'Operaciones'}
+                  {TAB_LABEL[tabId]}
                 </Text>
               </Pressable>
             );
@@ -213,7 +221,9 @@ export function P16HistoryScreen({
                   {visible
                     .filter((row) => formatMonth(row.createdAtIso) === group)
                     .map((row) => (
-                      <HistoryRowCard key={row.id} row={row} />
+                      row.payment
+                        ? <PaymentRowCard key={row.id} payment={row.payment} onPress={() => setSelectedPayment(row.payment ?? null)} />
+                        : <HistoryRowCard key={row.id} row={row} />
                     ))}
                 </View>
               ))}
@@ -231,6 +241,34 @@ export function P16HistoryScreen({
           </View>
         ) : null}
       </View>
+
+      <AccessibleModal testID="p16-payment-sheet" visible={selectedPayment !== null} placement="sheet" title={selectedPayment ? `Pago ${selectedPayment.status.toLocaleLowerCase('es-CO')}` : 'Pago'} onClose={() => setSelectedPayment(null)}>
+        {selectedPayment ? (
+          <>
+            <View style={styles.sheetLine}>
+              <Text style={[typography.micro, { color: colors.textSecondary }]}>Valor</Text>
+              <Text style={[typography.sectionTitle, { color: colors.textPrimary }, TABULAR_NUMS_STYLE]}>{formatCop(selectedPayment.amountCop)}</Text>
+            </View>
+            {selectedPayment.status === 'Rechazado' ? (
+              <Text style={[typography.bodyDense, { color: colors.textSecondary }]}>No se hizo ningún cobro y el pedido no se creó.</Text>
+            ) : null}
+            <ListCard>
+              {[
+                <PaymentFact key="reference" title="Referencia" detail={selectedPayment.reference} />,
+                <PaymentFact key="method" title="Medio y fecha" detail={`${selectedPayment.methodLabel} · ${formatDate(selectedPayment.createdAtIso)}`} />,
+                selectedPayment.orders.length > 0 ? (
+                  <PaymentFact key="orders" title={selectedPayment.orders.length === 1 ? 'Pedido' : `Cubre ${selectedPayment.orders.length} pedidos`} detail={selectedPayment.orders.map((order) => `${order.orderCode} · ${formatCop(order.amountCop)}`).join('\n')} />
+                ) : null,
+              ]}
+            </ListCard>
+            {selectedPayment.status === 'Rechazado' ? (
+              <Button testID="p16-payment-retry" fullWidth label="Volver a intentar" onPress={() => { setSelectedPayment(null); onOpenCart(); }} />
+            ) : selectedPayment.orders.length > 0 ? (
+              <Button testID="p16-payment-orders" variant="secondary" fullWidth label="Ver pedidos" onPress={() => { setSelectedPayment(null); onNavigateBuyer('orders'); }} />
+            ) : null}
+          </>
+        ) : null}
+      </AccessibleModal>
     </BuyerAfterSalesFrame>
   );
 }
@@ -250,6 +288,32 @@ function HistoryRowCard({ row }: { readonly row: HistoryRow }): React.JSX.Elemen
         {formatCop(row.amountCop)}
       </Text>
     </SurfaceCard>
+  );
+}
+
+function PaymentRowCard({ payment, onPress }: { readonly payment: BuyerPaymentRecord; readonly onPress: () => void }): React.JSX.Element {
+  const { colors, typography } = useTheme();
+  const detail = `${payment.methodLabel} · ${formatDate(payment.createdAtIso)}`;
+  return (
+    <SurfaceCard contentStyle={styles.paymentCard}>
+      <PressableRow testID={`p16-row-${payment.id}`} accessibilityLabel={`${formatCop(payment.amountCop)}, ${detail}, ${payment.status}. Ver detalle`} onPress={onPress}>
+        <View style={styles.rowCopy}>
+          <Text style={[typography.bodyDense, { color: colors.textPrimary, fontWeight: '700' }, TABULAR_NUMS_STYLE]}>{formatCop(payment.amountCop)}</Text>
+          <Text style={[typography.micro, { color: colors.textSecondary }]}>{detail}</Text>
+        </View>
+        <StatusPill label={payment.status} tone={PAYMENT_TONE[payment.status]} />
+      </PressableRow>
+    </SurfaceCard>
+  );
+}
+
+function PaymentFact({ title, detail }: { readonly title: string; readonly detail: string }): React.JSX.Element {
+  const { colors, typography } = useTheme();
+  return (
+    <View style={styles.fact}>
+      <Text style={[typography.bodyDense, { color: colors.textPrimary, fontWeight: '600' }]}>{title}</Text>
+      <Text style={[typography.micro, { color: colors.textSecondary }]}>{detail}</Text>
+    </View>
   );
 }
 
@@ -279,6 +343,9 @@ function toOrderRow(order: BuyerOrderSummary): HistoryRow {
   const status = order.status === 'in_transit' ? 'En camino' : order.status === 'preparing' ? 'En preparación' : order.status === 'delivered' ? 'Entregado' : 'Cancelado';
   return { id: order.id, label: order.primaryProductName, reference: order.orderCode, status, amountCop: order.totalCop, createdAtIso: order.createdAtIso };
 }
+function toPaymentRow(payment: BuyerPaymentRecord): HistoryRow {
+  return { id: payment.id, label: payment.methodLabel, reference: payment.reference, status: payment.status, amountCop: payment.amountCop, createdAtIso: payment.createdAtIso, payment };
+}
 function toOperationRow(operation: BuyerOperationRecord): HistoryRow {
   return { id: operation.id, label: operation.label, reference: operation.reference, status: operation.status, amountCop: operation.amountCop, createdAtIso: operation.createdAtIso };
 }
@@ -295,13 +362,16 @@ function formatMonthKey(value: string): string {
   return formatMonth(`${value}-01T12:00:00-05:00`);
 }
 function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeZone: 'America/Bogota' }).format(new Date(value));
+  return formatBogotaDate(new Date(value));
 }
 function PlatformWebTab(selected: boolean): { 'aria-selected'?: boolean } {
   return Platform.OS === 'web' ? { 'aria-selected': selected } : {};
 }
 
 const styles = StyleSheet.create({
+  paymentCard: { paddingHorizontal: 14, paddingVertical: 4 },
+  fact: { paddingVertical: 10, gap: 2 },
+  sheetLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   content: { gap: SPACING[4] },
   heading: { gap: 5 },
   summaryRow: { width: '100%', flexDirection: 'row', gap: 10 },

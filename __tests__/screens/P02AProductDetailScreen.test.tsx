@@ -101,7 +101,7 @@ describe('P02AProductDetailScreen — Detalle de producto · Vista pública', ()
     const { view, props } = renderP02A({ product: STANDARD_PRODUCT });
 
     expect(view.getByText('Laptop Gaming Z15 RTX 4060')).toBeTruthy();
-    expect(view.getByText('Laptops · Vista pública')).toBeTruthy();
+    expect(view.getByText('Laptops')).toBeTruthy();
     expect(view.getByText('Disponible')).toBeTruthy();
     expect(view.getByText('$\u00A04.199.000')).toBeTruthy();
     expect(view.getByText('$\u00A04.899.000')).toBeTruthy();
@@ -113,7 +113,7 @@ describe('P02AProductDetailScreen — Detalle de producto · Vista pública', ()
     expect(view.getByTestId('p02a-legal-card-verified-badge')).toBeTruthy();
     expect(
       view.getByText(
-        'Entrega en 3 a 5 días hábiles · Devolución disponible en 5 días hábiles.',
+        'Entrega en 3 a 5 días hábiles · Retracto: 5 días hábiles. Devolución: 15 días.',
       ),
     ).toBeTruthy();
 

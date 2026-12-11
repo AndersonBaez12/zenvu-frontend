@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Icon } from '../icons/Icons';
 import { Button } from '../ui/Button';
 import { useTheme } from '../../theme/ThemeContext';
@@ -18,6 +18,10 @@ const NAVIGATION: readonly { readonly id: CompanyPreviewScreenId; readonly label
   { id: 'p34-promotions-coupons', label: 'Promociones', icon: 'sparkle' },
   { id: 'p36-company-profile', label: 'Perfil de la tienda', icon: 'home' },
   { id: 'p38-company-team', label: 'Equipo', icon: 'grid' },
+  { id: 'p39a-company-activity', label: 'Actividad', icon: 'sort' },
+  { id: 'p40-company-branches', label: 'Sucursales', icon: 'package' },
+  { id: 'p41-company-notifications', label: 'Notificaciones', icon: 'clock' },
+  { id: 'p42-company-bot', label: 'Bot de ayuda', icon: 'sliders' },
 ];
 
 // Las pantallas de detalle marcan su sección en el menú
@@ -30,7 +34,7 @@ const PARENT_SCREEN: Partial<Record<CompanyPreviewScreenId, CompanyPreviewScreen
   'p35a-tracking-guides': 'p32-company-orders',
 };
 
-type NavIcon = 'home' | 'grid' | 'package' | 'sliders' | 'clock' | 'refresh' | 'sparkle';
+type NavIcon = 'home' | 'grid' | 'package' | 'sliders' | 'clock' | 'refresh' | 'sparkle' | 'sort';
 
 export interface CompanySidebarProps {
   readonly activeScreen: CompanyPreviewScreenId;
@@ -43,7 +47,9 @@ export function CompanySidebar({ activeScreen, collapsed, onNavigate }: CompanyS
   const sidebarBorder = isHighContrast ? colors.borderInteractive : isDark ? colors.borderSubtle : colors.divider;
   const current = PARENT_SCREEN[activeScreen] ?? activeScreen;
   return <View testID="company-sidebar" role={Platform.OS === 'web' ? 'navigation' : undefined} accessibilityLabel="Navegación de empresa" style={[styles.sidebar, collapsed ? styles.collapsed : null, { backgroundColor: colors.bgSurface, borderColor: sidebarBorder, borderWidth: components.borderWidth }]}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.items, collapsed ? styles.itemsCollapsed : null]}>
     {NAVIGATION.map((item) => <Button key={item.id} testID={`company-sidebar-${item.id}`} variant={current === item.id ? 'secondary' : 'ghost'} isPressed={current === item.id} accessibilityLabel={item.label} label={collapsed ? undefined : item.label} leadingIcon={<CompanyNavIcon name={item.icon} />} onPress={() => onNavigate(item.id)} style={styles.navButton} />)}
+    </ScrollView>
   </View>;
 }
 
@@ -53,7 +59,9 @@ function CompanyNavIcon({ name }: { readonly name: NavIcon }): React.JSX.Element
 }
 
 const styles = StyleSheet.create({
-  sidebar: { width: 236, flexShrink: 0, alignSelf: 'stretch', padding: SPACING[2], gap: 4, borderRadius: 20 },
-  collapsed: { width: 72, alignItems: 'center' },
+  sidebar: { width: 236, flexShrink: 0, alignSelf: 'stretch', minHeight: 0, overflow: 'hidden', borderRadius: 20 },
+  collapsed: { width: 72 },
+  items: { padding: SPACING[2], gap: 4 },
+  itemsCollapsed: { alignItems: 'center' },
   navButton: { minHeight: 46, justifyContent: 'flex-start' },
 });

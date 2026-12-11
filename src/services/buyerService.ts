@@ -339,9 +339,12 @@ export class MockBuyerService implements BuyerService {
     if (signal?.aborted) return finish(aborted());
     const product = this.products.find((item) => item.id === payload.productId);
     if (!product) return finish(failure({ code: 'NOT_FOUND', message: 'No encontramos este producto.' }));
-    const totalCop = product.priceCop * payload.quantity;
+    const variants = MOCK_BUYER_VARIANTS[product.id] ?? [];
+    const variant = variants.find((item) => item.id === payload.variantId);
+    if (payload.variantId && !variant) return finish(failure({ code: 'VALIDATION_ERROR', message: 'Elige el color y la talla.' }));
+    const totalCop = (product.priceCop + (variant?.extraPriceCop ?? 0)) * payload.quantity;
     const expectedDepositCop = Math.round(totalCop * DEFAULT_RESERVATION_DEPOSIT_RATIO);
-    if (!Number.isInteger(payload.quantity) || payload.quantity < 1 || payload.quantity > product.stockAvailable || payload.quantity > MAX_CART_ITEM_QUANTITY) {
+    if (!Number.isInteger(payload.quantity) || payload.quantity < 1 || payload.quantity > (variant?.stock ?? product.stockAvailable) || payload.quantity > MAX_CART_ITEM_QUANTITY) {
       return finish(failure({ code: 'OUT_OF_STOCK', message: 'La cantidad supera las unidades disponibles.' }));
     }
     if (payload.depositCop !== expectedDepositCop || payload.remainingCop !== totalCop - payload.depositCop || payload.sellerConditions.trim().length === 0) {
@@ -354,6 +357,8 @@ export class MockBuyerService implements BuyerService {
       reservationCode: `RES-${String(this.reservationSequence).padStart(4, '0')}`,
       productId: product.id,
       productName: product.name,
+      ...(variant ? { variantLabel: `${variant.color} · ${variant.size}` } : {}),
+      ...(payload.personalization ? { personalization: payload.personalization } : {}),
       thumbnail: product.media[0],
       sellerName: product.seller.commercialName,
       sellerVerified: product.seller.verified,

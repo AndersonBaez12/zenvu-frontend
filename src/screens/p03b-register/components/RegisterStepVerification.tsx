@@ -6,6 +6,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import { RADII, SPACING } from '../../../theme/tokens';
 import type { Ley1581Consents, RegistrationRole } from '../../../types/auth';
 import { maskEmailAddress } from '../../../utils/authValidation';
+import { CommercialTerms } from './CommercialTerms';
 import type { Ley1581ModalTopic } from './Ley1581Modal';
 
 export interface RegisterStepVerificationProps {
@@ -179,7 +180,7 @@ export function RegisterStepVerification({
 
         {isSeller ? (
           <Text style={[typography.micro, { color: colors.textSecondary }]}>
-            Tienda en borrador, sin documentos por ahora.
+            Tienda en revisión hasta que la aprobemos.
           </Text>
         ) : null}
       </View>
@@ -235,6 +236,7 @@ export function RegisterStepVerification({
                 disabled={isSubmitting}
                 required
               />
+              <CommercialTerms />
               <View style={[styles.consentDivider, { backgroundColor: colors.divider }]} />
             </>
           ) : null}

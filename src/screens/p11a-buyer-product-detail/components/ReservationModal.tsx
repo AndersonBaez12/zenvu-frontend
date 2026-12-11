@@ -15,13 +15,16 @@ export interface ReservationModalProps {
   readonly visible: boolean;
   readonly product: Product;
   readonly quantity: number;
+  /** Variante y personalización elegidas en la ficha. */
+  readonly options?: Pick<ReservationRequestPayload, 'variantId' | 'personalization'>;
+  readonly optionsLabel?: string;
   readonly isSubmitting?: boolean;
   readonly onClose: () => void;
   readonly onConfirm: (payload: ReservationRequestPayload) => Promise<boolean> | boolean;
   readonly testID?: string;
 }
 
-export function ReservationModal({ visible, product, quantity, isSubmitting = false, onClose, onConfirm, testID = 'p11a-reservation-modal' }: ReservationModalProps): React.JSX.Element {
+export function ReservationModal({ visible, product, quantity, options, optionsLabel, isSubmitting = false, onClose, onConfirm, testID = 'p11a-reservation-modal' }: ReservationModalProps): React.JSX.Element {
   const { colors, typography, components } = useTheme();
   const responsive = useResponsive();
   const [accepted, setAccepted] = useState(false);
@@ -33,6 +36,7 @@ export function ReservationModal({ visible, product, quantity, isSubmitting = fa
   const remainingCop = totalCop - depositCop;
   const payload: ReservationRequestPayload = {
     productId: product.id,
+    ...options,
     quantity,
     depositCop,
     remainingCop,
@@ -56,6 +60,7 @@ export function ReservationModal({ visible, product, quantity, isSubmitting = fa
     <AccessibleModal visible={visible} onClose={handleClose} title="Reservar producto" subtitle="Sepáralo hoy con un abono del 20 %." placement={responsive.isMobileLayout ? 'sheet' : 'center'} maxWidth={480} testID={testID}>
       <View style={styles.content}>
         <Text style={[typography.bodyDense, { color: colors.textPrimary, fontWeight: '600' }]}>{product.name} · {quantity} {quantity === 1 ? 'unidad' : 'unidades'}</Text>
+        {optionsLabel ? <Text style={[typography.micro, { color: colors.textSecondary }]}>{optionsLabel}</Text> : null}
         <View style={[styles.amounts, { backgroundColor: colors.bgModalRow, borderColor: colors.divider, borderWidth: components.borderWidth }]}>
           <AmountRow label="Total" value={formatCop(totalCop)} />
           <AmountRow label="Abonas hoy (20 %)" value={formatCop(depositCop)} strong />

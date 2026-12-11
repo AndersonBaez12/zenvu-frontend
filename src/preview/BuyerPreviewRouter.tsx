@@ -2,8 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BuyerCartModal } from '../components/buyer';
 import { BuyerAfterSalesRouter } from './BuyerAfterSalesRouter';
 import { BUYER_DEMO_NOW, MOCK_BUYER_RETURN_ORDER } from '../data/buyerAccountMock';
+import { MOCK_PRODUCT_REVIEWS } from '../data/reviewsMock';
+import { checkReview } from '../utils/reviews';
+import { MOCK_SHARED_CHATS } from '../data/chatMock';
+import { addChatMessage, createSharedChat } from '../utils/sharedChat';
+import { useReturnOrder } from '../hooks/useReturnOrder';
 import { useAddressBook } from '../hooks/useAddressBook';
-import { MOCK_BUYER_AFTERSALES_RESERVATIONS, MOCK_BUYER_FAVORITE_IDS, MOCK_BUYER_OPERATIONS } from '../data/buyerAfterSalesMock';
+import { MOCK_BUYER_AFTERSALES_RESERVATIONS, MOCK_BUYER_FAVORITE_IDS, MOCK_BUYER_OPERATIONS, MOCK_BUYER_PAYMENTS } from '../data/buyerAfterSalesMock';
 import { MOCK_BUYER_CART_ITEMS, MOCK_BUYER_ORDERS, MOCK_BUYER_PAYMENT_RISK_CONTEXT, MOCK_BUYER_PROFILE, MOCK_BUYER_RESERVATIONS, MOCK_BUYER_SCORING, MOCK_BUYER_VARIANTS } from '../data/buyerMock';
 import { MOCK_CATEGORIES, MOCK_PRODUCTS } from '../data/catalogMock';
 import { P10BuyerDashboardScreen } from '../screens/p10-buyer-dashboard';
@@ -16,14 +21,18 @@ import { P12CPaymentScreen } from '../screens/p12c-payments';
 import { createReservationPaymentHandler, mergeBuyerReservations } from '../services/buyerAfterSalesService';
 import { createCartSummary, DEFAULT_BUYER_CATALOG_FILTERS, filterBuyerCatalogProducts, MockBuyerService } from '../services/buyerService';
 import { createBuyerCheckoutQuote, MockBuyerCheckoutService } from '../services/buyerCheckoutService';
-import type { BuyerBannerNotice, BuyerCartOptions, BuyerCatalogFilters, BuyerCheckoutQuote, BuyerDashboardSummary, BuyerOperationRecord, BuyerOrderTab, BuyerPaymentConfirmation, BuyerPaymentRequest, BuyerReservationSummary, BuyerResult, CartSummary, ReservationRequestPayload } from '../types/buyer';
+import type { BuyerBannerNotice, BuyerCartOptions, BuyerCatalogFilters, BuyerCheckoutQuote, BuyerDashboardSummary, BuyerOperationRecord, BuyerPaymentMethod, BuyerPaymentRecord, BuyerOrderTab, BuyerPaymentConfirmation, BuyerPaymentRequest, BuyerReservationSummary, BuyerResult, CartSummary, ReservationRequestPayload } from '../types/buyer';
 import type { BuyerCheckoutDeliveryDetails, DockTabId, PreviewScreenId } from '../types/navigation';
 import type { UiAsyncState } from '../types/ui';
 import { isBuyerAfterSalesScreenId } from './previewConfig';
 
 const INITIAL_BUYER_RESERVATIONS = mergeBuyerReservations(MOCK_BUYER_RESERVATIONS, MOCK_BUYER_AFTERSALES_RESERVATIONS);
 
+const PAYMENT_METHOD_LABEL: Record<BuyerPaymentMethod, string> = { card: 'Tarjeta', pse: 'PSE', wompi: 'Wompi', mercado_pago: 'Mercado Pago', epayco: 'ePayco' };
+
 export interface BuyerPreviewRouterProps {
+  /** Producto que el visitante quería antes de iniciar sesión. */
+  readonly initialProductId?: string;
   readonly activeScreen: PreviewScreenId;
   readonly uiState: UiAsyncState;
   readonly favoriteIds: readonly string[];
@@ -33,10 +42,19 @@ export interface BuyerPreviewRouterProps {
 }
 
 /** Estado comprador volátil de P10–P18A. No lee ni escribe almacenamiento. */
-export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggleFavorite, onSelectScreen, onRetry }: BuyerPreviewRouterProps): React.JSX.Element {
+export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggleFavorite, onSelectScreen, onRetry, initialProductId }: BuyerPreviewRouterProps): React.JSX.Element {
   const service = useMemo(() => new MockBuyerService({ reservations: INITIAL_BUYER_RESERVATIONS }), []);
   const checkoutService = useMemo(() => new MockBuyerCheckoutService(), []);
   const addressBook = useAddressBook();
+  const returnFlow = useReturnOrder();
+  const [reviews, setReviews] = useState(MOCK_PRODUCT_REVIEWS);
+  const publishReview = (orderId: string, productId: string, rating: number, comment: string): string | null => {
+    const order = orders.find((item) => item.id === orderId);
+    if (!order) return 'No encontramos ese pedido.';
+    const error = checkReview(reviews, order, productId, rating, comment);
+    if (!error) setReviews((current) => [...current, { id: `review-${current.length + 1}`, productId, orderId, author: 'Tú', rating, comment: comment.trim(), createdAtIso: BUYER_DEMO_NOW.toISOString() }]);
+    return error;
+  };
   const [buyerFavoriteIds, setBuyerFavoriteIds] = useState<readonly string[]>(() => [...new Set([...favoriteIds, ...MOCK_BUYER_FAVORITE_IDS])]);
   const [filters, setFilters] = useState<BuyerCatalogFilters>(DEFAULT_BUYER_CATALOG_FILTERS);
   const [cartSummary, setCartSummary] = useState<CartSummary>(() => createCartSummary(MOCK_BUYER_CART_ITEMS));
@@ -47,6 +65,7 @@ export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggl
   const [reservations, setReservations] = useState<readonly BuyerReservationSummary[]>(INITIAL_BUYER_RESERVATIONS);
   const reservationsRef = useRef<readonly BuyerReservationSummary[]>(INITIAL_BUYER_RESERVATIONS);
   const [operations, setOperations] = useState<readonly BuyerOperationRecord[]>(MOCK_BUYER_OPERATIONS);
+  const [payments, setPayments] = useState<readonly BuyerPaymentRecord[]>(MOCK_BUYER_PAYMENTS);
   const [dashboardSummary, setDashboardSummary] = useState<BuyerDashboardSummary>(() => ({
     greeting: `Hola, ${MOCK_BUYER_PROFILE.firstName}`,
     profile: MOCK_BUYER_PROFILE,
@@ -54,7 +73,18 @@ export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggl
     kpis: { inTransitCount: 1, favoritesCount: buyerFavoriteIds.length, pendingReservationsCount: 1, unreadNotificationsCount: 3 },
     recentOrders: MOCK_BUYER_ORDERS.slice(0, 3),
   }));
-  const [selectedProductId, setSelectedProductId] = useState('prod-laptop-z15');
+  const [selectedProductId, setSelectedProductId] = useState(initialProductId ?? 'prod-laptop-z15');
+  const [sharedChats, setSharedChats] = useState(MOCK_SHARED_CHATS);
+  const sharedChat = sharedChats.find((chat) => chat.productId === selectedProductId) ?? null;
+  const startSharedChat = (): void => {
+    if (!sharedChat) setSharedChats((current) => [...current, createSharedChat(selectedProductId, current.length + 1)]);
+  };
+  const sendSharedMessage = (text: string): string | null => {
+    const next = sharedChat ? addChatMessage(sharedChat, text) : 'No encontramos este chat.';
+    if (typeof next === 'string') return next;
+    setSharedChats((current) => current.map((chat) => (chat.productId === next.productId ? next : chat)));
+    return null;
+  };
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [activeOrdersTab, setActiveOrdersTab] = useState<BuyerOrderTab>('active');
   const [cartModalOpen, setCartModalOpen] = useState(false);
@@ -220,6 +250,11 @@ export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggl
       setOrders((current) => [result.data.order, ...current.filter((order) => order.id !== result.data.order.id)]);
       const operationId = `order-payment-${result.data.order.id}`;
       setOperations((current) => [{ id: operationId, label: 'Pago de pedido', reference: result.data.order.orderCode, status: 'Confirmado', amountCop: result.data.order.totalCop, createdAtIso: result.data.order.createdAtIso }, ...current.filter((item) => item.id !== operationId)]);
+      const paid = result.data;
+      setPayments((current) => [
+        { id: `payment-${paid.order.id}`, reference: paid.paymentReference, methodLabel: PAYMENT_METHOD_LABEL[request.paymentMethod], amountCop: paid.order.totalCop, createdAtIso: paid.order.createdAtIso, status: 'Aprobado', orders: [{ orderCode: paid.order.orderCode, amountCop: paid.order.totalCop }] },
+        ...current.filter((item) => item.id !== `payment-${paid.order.id}`),
+      ]);
       setSelectedOrderId(result.data.order.id);
       setActiveOrdersTab('active');
       const emptied = await service.clearCart();
@@ -285,6 +320,8 @@ export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggl
       favoriteIds={buyerFavoriteIds}
       orders={orders}
       operations={operations}
+      payments={payments}
+      returnFlow={returnFlow}
       reservations={reservations}
       onToggleFavorite={toggleBuyerFavorite}
       onSubmitReservationPayment={submitReservationPayment}
@@ -334,6 +371,11 @@ export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggl
     />
   ) : activeScreen === 'p11a-buyer-product-detail' ? (
     <P11ABuyerProductDetailScreen
+      reviews={reviews.filter((review) => review.productId === selectedProductId)}
+      sharedChat={sharedChat}
+      onStartSharedChat={startSharedChat}
+      onSendSharedMessage={sendSharedMessage}
+      onToggleSharedLink={(linkEnabled) => setSharedChats((current) => current.map((chat) => (chat.productId === selectedProductId ? { ...chat, linkEnabled } : chat)))}
       uiState={uiState}
       product={selectedProduct}
       isFavorite={buyerFavoriteIds.includes(selectedProductId)}
@@ -407,6 +449,8 @@ export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggl
   ) : (
     <P12BuyerOrdersScreen
       returnableOrderCode={MOCK_BUYER_RETURN_ORDER.orderCode}
+      reviews={reviews}
+      onReview={publishReview}
       onReturnOrder={() => onSelectScreen('p19a-return')}
       onCancelOrder={(orderId) => {
         void service.cancelOrder(orderId, BUYER_DEMO_NOW).then((result) => {

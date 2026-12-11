@@ -1,8 +1,14 @@
 import { normalizeCouponCode } from '../utils/couponCode';
 import { nextOrderStatuses } from '../utils/companyOrderStatus';
-import { MOCK_COMPANY_CATEGORIES, MOCK_COMPANY_DASHBOARD, MOCK_COMPANY_OFFERS, MOCK_COMPANY_ORDERS, MOCK_COMPANY_PRODUCTS, MOCK_COMPANY_RESERVATION_RULES, MOCK_COMPANY_SESSION, MOCK_STORE_ACTIVATION, MOCK_COMPANY_RECEIVED_RESERVATIONS, MOCK_COMPANY_RETURNS, MOCK_COMPANY_TEAM, MOCK_COMPANY_DRIVERS, MOCK_COMPANY_HUBS } from '../data/companyMock';
+import { MOCK_COMPANY_CATEGORIES, MOCK_COMPANY_DASHBOARD, MOCK_COMPANY_OFFERS, MOCK_COMPANY_ORDERS, MOCK_COMPANY_PRODUCTS, MOCK_COMPANY_RESERVATION_RULES, MOCK_COMPANY_SESSION, MOCK_STORE_ACTIVATION, MOCK_COMPANY_RECEIVED_RESERVATIONS, MOCK_COMPANY_RETURNS, MOCK_COMPANY_TEAM, MOCK_COMPANY_DRIVERS, MOCK_COMPANY_HUBS, MOCK_COMPANY_ACCOUNT, MOCK_COMPANY_ACTIVITY, MOCK_COMPANY_BRANCHES, MOCK_COMPANY_NOTIFICATIONS, MOCK_COMPANY_BOT } from '../data/companyMock';
+import type { BotSettings } from '../types/bot';
+import type { AppNotification } from '../types/notification';
+import { validateBotSettings } from '../utils/botSettings';
+import type { PersonalData } from '../types/account';
+import { formatCop } from '../utils/formatters';
+import { cleanPersonalData, validatePersonalData } from '../utils/personalData';
 import { reviewDaysLeft } from '../utils/returns';
-import type { CompanyDashboardData, CompanyOrderSummary, CompanyPage, CompanyProduct, CompanyProductDraft, CompanyReservationRule, CompanyProductStatus, CompanyResult, CompanySession, CompanyStockFilters, CompanyDispatch, CompanyOffer, CompanyOfferDraft, CompanyStoreProfile, IdentitySession, LegalPersonType, StoreActivation, UploadedFileInfo, CompanyMember, CompanyMemberRole, CompanyReservation, CompanyReturn, ReturnCause, CompanyVariant, CompanyDriver, CompanyDriverDraft } from '../types/company';
+import type { CompanyDashboardData, CompanyOrderSummary, CompanyPage, CompanyProduct, CompanyProductDraft, CompanyReservationRule, CompanyProductStatus, CompanyResult, CompanySession, CompanyStockFilters, CompanyDispatch, CompanyOffer, CompanyOfferDraft, CompanyStoreProfile, IdentitySession, LegalPersonType, StoreActivation, UploadedFileInfo, CompanyMember, CompanyMemberRole, CompanyReservation, CompanyReturn, ReturnCause, CompanyVariant, CompanyDriver, CompanyDriverDraft, CompanyActivity, CompanyActivityKind, CompanyOfferChanges, CompanyBranch, CompanyBranchDraft } from '../types/company';
 
 const LOW_STOCK_THRESHOLD = 5;
 
@@ -34,6 +40,14 @@ export class MockCompanyService {
   private productSequence = MOCK_COMPANY_PRODUCTS.length + 1;
 
   private drivers: readonly CompanyDriver[] = MOCK_COMPANY_DRIVERS;
+  private account: PersonalData = MOCK_COMPANY_ACCOUNT;
+  private activity: readonly CompanyActivity[] = MOCK_COMPANY_ACTIVITY;
+  private activitySequence = MOCK_COMPANY_ACTIVITY.length + 1;
+  private branches: readonly CompanyBranch[] = MOCK_COMPANY_BRANCHES;
+  private branchSequence = MOCK_COMPANY_BRANCHES.length + 1;
+  private notifications: readonly AppNotification[] = MOCK_COMPANY_NOTIFICATIONS;
+  private noticeSequence = MOCK_COMPANY_NOTIFICATIONS.length + 1;
+  private bot: BotSettings = MOCK_COMPANY_BOT;
 
   constructor(private readonly session: CompanySession, products: readonly CompanyProduct[] = MOCK_COMPANY_PRODUCTS, orders: readonly CompanyOrderSummary[] = MOCK_COMPANY_ORDERS, private readonly now: () => Date = () => new Date()) {
     this.products = [...products];
@@ -56,7 +70,7 @@ export class MockCompanyService {
       pendingOrders: countOrders('Pendiente') + countOrders('En preparación'),
       lowStockProducts,
       shipments: countOrders('Enviado'),
-      promotions: this.offers.filter((offer) => offer.tenantId === tenantId && new Date(offer.endsAtIso).getTime() >= now).length,
+      promotions: this.offers.filter((offer) => offer.tenantId === tenantId && offer.isActive && new Date(offer.endsAtIso).getTime() >= now).length,
       reservations: this.rules.filter((rule) => rule.tenantId === tenantId && rule.enabled).length,
     };
     return {
@@ -82,6 +96,7 @@ export class MockCompanyService {
     if (!nextOrderStatuses(order.status).includes(status)) return failure('VALIDATION_ERROR', 'El pedido no puede pasar a ese estado.');
     const updated: CompanyOrderSummary = { ...order, status, history: [...(order.history ?? []), { label: status, atIso: new Date().toISOString() }] };
     this.orders = this.orders.map((item) => (item === order ? updated : item));
+    this.record(tenantId, 'orders', status === 'Enviado' ? `Enviaste ${order.orderCode}` : status === 'En preparación' ? `Pusiste ${order.orderCode} en preparación` : `${order.orderCode} quedó ${status.toLocaleLowerCase('es-CO')}`);
     return { ok: true, data: updated };
   }
 
@@ -96,6 +111,7 @@ export class MockCompanyService {
     const rule: CompanyReservationRule = { ...draft, tenantId };
     this.rules = [...this.rules.filter((item) => item.tenantId !== tenantId || item.productId !== rule.productId), rule];
     this.products = this.products.map((item) => (item === product ? { ...item, reservationEnabled: rule.enabled } : item));
+    this.record(tenantId, 'products', `Cambiaste las condiciones de reserva de ${product.name}`);
     return { ok: true, data: rule };
   }
 
@@ -116,6 +132,7 @@ export class MockCompanyService {
       title = normalizeCouponCode(draft.code.trim());
       if (!/^[A-Z0-9-]{4,24}$/.test(title)) return failure('VALIDATION_ERROR', 'El código lleva de 4 a 24 letras, números o guiones.');
       if (this.offers.some((item) => item.tenantId === tenantId && item.title === title)) return failure('VALIDATION_ERROR', 'Ya tienes una oferta con ese código.');
+      if (draft.maxUses !== undefined && (!Number.isInteger(draft.maxUses) || draft.maxUses < 1)) return failure('VALIDATION_ERROR', 'Escribe cuántas veces se puede usar.');
       detail = `Cupón de ${draft.percent}% en tu compra${draft.singleUse ? ' · un uso por cliente' : ''}`;
     } else {
       const product = draft.productId ? this.products.find((item) => item.tenantId === tenantId && item.id === draft.productId) : undefined;
@@ -123,9 +140,163 @@ export class MockCompanyService {
       title = product ? `${product.name} ${draft.percent}%` : `Promoción general ${draft.percent}%`;
       detail = product ? 'En un producto' : 'En todo el catálogo';
     }
-    const offer: CompanyOffer = { id: `offer-new-${this.offerSequence++}`, tenantId, kind: draft.kind, title, detail, endsAtIso: draft.endsAtIso };
+    const offer: CompanyOffer = { id: `offer-new-${this.offerSequence++}`, tenantId, kind: draft.kind, title, detail, endsAtIso: draft.endsAtIso, discountType: 'percent', value: draft.percent, isActive: true, ...(draft.kind === 'coupon' ? { usedCount: 0, minAmountCop: 0, maxUses: draft.maxUses } : {}) };
     this.offers = [...this.offers, offer];
+    this.record(tenantId, 'offers', draft.kind === 'coupon' ? `Creaste el cupón ${title}` : `Creaste ${title}`);
     return { ok: true, data: offer };
+  }
+
+  /** El código de un cupón no cambia: puede estar ya compartido. */
+  async updateOffer(tenantId: string, offerId: string, changes: CompanyOfferChanges): Promise<CompanyResult<CompanyOffer>> {
+    const access = this.authorize<CompanyOffer>(tenantId);
+    if (access) return access;
+    const current = this.offers.find((item) => item.tenantId === tenantId && item.id === offerId);
+    if (!current) return failure('NOT_FOUND', 'No encontramos esa oferta.');
+    const fixed = current.discountType === 'fixed';
+    if (!Number.isInteger(changes.value) || changes.value < 1 || (!fixed && changes.value > 90)) {
+      return failure('VALIDATION_ERROR', fixed ? 'Escribe el valor del descuento.' : 'El descuento debe estar entre 1% y 90%.');
+    }
+    if (!(new Date(changes.endsAtIso).getTime() > this.now().getTime())) return failure('VALIDATION_ERROR', 'La oferta debe terminar en una fecha futura.');
+    const used = current.usedCount ?? 0;
+    if (changes.maxUses !== undefined && (!Number.isInteger(changes.maxUses) || changes.maxUses < Math.max(1, used))) {
+      return failure('VALIDATION_ERROR', used > 0 ? `Ya se usó ${used} veces: el tope no puede ser menor.` : 'El tope de usos empieza en 1.');
+    }
+    if (changes.minAmountCop !== undefined && (!Number.isInteger(changes.minAmountCop) || changes.minAmountCop < 0)) return failure('VALIDATION_ERROR', 'Escribe la compra mínima en pesos.');
+    const amount = fixed ? formatCop(changes.value) : `${changes.value}%`;
+    const isCoupon = current.kind === 'coupon';
+    const next: CompanyOffer = {
+      ...current,
+      value: changes.value,
+      endsAtIso: changes.endsAtIso,
+      title: isCoupon ? current.title : current.title.replace(/\d+%$/, amount),
+      detail: isCoupon ? current.detail.replace(/\d+%|\$\s?[\d.]+/, amount) : current.detail,
+      ...(isCoupon ? { maxUses: changes.maxUses, minAmountCop: changes.minAmountCop ?? 0 } : {}),
+    };
+    this.replaceOffer(next);
+    this.record(tenantId, 'offers', `Editaste ${next.title}`);
+    return { ok: true, data: next };
+  }
+
+  /** Desactivar no toca las compras ya pagadas. */
+  async setOfferActive(tenantId: string, offerId: string, isActive: boolean): Promise<CompanyResult<CompanyOffer>> {
+    const access = this.authorize<CompanyOffer>(tenantId);
+    if (access) return access;
+    const current = this.offers.find((item) => item.tenantId === tenantId && item.id === offerId);
+    if (!current) return failure('NOT_FOUND', 'No encontramos esa oferta.');
+    const next: CompanyOffer = { ...current, isActive };
+    this.replaceOffer(next);
+    this.record(tenantId, 'offers', `${isActive ? 'Activaste' : 'Pausaste'} ${next.title}`);
+    return { ok: true, data: next };
+  }
+
+  async listBranches(tenantId: string): Promise<CompanyResult<readonly CompanyBranch[]>> {
+    const access = this.authorize<readonly CompanyBranch[]>(tenantId);
+    if (access) return access;
+    return { ok: true, data: this.branches.filter((item) => item.tenantId === tenantId) };
+  }
+
+  /** Solo quien administra la empresa gestiona sus sucursales (RF-88). */
+  async saveBranch(tenantId: string, draft: CompanyBranchDraft, branchId?: string): Promise<CompanyResult<CompanyBranch>> {
+    const access = this.requireAdmin<CompanyBranch>(tenantId);
+    if (access) return access;
+    const clean = { name: draft.name.trim(), city: draft.city.trim(), address: draft.address.trim(), phone: draft.phone.trim() };
+    if (!clean.name || !clean.city || !clean.address) return failure('VALIDATION_ERROR', 'Escribe nombre, ciudad y dirección.');
+    if (!/^[0-9 +()-]{7,15}$/.test(clean.phone)) return failure('VALIDATION_ERROR', 'Escribe el teléfono de la sede.');
+    const current = branchId ? this.branches.find((item) => item.tenantId === tenantId && item.id === branchId) : undefined;
+    if (branchId && !current) return failure('NOT_FOUND', 'No encontramos esa sucursal.');
+    const next: CompanyBranch = { ...clean, id: current?.id ?? `branch-${this.branchSequence++}`, tenantId, isOpen: current?.isOpen ?? true };
+    this.branches = current ? this.branches.map((item) => (item === current ? next : item)) : [...this.branches, next];
+    this.record(tenantId, 'team', `${current ? 'Editaste' : 'Registraste'} la sucursal ${next.name}`);
+    return { ok: true, data: next };
+  }
+
+  async setBranchOpen(tenantId: string, branchId: string, isOpen: boolean): Promise<CompanyResult<CompanyBranch>> {
+    const access = this.requireAdmin<CompanyBranch>(tenantId);
+    if (access) return access;
+    const current = this.branches.find((item) => item.tenantId === tenantId && item.id === branchId);
+    if (!current) return failure('NOT_FOUND', 'No encontramos esa sucursal.');
+    const next = { ...current, isOpen };
+    this.branches = this.branches.map((item) => (item === current ? next : item));
+    this.record(tenantId, 'team', `${isOpen ? 'Reabriste' : 'Cerraste'} la sucursal ${next.name}`);
+    return { ok: true, data: next };
+  }
+
+  async removeBranch(tenantId: string, branchId: string): Promise<CompanyResult<CompanyBranch>> {
+    const access = this.requireAdmin<CompanyBranch>(tenantId);
+    if (access) return access;
+    const current = this.branches.find((item) => item.tenantId === tenantId && item.id === branchId);
+    if (!current) return failure('NOT_FOUND', 'No encontramos esa sucursal.');
+    this.branches = this.branches.filter((item) => item !== current);
+    this.record(tenantId, 'team', `Eliminaste la sucursal ${current.name}`);
+    return { ok: true, data: current };
+  }
+
+  async listNotifications(tenantId: string): Promise<CompanyResult<readonly AppNotification[]>> {
+    const access = this.authorize<readonly AppNotification[]>(tenantId);
+    if (access) return access;
+    return { ok: true, data: this.notifications };
+  }
+
+  /** Sin id marca todas. */
+  async markNotificationsRead(tenantId: string, notificationId?: string): Promise<CompanyResult<readonly AppNotification[]>> {
+    const access = this.authorize<readonly AppNotification[]>(tenantId);
+    if (access) return access;
+    this.notifications = this.notifications.map((item) => (!notificationId || item.id === notificationId ? { ...item, isRead: true } : item));
+    return { ok: true, data: this.notifications };
+  }
+
+  async saveBot(tenantId: string, settings: BotSettings): Promise<CompanyResult<BotSettings>> {
+    const access = this.requireAdmin<BotSettings>(tenantId);
+    if (access) return access;
+    const error = validateBotSettings(settings);
+    if (error) return failure('VALIDATION_ERROR', error);
+    this.bot = settings;
+    this.record(tenantId, 'team', 'Cambiaste la configuración del bot');
+    return { ok: true, data: this.bot };
+  }
+
+  private requireAdmin<T>(tenantId: string): CompanyResult<T> | null {
+    const access = this.authorize<T>(tenantId);
+    if (access) return access;
+    const self = this.team.find((item) => item.tenantId === tenantId && item.isSelf);
+    return self?.roles.includes('Administrador') ? null : failure('FORBIDDEN_TENANT', 'Solo un administrador de la tienda puede hacer esto.');
+  }
+
+  private notify(title: string, message: string): void {
+    this.notifications = [{ id: `company-notice-${this.noticeSequence++}`, title, message, createdAtIso: this.now().toISOString(), isRead: false }, ...this.notifications];
+  }
+
+  async getAccount(tenantId: string): Promise<CompanyResult<PersonalData>> {
+    const access = this.authorize<PersonalData>(tenantId);
+    if (access) return access;
+    return { ok: true, data: this.account };
+  }
+
+  async saveAccount(tenantId: string, draft: PersonalData): Promise<CompanyResult<PersonalData>> {
+    const access = this.authorize<PersonalData>(tenantId);
+    if (access) return access;
+    const error = validatePersonalData(draft);
+    if (error) return failure('VALIDATION_ERROR', error);
+    const clean = cleanPersonalData(draft);
+    if (this.team.some((item) => !item.isSelf && item.email === clean.email)) return failure('VALIDATION_ERROR', 'Ese correo ya lo usa otra persona.');
+    this.account = clean;
+    this.team = this.team.map((item) => (item.tenantId === tenantId && item.isSelf ? { ...item, name: `${clean.firstName} ${clean.lastName}`, email: clean.email } : item));
+    return { ok: true, data: clean };
+  }
+
+  async listActivity(tenantId: string): Promise<CompanyResult<readonly CompanyActivity[]>> {
+    const access = this.authorize<readonly CompanyActivity[]>(tenantId);
+    if (access) return access;
+    return { ok: true, data: this.activity.filter((item) => item.tenantId === tenantId) };
+  }
+
+  private record(tenantId: string, kind: CompanyActivityKind, title: string): void {
+    const entry: CompanyActivity = { id: `activity-${this.activitySequence++}`, tenantId, kind, title, actor: this.account.firstName, atIso: this.now().toISOString() };
+    this.activity = [entry, ...this.activity];
+  }
+
+  private replaceOffer(next: CompanyOffer): void {
+    this.offers = this.offers.map((item) => (item.id === next.id && item.tenantId === next.tenantId ? next : item));
   }
 
   async dispatchOrder(tenantId: string, orderId: string, dispatch: CompanyDispatch): Promise<CompanyResult<CompanyOrderSummary>> {
@@ -149,6 +320,7 @@ export class MockCompanyService {
     if (!plate || plate.length > 10) return failure('VALIDATION_ERROR', 'Escribe la placa del vehículo.');
     const driver: CompanyDriver = { id: `driver-${this.drivers.length + 1}`, tenantId, name, phone, vehicle, plate, active: true };
     this.drivers = [...this.drivers, driver];
+    this.record(tenantId, 'team', `Registraste al repartidor ${driver.name}`);
     return { ok: true, data: driver };
   }
 
@@ -181,6 +353,7 @@ export class MockCompanyService {
     if (!order) return failure('NOT_FOUND', 'No encontramos ese pedido en esta empresa.');
     if (order.status !== 'Enviado' || (order.dispatch && order.dispatch.method !== 'carrier')) return failure('VALIDATION_ERROR', 'Ese pedido no admite número de guía.');
     if (!guide.trim()) return failure('VALIDATION_ERROR', 'Escribe el número de guía.');
+    this.record(tenantId, 'orders', `Actualizaste la guía de ${order.orderCode}`);
     return { ok: true, data: this.replaceOrder({ ...order, dispatch: { ...order.dispatch, method: 'carrier', carrier: order.dispatch?.carrier ?? '', guide: guide.trim() } }) };
   }
 
@@ -190,6 +363,7 @@ export class MockCompanyService {
     const profile = { tenantId, name: draft.name.trim(), description: draft.description.trim(), email: draft.email.trim() };
     if (!profile.name || !profile.description) return failure('VALIDATION_ERROR', 'Escribe el nombre y la descripción de la tienda.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) return failure('VALIDATION_ERROR', 'Escribe un correo válido.');
+    this.record(tenantId, 'team', 'Actualizaste el perfil de la tienda');
     return { ok: true, data: profile };
   }
 
@@ -235,6 +409,7 @@ export class MockCompanyService {
     if (current.status !== 'Vigente') return failure('VALIDATION_ERROR', 'Solo se puede cancelar una reserva vigente.');
     const next: CompanyReservation = { ...current, status: 'Cancelada' };
     this.reservations = this.reservations.map((item) => (item.id === next.id ? next : item));
+    this.record(tenantId, 'orders', `Cancelaste la reserva ${next.code}`);
     return { ok: true, data: next };
   }
 
@@ -244,6 +419,7 @@ export class MockCompanyService {
     const current = this.returns.find((item) => item.id === returnId && item.tenantId === tenantId);
     if (!current) return failure('NOT_FOUND', 'No encontramos esa devolución.');
     if (current.status !== 'Enviada') return failure('VALIDATION_ERROR', 'Solo puedes confirmar un producto que ya viene en camino.');
+    this.record(tenantId, 'orders', `Aprobaste la devolución de ${current.orderCode}`);
     return { ok: true, data: this.replaceReturn({ ...current, status: 'Aprobada' }) };
   }
 
@@ -257,6 +433,7 @@ export class MockCompanyService {
     if (reviewDaysLeft(current.guideAtIso, this.now()) === 0) return failure('VALIDATION_ERROR', 'El plazo de 8 días para objetar ya venció.');
     if (!evidence) return failure('VALIDATION_ERROR', 'Adjunta una foto o un PDF como evidencia.');
     if (!EVIDENCE_TYPES.includes(evidence.mimeType) || evidence.sizeBytes > RUT_MAX_BYTES) return failure('VALIDATION_ERROR', 'La evidencia debe ser PDF, JPG o PNG de máximo 5 MB.');
+    this.record(tenantId, 'orders', `Objetaste la devolución de ${current.orderCode}`);
     return { ok: true, data: this.replaceReturn({ ...current, status: 'Objetada', cause }) };
   }
 
@@ -271,6 +448,7 @@ export class MockCompanyService {
     const member: CompanyMember = { id: `member-${this.memberSequence}`, tenantId, name, email: clean, roles: [...new Set(roles)], isSelf: false };
     this.memberSequence += 1;
     this.team = [...this.team, member];
+    this.record(tenantId, 'team', `Agregaste a ${clean} al equipo`);
     return { ok: true, data: member };
   }
 
@@ -284,6 +462,7 @@ export class MockCompanyService {
     const team = this.team.map((item) => (item.id === memberId ? next : item));
     if (!team.some((item) => item.tenantId === tenantId && item.roles.includes('Administrador'))) return failure('VALIDATION_ERROR', 'La tienda necesita al menos un administrador.');
     this.team = team;
+    this.record(tenantId, 'team', `Cambiaste los roles de ${next.name}`);
     return { ok: true, data: next };
   }
 
@@ -294,6 +473,7 @@ export class MockCompanyService {
     if (!current) return failure('NOT_FOUND', 'No encontramos a esa persona.');
     if (current.isSelf) return failure('VALIDATION_ERROR', 'No puedes quitarte a ti mismo.');
     this.team = this.team.filter((item) => item.id !== memberId);
+    this.record(tenantId, 'team', `Quitaste a ${current.name} del equipo`);
     return { ok: true, data: current };
   }
 
@@ -376,6 +556,7 @@ export class MockCompanyService {
       ...(variants.length > 0 ? { variants } : {}),
     };
     this.products = existing ? this.products.map((item) => item.tenantId === tenantId && item.id === id ? next : item) : [...this.products, next];
+    this.record(tenantId, 'products', `${existing ? 'Editaste' : 'Registraste'} ${next.name}`);
     return { ok: true, data: next };
   }
 
@@ -387,6 +568,7 @@ export class MockCompanyService {
     if (images.length === 0 || images.filter((image) => image.isPrimary).length !== 1 || !images[0]?.isPrimary || new Set(images.map((image) => image.id)).size !== images.length) return failure('VALIDATION_ERROR', 'La galería debe tener imágenes únicas y una imagen principal en primer lugar.');
     const next = { ...existing, images, updatedAtIso: new Date().toISOString() };
     this.products = this.products.map((item) => item.tenantId === tenantId && item.id === productId ? next : item);
+    this.record(tenantId, 'products', `Cambiaste las fotos de ${next.name}`);
     return { ok: true, data: next };
   }
 
@@ -399,6 +581,8 @@ export class MockCompanyService {
     if (existing.variants?.length) return failure('VALIDATION_ERROR', 'Este producto maneja existencias por variante. Cámbialas al editarlo.');
     const next = { ...existing, stock, updatedAtIso: new Date().toISOString() };
     this.products = this.products.map((item) => item.tenantId === tenantId && item.id === productId ? next : item);
+    this.record(tenantId, 'products', `Dejaste ${next.name} en ${stock} unidades`);
+    if (getCompanyProductStatus(stock) !== 'available') this.notify(stock === 0 ? `${next.name} se agotó` : `Quedan pocas unidades de ${next.name}`, stock === 0 ? 'Súmale existencias para volver a venderlo.' : `${stock} en inventario.`);
     return { ok: true, data: next };
   }
 
@@ -409,6 +593,7 @@ export class MockCompanyService {
     if (!existing) return failure('NOT_FOUND', 'No encontramos ese producto en esta empresa.');
     const next = { ...existing, isActive, updatedAtIso: new Date().toISOString() };
     this.products = this.products.map((item) => (item === existing ? next : item));
+    this.record(tenantId, 'products', `${isActive ? 'Mostraste' : 'Ocultaste'} ${next.name}`);
     return { ok: true, data: next };
   }
 

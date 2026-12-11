@@ -66,7 +66,7 @@ export function P11BuyerCatalogScreen({
         <BuyerNoticeBanner notice={bannerNotice} testID="p11-banner-notice" />
         {!responsive.isDesktopHeader ? <SearchBar {...searchProps} testID="p11-mobile-search" /> : null}
         <View style={styles.titleBlock}>
-          <Text testID="p11-heading" role={Platform.OS === 'web' ? 'heading' : undefined} aria-level={Platform.OS === 'web' ? 1 : undefined} accessibilityRole="header" style={[typography.pageTitle, { color: colors.textPrimary }]}>Catálogo del comprador</Text>
+          <Text testID="p11-heading" role={Platform.OS === 'web' ? 'heading' : undefined} aria-level={Platform.OS === 'web' ? 1 : undefined} accessibilityRole="header" style={[typography.pageTitle, { color: colors.textPrimary }]}>Catálogo</Text>
           <Text style={[typography.bodyDense, { color: colors.textSecondary }]}>Tecnología seleccionada con información clara y vendedores verificados.</Text>
         </View>
         <BuyerCollectionTabs value={filters.collectionTab} onChange={(collectionTab) => onFiltersChange({ ...filters, collectionTab })} />

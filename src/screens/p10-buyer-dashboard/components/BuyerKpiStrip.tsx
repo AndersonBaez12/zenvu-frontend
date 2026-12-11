@@ -31,12 +31,12 @@ export function BuyerKpiStrip({ kpis, onOpenOrdersTab, onOpenCatalog, compact = 
     <View testID={testID} style={[styles.grid, compact ? styles.compactGrid : null, singleColumn ? styles.singleColumn : null]}>
       {tiles.map((item, index) => {
         const tile = (
-          <SurfaceCard borderRadius={RADII.card} elevation="card" style={styles.tileSurface} contentStyle={[styles.tile, compact ? styles.compactTile : null, { minHeight: compact ? 92 : 112 }]}>
-            <View style={[styles.iconWrap, compact ? styles.compactIconWrap : null, { backgroundColor: item.tone === 'warning' ? colors.statusWarningBg : colors.bgAccentSoft }]}>
-              {item.icon === 'heart' ? <Icon name="heart-filled" size={compact ? 16 : 18} color={colors.accentIcon} /> : <BuyerIcon name={item.icon} size={compact ? 16 : 18} color={item.tone === 'warning' ? colors.statusWarning : colors.accentIcon} />}
-            </View>
+          <SurfaceCard borderRadius={RADII.card} elevation="card" style={styles.tileSurface} contentStyle={[styles.tile, compact ? styles.compactTile : { minHeight: 112 }]}>
+            {compact ? null : <View style={[styles.iconWrap, { backgroundColor: item.tone === 'warning' ? colors.statusWarningBg : colors.bgAccentSoft }]}>
+              {item.icon === 'heart' ? <Icon name="heart-filled" size={18} color={colors.accentIcon} /> : <BuyerIcon name={item.icon} size={18} color={item.tone === 'warning' ? colors.statusWarning : colors.accentIcon} />}
+            </View>}
             <Text style={[typography.sectionTitle, styles.value, { color: colors.textPrimary }, TABULAR_NUMS_STYLE]}>{item.value}</Text>
-            <Text style={[typography.micro, styles.label, { color: colors.textSecondary }]}>{item.label}</Text>
+            <Text style={[typography.micro, styles.label, { color: colors.textSecondary }]}>{compact && item.label === 'Notificaciones' ? 'Avisos' : item.label}</Text>
             {item.detail ? <Text style={[typography.micro, styles.label, { color: colors.textSecondary }]}>{item.detail}</Text> : null}
           </SurfaceCard>
         );
@@ -49,12 +49,12 @@ export function BuyerKpiStrip({ kpis, onOpenOrdersTab, onOpenCatalog, compact = 
             onPress={item.action}
             onFocus={() => setFocusedTile(item.label)}
             onBlur={() => setFocusedTile((current) => current === item.label ? null : current)}
-            style={({ pressed }) => [styles.tilePressable, pressed ? styles.pressed : null, getWebFocusRingStyle(focusedTile === item.label, colors.focusRing)]}
+            style={({ pressed }) => [styles.tilePressable, compact ? styles.compactPressable : null, pressed ? styles.pressed : null, getWebFocusRingStyle(focusedTile === item.label, colors.focusRing)]}
           >
             {tile}
           </Pressable>
         ) : (
-          <View key={item.label} testID={`${testID}-item-${index}`} accessible accessibilityLabel={`${item.value} ${item.label}. ${item.detail ?? ''}`} style={styles.tilePressable}>
+          <View key={item.label} testID={`${testID}-item-${index}`} accessible accessibilityLabel={`${item.value} ${item.label}. ${item.detail ?? ''}`} style={[styles.tilePressable, compact ? styles.compactPressable : null]}>
             {tile}
           </View>
         );
@@ -71,9 +71,9 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.82 },
   tileSurface: { flex: 1 },
   tile: { gap: 6, padding: 14, alignItems: 'flex-start' },
-  compactTile: { gap: 4, padding: 12 },
+  compactTile: { gap: 0, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center' },
+  compactPressable: { width: '22%', minWidth: 0, flexBasis: 0 },
   iconWrap: { width: 32, height: 32, borderRadius: RADII.pill, alignItems: 'center', justifyContent: 'center' },
-  compactIconWrap: { width: 27, height: 27 },
   value: { fontSize: 24, lineHeight: 28, fontWeight: '700' },
   label: { fontWeight: '500' },
 });

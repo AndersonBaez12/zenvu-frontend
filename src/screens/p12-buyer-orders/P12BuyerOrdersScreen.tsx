@@ -40,7 +40,7 @@ export function P12BuyerOrdersScreen({
   onExploreCatalog,
   onReturnOrder,
   onCancelOrder,
-  returnableOrderCode,
+  returnableOrderCode, reviews, onReview,
   onOpenCart,
   onNavigateBuyer,
   onSelectDockTab,
@@ -126,7 +126,7 @@ export function P12BuyerOrdersScreen({
       <BuyerPageLayout testID="p12" activeDestination="orders" activeDockTab={activeDockTab} bagCount={cartSummary.totalItems} onNavigate={onNavigateBuyer} onOpenCart={onOpenCart} onSelectDockTab={onSelectDockTab}>
         {content}
       </BuyerPageLayout>
-      <OrderDetailModal visible={Boolean(selectedOrder)} order={selectedOrder} activeTab={activeTab} onClose={() => setSelectedOrderId(null)} onSelectProduct={onSelectProduct} onReturn={selectedOrder?.status === 'delivered' && selectedOrder.orderCode === returnableOrderCode ? onReturnOrder : undefined} onCancelOrder={selectedOrder?.status === 'preparing' && onCancelOrder && uiState !== 'offline' ? () => onCancelOrder(selectedOrder.id) : undefined} />
+      <OrderDetailModal visible={Boolean(selectedOrder)} order={selectedOrder} activeTab={activeTab} onClose={() => setSelectedOrderId(null)} onSelectProduct={onSelectProduct} onReturn={selectedOrder?.status === 'delivered' && selectedOrder.orderCode === returnableOrderCode ? onReturnOrder : undefined} onCancelOrder={selectedOrder?.status === 'preparing' && onCancelOrder && uiState !== 'offline' ? () => onCancelOrder(selectedOrder.id) : undefined} reviewedProductIds={(reviews ?? []).filter((review) => review.orderId === selectedOrder?.id).map((review) => review.productId)} onReview={selectedOrder && onReview && uiState !== 'offline' ? (productId, rating, comment) => onReview(selectedOrder.id, productId, rating, comment) : undefined} />
       <AccessibleModal visible={Boolean(cancelTarget)} onClose={() => setCancelTarget(null)} title="Cancelar esta reserva?" subtitle="La cancelación se registra solo en esta previsualización." placement={responsive.isMobileLayout ? 'sheet' : 'center'} maxWidth={420} testID="p12-cancel-reservation-modal">
         <View style={styles.cancelModal}>
           <Text style={[typography.bodyDense, { color: colors.textPrimary }]}>{cancelTarget?.reservationCode} · {cancelTarget?.productName}</Text>

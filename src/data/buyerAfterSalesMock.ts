@@ -1,3 +1,4 @@
+import type { BuyerPaymentRecord } from '../types/buyer';
 import { MOCK_PRODUCTS } from './catalogMock';
 import type {
   BuyerNotification,
@@ -109,3 +110,12 @@ export const MOCK_BUYER_PROFILE_DETAILS: BuyerProfileDetails = {
 };
 
 export const MOCK_BUYER_PQRS_REFERENCE = 'PQRS-2026-0042';
+
+export const MOCK_BUYER_PAYMENTS: readonly BuyerPaymentRecord[] = [
+  { id: 'payment-0088', reference: 'PAY-0088-4412', methodLabel: 'PSE', amountCop: 429_000, createdAtIso: '2026-12-04T09:15:00-05:00', status: 'Aprobado', orders: [{ orderCode: 'ORD-0088', amountCop: 429_000 }] },
+  { id: 'payment-0091', reference: 'PAY-0091-2208', methodLabel: 'Tarjeta', amountCop: 4_199_000, createdAtIso: '2026-12-03T14:20:00-05:00', status: 'Aprobado', orders: [{ orderCode: 'ORD-0091', amountCop: 4_199_000 }] },
+  { id: 'payment-0085', reference: 'PAY-0085-0937', methodLabel: 'Wompi', amountCop: 189_900, createdAtIso: '2026-12-01T18:05:00-05:00', status: 'En proceso', orders: [] },
+  { id: 'payment-0079', reference: 'PAY-0079-1180', methodLabel: 'Tarjeta', amountCop: 899_000, createdAtIso: '2026-11-28T20:11:00-05:00', status: 'Rechazado', orders: [] },
+  { id: 'payment-0082', reference: 'PAY-0082-7731', methodLabel: 'PSE', amountCop: 289_700, createdAtIso: '2026-11-21T16:40:00-05:00', status: 'Aprobado', orders: [{ orderCode: 'ORD-0082', amountCop: 289_700 }] },
+  { id: 'payment-0076', reference: 'PAY-0076-5520', methodLabel: 'PSE', amountCop: 373_900, createdAtIso: '2026-11-12T11:05:00-05:00', status: 'Reembolsado', orders: [{ orderCode: 'ORD-0076', amountCop: 373_900 }] },
+];

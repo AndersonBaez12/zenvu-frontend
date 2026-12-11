@@ -76,7 +76,7 @@ export function HomeOverlays({
         };
       case 'assistant':
         return {
-          title: 'Asistente ZENVU',
+          title: 'Atajos ZENVU',
           subtitle: 'Accesos curados a la vitrina pública',
           testID: 'p01-assistant-modal',
         };

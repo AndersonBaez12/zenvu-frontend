@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatBogotaDate, formatBogotaTime } from '../../utils/formatters';
 import { StyleSheet, Text, View } from 'react-native';
 import { BuyerAfterSalesFrame, BuyerAfterSalesStatePanel } from '../../components/buyer';
 import { BuyerIcon } from '../../components/buyer/BuyerIcons';
@@ -66,7 +67,7 @@ export function P15OrderTrackingScreen({
                 {tracking.orderCode} · {order.primaryProductName}
               </Text>
               <Text style={[typography.bodyDense, { color: colors.priceTextOnSurface }, TABULAR_NUMS_STYLE]}>
-                {formatBogotaDate(order.createdAtIso)}
+                {formatMoment(order.createdAtIso)}
               </Text>
             </SurfaceCard>
 
@@ -78,7 +79,7 @@ export function P15OrderTrackingScreen({
                 <TimelineRow key={step.id} step={step} isLast={index === tracking.timeline.length - 1} />
               ))}
               <Text style={[typography.micro, { color: colors.textSecondary }]}>
-                Las fechas y horas se muestran en America/Bogota.
+                Fechas en hora de Colombia.
               </Text>
             </SurfaceCard>
 
@@ -209,21 +210,16 @@ function TimelineRow({
           {step.label}
         </Text>
         <Text style={[typography.micro, { color: colors.textSecondary }]}>
-          {step.status === 'upcoming' ? 'Fecha estimada' : 'Actualizado'} · {formatBogotaDate(step.occurredAtIso)}
+          {step.status === 'upcoming' ? 'Fecha estimada' : 'Actualizado'} · {formatMoment(step.occurredAtIso)}
         </Text>
       </View>
     </View>
   );
 }
 
-function formatBogotaDate(value: string): string {
+function formatMoment(value: string): string {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Fecha por confirmar';
-  return new Intl.DateTimeFormat('es-CO', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'America/Bogota',
-  }).format(date);
+  return Number.isNaN(date.getTime()) ? 'Fecha por confirmar' : `${formatBogotaDate(date)}, ${formatBogotaTime(value)}`;
 }
 
 const styles = StyleSheet.create({

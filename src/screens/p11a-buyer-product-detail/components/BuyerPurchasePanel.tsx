@@ -77,14 +77,8 @@ export function BuyerPurchasePanel({
       <View style={styles.priceGroup}>
         <Text style={[typography.sectionTitle, styles.price, { color: colors.priceTextOnSurface }, TABULAR_NUMS_STYLE]}>{formatCop(product.priceCop)}</Text>
         {product.originalPriceCop && product.originalPriceCop > product.priceCop ? <Text style={[typography.micro, styles.oldPrice, { color: colors.textSecondary }, TABULAR_NUMS_STYLE]}>{formatCop(product.originalPriceCop)}</Text> : null}
-        <Text style={[typography.micro, { color: colors.textSecondary }]}>IVA incluido · {shippingText}</Text>
+        <Text style={[typography.micro, { color: colors.textSecondary }]}>IVA incluido · {shippingText}{product.stockAvailable > 0 ? ` · ${product.stockAvailable} unidades` : ''}</Text>
       </View>
-      <View style={[styles.stockBlock, { backgroundColor: colors.bgSubtle, borderColor: subtleBorder, borderWidth: components.borderWidth }]}>
-        <BuyerIcon name="receipt" size={17} color={colors.accentIcon} />
-        <Text style={[typography.micro, { color: colors.textPrimary, fontWeight: '600', flex: 1 }]}>Disponible</Text>
-        <Text style={[typography.micro, { color: colors.textSecondary }, TABULAR_NUMS_STYLE]}>{product.stockAvailable} unidades</Text>
-      </View>
-      <Text style={[typography.bodyDense, styles.description, { color: colors.textSecondary }]}>{product.shortDescription}</Text>
       <BuyerLegalCard product={product} />
       {options}
       <QuantityStepper value={quantity} max={Math.min(product.stockAvailable, 10)} onChange={onQuantityChange} disabled={isOffline || product.stockAvailable === 0 || isSubmittingCart || isSubmittingReservation} testID={`${testID}-quantity`} />
@@ -96,7 +90,7 @@ export function BuyerPurchasePanel({
       ) : null}
       {isOffline ? <Text style={[typography.micro, { color: colors.statusWarning }]}>Conéctate para confirmar una compra o una reserva.</Text> : null}
       <View style={[styles.actions, stackActions ? styles.actionsStack : null]}>
-        <Button variant="secondary" fullWidth={stackActions} label="Reservar" disabled={product.stockAvailable === 0 || isOffline || isSubmittingCart} isSubmitting={isSubmittingReservation} onPress={onReserve} leadingIcon={<BuyerIcon name="bookmark-check" size={17} color={colors.textPrimary} />} style={styles.actionButton} />
+        <Button variant="secondary" fullWidth={stackActions} label="Reservar" disabled={product.stockAvailable === 0 || isOffline || isSubmittingCart || missingText} isSubmitting={isSubmittingReservation} onPress={onReserve} leadingIcon={<BuyerIcon name="bookmark-check" size={17} color={colors.textPrimary} />} style={styles.actionButton} />
         <Button fullWidth={stackActions} label={addLabel} disabled={product.stockAvailable === 0 || isOffline || isSubmittingReservation || missingText} isSubmitting={isSubmittingCart} onPress={onAddToCart} leadingIcon={<BuyerIcon name="cart-plus" size={17} color={colors.accentOnBg} />} style={styles.actionButton} />
       </View>
       {missingText ? <Text style={[typography.micro, { color: colors.textSecondary }]}>Escribe la personalización para añadirlo.</Text> : null}
@@ -112,15 +106,13 @@ export function BuyerPurchasePanel({
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 18, gap: 12 },
+  card: { padding: 16, gap: 10 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 7 },
   title: { fontSize: 23, lineHeight: 29, fontWeight: '700' },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   priceGroup: { gap: 4 },
   price: { fontSize: 28, lineHeight: 34, fontWeight: '700', flexShrink: 0 },
   oldPrice: { textDecorationLine: 'line-through' },
-  stockBlock: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: RADII.md, paddingHorizontal: 12, paddingVertical: 10, borderWidth: StyleSheet.hairlineWidth },
-  description: { lineHeight: 22 },
   pinNote: { flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: RADII.md, padding: 10, borderWidth: StyleSheet.hairlineWidth },
   actions: { flexDirection: 'row', alignItems: 'stretch', gap: 9 },
   actionsStack: { flexDirection: 'column' },

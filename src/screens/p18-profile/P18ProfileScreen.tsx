@@ -1,3 +1,4 @@
+import { AssistantSheet } from '../../components/ui/AssistantSheet';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AuthIcon } from '../../components/auth';
@@ -47,6 +48,7 @@ export function P18ProfileScreen({
   const { colors, typography, components, isHighContrast, accessibility } = useTheme();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [helpPrivacyOpen, setHelpPrivacyOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [focusedRow, setFocusedRow] = useState<string | null>(null);
   const initials = profile.fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('');
 
@@ -82,6 +84,14 @@ export function P18ProfileScreen({
       action: () => onNavigateBuyer('orders'),
     },
     {
+      id: 'assistant',
+      testID: 'p18-assistant',
+      label: 'Asistente ZENVU',
+      detail: 'Dudas sobre compras y pedidos',
+      icon: 'shield',
+      action: () => setAssistantOpen(true),
+    },
+    {
       id: 'help-privacy',
       testID: 'p18-help-privacy-trigger',
       label: 'Centro de ayuda y privacidad',
@@ -99,6 +109,7 @@ export function P18ProfileScreen({
 
   return (
     <>
+      <AssistantSheet visible={assistantOpen} isGuest={false} onClose={() => setAssistantOpen(false)} />
       <BuyerAfterSalesFrame
         testID="p18"
         cartSummary={cartSummary}

@@ -5,7 +5,7 @@ import { Icon } from '../../components/icons/Icons';
 import { AccessibleModal } from '../../components/ui/AccessibleModal';
 import { Button } from '../../components/ui/Button';
 import { PageHeading } from '../../components/ui/FormParts';
-import { StatusPill } from '../../components/ui/ListParts';
+import { ListCard, StatusPill } from '../../components/ui/ListParts';
 import { ErrorState, OfflineBanner, Skeleton } from '../../components/ui/States';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
 import { useTheme } from '../../theme/ThemeContext';
@@ -28,11 +28,26 @@ export interface P50AdminDashboardScreenProps {
   /** Devoluciones objetadas que esperan decisión. */
   readonly openReturns?: number;
   readonly onOpenReturns?: () => void;
+  readonly onOpenCoupons?: () => void;
+  readonly onOpenAccount?: () => void;
+  readonly onOpenNotifications?: () => void;
+  readonly unreadNotifications?: number;
+  readonly onOpenBot?: () => void;
 }
 
-export function P50AdminDashboardScreen({ uiState, overview, companies, onSetStatus, onOpenCompanies, onOpenUsers, onOpenAlerts, onOpenLog, onSignOut, onRetry, openReturns = 0, onOpenReturns }: P50AdminDashboardScreenProps): React.JSX.Element {
+export function P50AdminDashboardScreen({ uiState, overview, companies, onSetStatus, onOpenCompanies, onOpenUsers, onOpenAlerts, onOpenLog, onSignOut, onRetry, openReturns = 0, onOpenReturns, onOpenCoupons, onOpenAccount, onOpenNotifications, unreadNotifications = 0, onOpenBot }: P50AdminDashboardScreenProps): React.JSX.Element {
   const { colors, typography } = useTheme();
   const [rejecting, setRejecting] = useState<AdminCompany | null>(null);
+
+  const link = (testID: string, title: string, detail: string, onPress: () => void): React.JSX.Element => (
+    <PressableRow testID={testID} accessibilityLabel={`${title}. ${detail}`} onPress={onPress}>
+      <View style={styles.copy}>
+        <Text style={[typography.bodyDense, styles.semibold, { color: colors.textPrimary }]}>{title}</Text>
+        <Text style={[typography.micro, { color: colors.textSecondary }]}>{detail}</Text>
+      </View>
+      <Icon name="chevron-right" size={17} color={colors.textSecondary} />
+    </PressableRow>
+  );
 
   if (uiState === 'loading') {
     return <View testID="p50-loading" style={styles.content}><Skeleton height={140} /><Skeleton height={260} /></View>;
@@ -59,7 +74,7 @@ export function P50AdminDashboardScreen({ uiState, overview, companies, onSetSta
       <PageHeading title="Control global" subtitle={subtitle} />
 
       {onOpenReturns ? (
-        <SurfaceCard borderRadius={RADII.card} contentStyle={styles.list}>
+        <ListCard>
           <PressableRow testID="p50-open-returns" accessibilityLabel={`Devoluciones objetadas: ${openReturns}`} onPress={onOpenReturns}>
             <View style={styles.copy}>
               <Text style={[typography.bodyDense, styles.semibold, { color: colors.textPrimary }]}>Devoluciones objetadas</Text>
@@ -68,7 +83,11 @@ export function P50AdminDashboardScreen({ uiState, overview, companies, onSetSta
             {openReturns > 0 ? <StatusPill label={String(openReturns)} tone="warn" /> : null}
             <Icon name="chevron-right" size={17} color={colors.textSecondary} />
           </PressableRow>
-        </SurfaceCard>
+          {onOpenNotifications ? link('p50-open-notifications', 'Notificaciones', unreadNotifications > 0 ? `${unreadNotifications} sin leer` : 'Todo leído', onOpenNotifications) : null}
+          {onOpenBot ? link('p50-open-bot', 'Bot de ayuda', 'Canales de soporte y ventas', onOpenBot) : null}
+          {onOpenCoupons ? link('p50-open-coupons', 'Cupones de la plataforma', 'Sirven en cualquier tienda', onOpenCoupons) : null}
+          {onOpenAccount ? link('p50-open-account', 'Mis datos', 'Tu nombre, correo y teléfono', onOpenAccount) : null}
+        </ListCard>
       ) : null}
 
       {pending.map((company) => (

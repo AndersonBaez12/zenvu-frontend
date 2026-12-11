@@ -292,3 +292,5 @@
 - Datos de ejemplo: ORD-0082 pasa a 3 productos ($ 289.700); se ajusto la cifra esperada en la prueba de P16.
 - P55 devoluciones objetadas (admin) con motivo obligatorio; entra desde P50. Falta el campo en el diccionario de datos y mostrar el motivo en P19A y P37.
 - Seis cambios de prioridad alta hechos: ocultar productos y variantes, personalización al comprar, cancelar antes del despacho, cuatro mecanismos de entrega, NIT y términos comerciales. Datos de prueba: cada rol tiene los suyos (ocultar o crear variantes en la tienda no cambia el catálogo del comprador).
+- Primera tanda media hecha (RF-08, 36, 37, 53, 73): P39, P39A, P56, P56A, P57, pagos en P16 y editar/desactivar en P34. Quedan 80 Sí, 3 Parcial, 6 No.
+- Segunda tanda hecha (RF-69 a 71, 81 a 83, 85, 86, 88) y arreglos pendientes. 87 Sí, 2 Parcial (RF-81 y RF-83 dependen del servidor). 258 pruebas.

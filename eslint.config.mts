@@ -50,6 +50,11 @@ const ISOLATED_SCREEN_DIRS = [
   'p36a-store-activation',
   'p37-company-returns',
   'p38-company-team',
+  'p39-company-account',
+  'p39a-company-activity',
+  'p40-company-branches',
+  'p41-company-notifications',
+  'p42-company-bot',
   'p50-admin-dashboard',
   'p51-admin-companies',
   'p51a-company-register',
@@ -63,6 +68,11 @@ const ISOLATED_SCREEN_DIRS = [
   'p54a-activity-log',
   'p54b-global-settings',
   'p55-admin-returns',
+  'p56-admin-coupons',
+  'p56a-admin-coupon-form',
+  'p57-admin-account',
+  'p58-admin-notifications',
+  'p59-admin-bot',
 ] as const;
 
 const AUTH_SCREEN_DIRS = new Set<string>([
@@ -209,7 +219,7 @@ const COMPANY_ROLE_FORBIDDEN_GROUP = COMPANY_ROLE_SEGMENTS.flatMap((role) => [
 const COMPANY_ROLE_FORBIDDEN_PATTERNS = [{ group: COMPANY_ROLE_FORBIDDEN_GROUP, message: 'Aislamiento RBAC: Empresa no puede importar módulos de Comprador, Auth, seller o admin.' }];
 const COMPANY_SHARED_SCREEN_FORBIDDEN_PATTERNS = [{ group: ['../screens/p*', '../../screens/p*', '../../../screens/p*', '../../../../screens/p*', '**/screens/p*'], message: 'Los componentes y servicios company no pueden importar pantallas.' }];
 const COMPANY_ROUTER_MODULE_DECLARATIONS = ['ImportDeclaration', 'ImportExpression', 'ExportNamedDeclaration', 'ExportAllDeclaration'] as const;
-const COMPANY_ROUTER_SOURCE_NOT_ALLOWED = '^\\.\\.\\/screens\\/(?!p30-company-dashboard(?:\\/|$)|p31-company-inventory(?:\\/|$)|p31a-product-form(?:\\/|$)|p31b-product-media(?:\\/|$)|p31c-stock-control(?:\\/|$)|p32-company-orders(?:\\/|$)|p32a-order-status(?:\\/|$)|p33-company-reservations(?:\\/|$)|p33a-reservation-rules(?:\\/|$)|p34-promotions-coupons(?:\\/|$)|p34a-new-promotion(?:\\/|$)|p34b-new-coupon(?:\\/|$)|p35-order-dispatch(?:\\/|$)|p35a-tracking-guides(?:\\/|$)|p36-company-profile(?:\\/|$)|p36a-store-activation(?:\\/|$)|p37-company-returns(?:\\/|$)|p38-company-team(?:\\/|$))';
+const COMPANY_ROUTER_SOURCE_NOT_ALLOWED = '^\\.\\.\\/screens\\/(?!p30-company-dashboard(?:\\/|$)|p31-company-inventory(?:\\/|$)|p31a-product-form(?:\\/|$)|p31b-product-media(?:\\/|$)|p31c-stock-control(?:\\/|$)|p32-company-orders(?:\\/|$)|p32a-order-status(?:\\/|$)|p33-company-reservations(?:\\/|$)|p33a-reservation-rules(?:\\/|$)|p34-promotions-coupons(?:\\/|$)|p34a-new-promotion(?:\\/|$)|p34b-new-coupon(?:\\/|$)|p35-order-dispatch(?:\\/|$)|p35a-tracking-guides(?:\\/|$)|p36-company-profile(?:\\/|$)|p36a-store-activation(?:\\/|$)|p37-company-returns(?:\\/|$)|p38-company-team(?:\\/|$)|p39-company-account(?:\\/|$)|p39a-company-activity(?:\\/|$)|p40-company-branches(?:\\/|$)|p41-company-notifications(?:\\/|$)|p42-company-bot(?:\\/|$))';
 const COMPANY_ROUTER_SCREEN_ALLOWLIST_RULE = {
   selector: COMPANY_ROUTER_MODULE_DECLARATIONS.map((kind) => `${kind}[source.value=/${COMPANY_ROUTER_SOURCE_NOT_ALLOWED}/]`).join(', '),
   message: 'CompanyPreviewRouter solo puede orquestar P30, P31, P31A, P31B, P31C, P32, P32A, P33, P33A, P34, P34A, P34B, P35, P35A, P36 y P36A.',
@@ -225,7 +235,7 @@ const companySharedStorageGuardConfig: Linter.Config = {
 };
 
 const companyScreenGuardConfig: Linter.Config = {
-  files: ['src/screens/p30-company-dashboard/**/*.{ts,tsx}', 'src/screens/p31-company-inventory/**/*.{ts,tsx}', 'src/screens/p31a-product-form/**/*.{ts,tsx}', 'src/screens/p31b-product-media/**/*.{ts,tsx}', 'src/screens/p31c-stock-control/**/*.{ts,tsx}', 'src/screens/p32-company-orders/**/*.{ts,tsx}', 'src/screens/p32a-order-status/**/*.{ts,tsx}', 'src/screens/p33-company-reservations/**/*.{ts,tsx}', 'src/screens/p33a-reservation-rules/**/*.{ts,tsx}', 'src/screens/p34-promotions-coupons/**/*.{ts,tsx}', 'src/screens/p34a-new-promotion/**/*.{ts,tsx}', 'src/screens/p34b-new-coupon/**/*.{ts,tsx}', 'src/screens/p35-order-dispatch/**/*.{ts,tsx}', 'src/screens/p35a-tracking-guides/**/*.{ts,tsx}', 'src/screens/p36-company-profile/**/*.{ts,tsx}', 'src/screens/p36a-store-activation/**/*.{ts,tsx}', 'src/screens/p37-company-returns/**/*.{ts,tsx}', 'src/screens/p38-company-team/**/*.{ts,tsx}'],
+  files: ['src/screens/p30-company-dashboard/**/*.{ts,tsx}', 'src/screens/p31-company-inventory/**/*.{ts,tsx}', 'src/screens/p31a-product-form/**/*.{ts,tsx}', 'src/screens/p31b-product-media/**/*.{ts,tsx}', 'src/screens/p31c-stock-control/**/*.{ts,tsx}', 'src/screens/p32-company-orders/**/*.{ts,tsx}', 'src/screens/p32a-order-status/**/*.{ts,tsx}', 'src/screens/p33-company-reservations/**/*.{ts,tsx}', 'src/screens/p33a-reservation-rules/**/*.{ts,tsx}', 'src/screens/p34-promotions-coupons/**/*.{ts,tsx}', 'src/screens/p34a-new-promotion/**/*.{ts,tsx}', 'src/screens/p34b-new-coupon/**/*.{ts,tsx}', 'src/screens/p35-order-dispatch/**/*.{ts,tsx}', 'src/screens/p35a-tracking-guides/**/*.{ts,tsx}', 'src/screens/p36-company-profile/**/*.{ts,tsx}', 'src/screens/p36a-store-activation/**/*.{ts,tsx}', 'src/screens/p37-company-returns/**/*.{ts,tsx}', 'src/screens/p38-company-team/**/*.{ts,tsx}', 'src/screens/p39-company-account/**/*.{ts,tsx}', 'src/screens/p39a-company-activity/**/*.{ts,tsx}', 'src/screens/p40-company-branches/**/*.{ts,tsx}', 'src/screens/p41-company-notifications/**/*.{ts,tsx}', 'src/screens/p42-company-bot/**/*.{ts,tsx}'],
   rules: {
     'no-restricted-imports': ['error', { paths: COMPANY_STORAGE_RESTRICTED_IMPORTS, patterns: [...COMPANY_STORAGE_RESTRICTED_PATTERNS, ...COMPANY_ROLE_FORBIDDEN_PATTERNS] }],
     'no-restricted-globals': ['error', ...COMPANY_STORAGE_RESTRICTED_GLOBALS],

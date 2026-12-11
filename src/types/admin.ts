@@ -11,7 +11,12 @@ export type AdminPreviewScreenId =
   | 'p54-admin-audit'
   | 'p54a-activity-log'
   | 'p54b-global-settings'
-  | 'p55-admin-returns';
+  | 'p55-admin-returns'
+  | 'p56-admin-coupons'
+  | 'p56a-admin-coupon-form'
+  | 'p57-admin-account'
+  | 'p58-admin-notifications'
+  | 'p59-admin-bot';
 
 export interface AdminSession {
   readonly email: string;
@@ -113,3 +118,21 @@ export interface AdminReturnCase {
   /** Explicación que escribe el administrador al decidir. */
   readonly resolutionNote: string | null;
 }
+
+/** Cupón de la plataforma: sirve en cualquier tienda (Cupon sin empresa). */
+export interface AdminCoupon {
+  readonly id: string;
+  readonly code: string;
+  readonly discountType: 'percent' | 'fixed';
+  readonly value: number;
+  readonly minAmountCop: number;
+  readonly usedCount: number;
+  readonly maxUses: number;
+  readonly startsAtIso: string;
+  readonly endsAtIso: string;
+  readonly isActive: boolean;
+}
+
+export type AdminCouponDraft = Pick<AdminCoupon, 'code' | 'discountType' | 'value' | 'minAmountCop' | 'maxUses' | 'startsAtIso' | 'endsAtIso'>;
+
+export type AdminCouponChanges = Pick<AdminCoupon, 'value' | 'minAmountCop' | 'maxUses' | 'endsAtIso'>;

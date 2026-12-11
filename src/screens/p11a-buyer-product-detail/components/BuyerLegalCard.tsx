@@ -71,7 +71,7 @@ export function BuyerLegalCard({
         >
           {isPersonalized
             ? `${madeToOrderLead} Sin devolución por cambio de opinión; mantiene su garantía.`
-            : `${product.seller.deliveryPromiseText} · Devolución disponible en 5 días hábiles.`}
+            : `${product.seller.deliveryPromiseText} · Retracto: 5 días hábiles. Devolución: 15 días.`}
         </Text>
         <Text style={[typography.micro, { color: colors.textSecondary }]}>
           Garantía y derechos del consumidor según la Ley 1480 de 2011 y la Ley 2439 de 2024.

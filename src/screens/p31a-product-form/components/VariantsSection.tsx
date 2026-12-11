@@ -36,7 +36,7 @@ export function VariantsSection({ variants, disabled, onChange }: {
           <TextAction testID={`p31a-variant-edit-${variant.id}`} label="Editar" accessibilityLabel={`Editar la variante ${variant.sku}`} disabled={disabled} onPress={() => setEditing(variant)} />
         </View>
       ))}
-      <Button testID="p31a-variant-add" variant="secondary" fullWidth label="Agregar variante" disabled={disabled} onPress={() => setEditing('new')} />
+      <TextAction testID="p31a-variant-add" label="Agregar variante" disabled={disabled} onPress={() => setEditing('new')} />
       <AccessibleModal testID="p31a-variant-form" visible={editing !== null} placement="sheet" title={editing === 'new' ? 'Nueva variante' : 'Editar variante'} onClose={close}>
         {editing !== null ? (
           <VariantFields

@@ -86,6 +86,7 @@ export function P37CompanyReturnsScreen({ uiState, returns, now, onConfirm, onOb
                 </View>
                 <Text style={[typography.micro, { color: colors.textSecondary }]}>{item.orderCode} · {formatCop(item.amountCop)}</Text>
                 <Text style={[typography.micro, { color: colors.textSecondary }]}>{item.guide ? `Guía ${item.guide} · ${item.carrier ?? ''}` : 'El comprador aún no registra la guía'}</Text>
+                {item.resolutionNote ? <Text style={[typography.micro, { color: colors.textPrimary }]}>Decisión de ZENVU: {item.resolutionNote}</Text> : null}
                 {item.status === 'Enviada' ? (
                   <View style={styles.actions}>
                     <TextAction testID={`p37-confirm-${item.id}`} label="Confirmar que llegó" accessibilityLabel={`Confirmar que llegó ${item.productName}`} disabled={offline} onPress={() => setConfirming(item)} />

@@ -1,3 +1,7 @@
+import type { BotSettings } from '../types/bot';
+import type { AppNotification } from '../types/notification';
+import type { PersonalData } from '../types/account';
+import type { AdminCoupon } from '../types/admin';
 import type { AdminCategory, AdminCompany, AdminEvent, AdminOverview, AdminRole, AdminSession, AdminSettings, AdminUser, AdminReturnCase } from '../types/admin';
 
 // Datos de muestra: no representan empresas ni cifras reales.
@@ -53,3 +57,32 @@ export const MOCK_ADMIN_RETURNS: readonly AdminReturnCase[] = [
   { id: 'case-0079', orderCode: 'ORD-0079', productName: 'Cargador GaN 65 W', storeName: 'TechStore', buyerName: 'Andrés M.', amountCop: 129_000, cause: 'NoRecibido', evidenceName: 'rastreo.pdf', carrier: 'Servientrega', guide: '774120', guideAtIso: '2026-12-04T10:00:00-05:00', deliveredAtIso: '2026-11-27T15:00:00-05:00', status: 'Objetada', resolutionNote: null },
   { id: 'case-0087', orderCode: 'ORD-0087', productName: 'Audífonos Pro X', storeName: 'TechStore', buyerName: 'Laura G.', amountCop: 899_000, cause: 'Usado', evidenceName: 'foto.jpg', carrier: 'Inter Rapidísimo', guide: '000091', guideAtIso: '2026-12-08T10:00:00-05:00', deliveredAtIso: '2026-12-02T15:00:00-05:00', status: 'Objetada', resolutionNote: null },
 ];
+
+export const MOCK_ADMIN_ACCOUNT: PersonalData = {
+  firstName: 'Camila',
+  middleName: '',
+  lastName: 'Rojas',
+  secondLastName: '',
+  email: MOCK_ADMIN_SESSION.email,
+  phone: '310 555 0199',
+};
+
+export const MOCK_ADMIN_COUPONS: readonly AdminCoupon[] = [
+  { id: 'coupon-1', code: 'BIENVENIDA-ZENVU', discountType: 'fixed', value: 30_000, minAmountCop: 150_000, usedCount: 240, maxUses: 1000, startsAtIso: '2026-11-01T00:00:00-05:00', endsAtIso: '2027-02-28T23:59:00-05:00', isActive: true },
+  { id: 'coupon-2', code: 'NAVIDAD-26', discountType: 'percent', value: 5, minAmountCop: 0, usedCount: 500, maxUses: 500, startsAtIso: '2026-12-01T00:00:00-05:00', endsAtIso: '2026-12-31T23:59:00-05:00', isActive: true },
+];
+
+export const MOCK_ADMIN_NOTIFICATIONS: readonly AppNotification[] = [
+  { id: 'admin-notice-1', title: 'Empresa por revisar', message: 'SneakerHead Col envió su registro.', createdAtIso: '2026-12-10T09:05:00-05:00', isRead: false },
+  { id: 'admin-notice-2', title: 'Devolución objetada', message: 'Hay una tienda y un comprador sin acuerdo.', createdAtIso: '2026-12-09T14:30:00-05:00', isRead: false },
+  { id: 'admin-notice-3', title: 'Cupón agotado', message: 'NAVIDAD-26 llegó a sus 500 usos.', createdAtIso: '2026-12-08T19:00:00-05:00', isRead: true },
+];
+
+export const MOCK_ADMIN_BOT: BotSettings = {
+  enabled: true,
+  instructions: '',
+  channels: [
+    { type: 'Soporte', enabled: true, rules: 'Cuenta, pagos y uso de la plataforma.' },
+    { type: 'Ventas', enabled: true, rules: 'Cómo buscar, comprar y reservar.' },
+  ],
+};

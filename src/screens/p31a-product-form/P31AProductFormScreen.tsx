@@ -4,6 +4,7 @@ import { HideProductSheet } from '../../components/company/HideProductSheet';
 import { Icon } from '../../components/icons/Icons';
 import { Button } from '../../components/ui/Button';
 import { GlassTextField } from '../../components/ui/GlassTextField';
+import { TextAction } from '../../components/ui/ListParts';
 import { ErrorState, OfflineBanner, Skeleton } from '../../components/ui/States';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
 import { SwitchSettingRow } from '../../components/ui/SwitchSettingRow';
@@ -186,13 +187,8 @@ export function P31AProductFormScreen({
       </View>
 
       <View style={styles.productPicker}>
-        <Button
-          testID="p31a-create-new"
-          label="Nuevo producto"
-          variant={selectedProduct ? 'secondary' : 'primary'}
-          onPress={onCreateNew}
-        />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.productChips}>
+        <TextAction testID="p31a-create-new" label="+ Nuevo" accessibilityLabel="Nuevo producto" onPress={onCreateNew} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.productChips}>
           {products.map((product) => (
             <ProductChoice
               key={product.id}
@@ -278,36 +274,38 @@ export function P31AProductFormScreen({
         <VariantsSection variants={variants} disabled={isSubmitting} onChange={setVariants} />
 
         {selectedProduct && onSetActive ? (
-          <View testID="p31a-visibility" style={styles.fieldGroup}>
-            <Text style={[typography.micro, styles.fieldLabel, { color: colors.textPrimary }]}>Catálogo</Text>
-            <Text style={[typography.micro, { color: colors.textSecondary }]}>
-              {selectedProduct.isActive === false ? 'Oculto: los compradores no lo ven.' : 'Visible para los compradores.'}
-            </Text>
-            <Button
+          <View testID="p31a-visibility" style={styles.settingRow}>
+            <View style={styles.settingCopy}>
+              <Text style={[typography.micro, styles.fieldLabel, { color: colors.textPrimary }]}>Catálogo</Text>
+              <Text style={[typography.micro, { color: colors.textSecondary }]}>
+                {selectedProduct.isActive === false ? 'Oculto: los compradores no lo ven.' : 'Visible para los compradores.'}
+              </Text>
+            </View>
+            <TextAction
               testID="p31a-visibility-toggle"
-              variant="secondary"
-              fullWidth
-              label={selectedProduct.isActive === false ? 'Mostrar en el catálogo' : 'Ocultar del catálogo'}
+              label={selectedProduct.isActive === false ? 'Mostrar' : 'Ocultar'}
+              accessibilityLabel={selectedProduct.isActive === false ? 'Mostrar en el catálogo' : 'Ocultar del catálogo'}
               disabled={isSubmitting || uiState === 'offline'}
               onPress={() => (selectedProduct.isActive === false ? void onSetActive(selectedProduct.id, true) : setHiding(selectedProduct))}
             />
           </View>
         ) : null}
 
-        <View testID="p31a-reservation" style={styles.fieldGroup}>
-          <Text style={[typography.micro, styles.fieldLabel, { color: colors.textPrimary }]}>Reserva</Text>
-          <Text style={[typography.micro, { color: colors.textSecondary }]}>
-            {!selectedProduct
-              ? 'Guarda el producto para configurar su reserva.'
-              : selectedProduct.reservationEnabled
-                ? 'Activa. El abono y las condiciones se cambian aparte.'
-                : 'Inactiva. Se activa al definir el abono.'}
-          </Text>
+        <View testID="p31a-reservation" style={styles.settingRow}>
+          <View style={styles.settingCopy}>
+            <Text style={[typography.micro, styles.fieldLabel, { color: colors.textPrimary }]}>Reserva</Text>
+            <Text style={[typography.micro, { color: colors.textSecondary }]}>
+              {!selectedProduct
+                ? 'Guarda el producto para configurar su reserva.'
+                : hasUnsavedChanges
+                  ? 'Guarda los cambios antes de configurar la reserva.'
+                  : selectedProduct.reservationEnabled
+                    ? 'Activa. El abono se cambia aparte.'
+                    : 'Inactiva. Se activa al definir el abono.'}
+            </Text>
+          </View>
           {selectedProduct && onOpenReservationRules ? (
-            <Button testID="p31a-open-rules" variant="secondary" fullWidth label="Configurar condiciones" disabled={isSubmitting || hasUnsavedChanges} onPress={() => onOpenReservationRules(selectedProduct.id)} />
-          ) : null}
-          {hasUnsavedChanges ? (
-            <Text style={[typography.micro, { color: colors.textSecondary }]}>Guarda los cambios antes de configurar la reserva.</Text>
+            <TextAction testID="p31a-open-rules" label="Configurar" accessibilityLabel="Configurar condiciones de reserva" disabled={isSubmitting || hasUnsavedChanges} onPress={() => onOpenReservationRules(selectedProduct.id)} />
           ) : null}
         </View>
         <SwitchSettingRow
@@ -382,9 +380,12 @@ const styles = StyleSheet.create({
   content: { width: '100%', gap: SPACING[4] },
   loading: { gap: SPACING[3] },
   pageHeading: { gap: 4 },
-  productPicker: { gap: 10 },
+  productPicker: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  chipScroll: { flex: 1, minWidth: 0 },
+  settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  settingCopy: { flex: 1, minWidth: 0, gap: 2 },
   productChips: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingEnd: 4 },
-  formCard: { padding: 16, gap: 14 },
+  formCard: { padding: 14, gap: 10 },
   twoFields: { flexDirection: 'row', gap: 10 },
   twoFieldsStack: { flexDirection: 'column' },
   halfField: { flex: 1, minWidth: 0 },

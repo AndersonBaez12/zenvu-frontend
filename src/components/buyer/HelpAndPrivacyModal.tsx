@@ -165,9 +165,10 @@ export function HelpAndPrivacyModal({
             </Text>
           </View>
           <Text style={[typography.bodyDense, { color: colors.textSecondary }]}>
-            Tus compras cuentan con garantía por calidad e idoneidad y devolución dentro de los
+            Tus compras cuentan con garantía por calidad e idoneidad y retracto dentro de los
             5 días hábiles posteriores a la entrega (reembolso en hasta 15 días calendario),
-            salvo bienes confeccionados bajo pedido conforme a la Ley 1480 de 2011.
+            salvo bienes confeccionados bajo pedido conforme a la Ley 1480 de 2011. Aparte del
+            retracto, puedes pedir la devolución hasta 15 días después de la entrega.
           </Text>
         </View>
 

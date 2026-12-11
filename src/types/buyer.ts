@@ -198,6 +198,8 @@ export interface ReservationRequestPayload {
   readonly depositCop: number;
   readonly remainingCop: number;
   readonly sellerConditions: string;
+  readonly variantId?: string;
+  readonly personalization?: BuyerPersonalization;
 }
 
 export type BuyerReservationStatus =
@@ -224,6 +226,8 @@ export interface BuyerReservationSummary {
   readonly createdAtIso: string;
   readonly expiresAtIso: string;
   readonly status: BuyerReservationStatus;
+  readonly variantLabel?: string;
+  readonly personalization?: BuyerPersonalization;
   readonly requiresDeliveryPin: boolean;
 }
 
@@ -350,10 +354,24 @@ export interface BuyerReturnItem {
   readonly personalized: boolean;
   readonly returnStatus: ReturnStatus | null;
   readonly guide: string | null;
+  readonly resolutionNote?: string;
 }
 
 export interface BuyerReturnOrder {
   readonly orderCode: string;
   readonly deliveredAtIso: string;
   readonly items: readonly BuyerReturnItem[];
+}
+
+export type BuyerPaymentStatus = 'Pendiente' | 'En proceso' | 'Aprobado' | 'Rechazado' | 'Reembolsado';
+
+/** Un pago de una compra, que puede cubrir varios pedidos (RF-53). */
+export interface BuyerPaymentRecord {
+  readonly id: string;
+  readonly reference: string;
+  readonly methodLabel: string;
+  readonly amountCop: number;
+  readonly createdAtIso: string;
+  readonly status: BuyerPaymentStatus;
+  readonly orders: readonly { readonly orderCode: string; readonly amountCop: number }[];
 }

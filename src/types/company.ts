@@ -77,6 +77,33 @@ export interface CompanyOffer {
   readonly title: string;
   readonly detail: string;
   readonly endsAtIso: string;
+  /** Porcentaje o valor fijo en pesos (Cupon.tipoDescuento). */
+  readonly discountType: 'percent' | 'fixed';
+  readonly value: number;
+  readonly isActive: boolean;
+  /** Solo cupones. Sin maxUses no hay tope. */
+  readonly usedCount?: number;
+  readonly maxUses?: number;
+  readonly minAmountCop?: number;
+}
+
+export interface CompanyOfferChanges {
+  readonly value: number;
+  readonly endsAtIso: string;
+  readonly maxUses?: number;
+  readonly minAmountCop?: number;
+}
+
+export type CompanyActivityKind = 'orders' | 'products' | 'offers' | 'team';
+
+/** Una operación de la tienda (RF-73), como la tabla Auditoria. */
+export interface CompanyActivity {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly kind: CompanyActivityKind;
+  readonly title: string;
+  readonly actor: string;
+  readonly atIso: string;
 }
 
 /** Transportadora, repartidor propio, servicio externo o centro de acopio. */
@@ -115,7 +142,7 @@ export interface CompanyDispatch {
 
 export type CompanyOfferDraft =
   | { readonly kind: 'promotion'; readonly percent: number; readonly productId: string | null; readonly endsAtIso: string }
-  | { readonly kind: 'coupon'; readonly percent: number; readonly code: string; readonly singleUse: boolean; readonly endsAtIso: string };
+  | { readonly kind: 'coupon'; readonly percent: number; readonly code: string; readonly singleUse: boolean; readonly endsAtIso: string; readonly maxUses?: number };
 
 export interface CompanyStoreProfile {
   readonly tenantId: string;
@@ -215,7 +242,12 @@ export type CompanyPreviewScreenId =
   | 'p36-company-profile'
   | 'p36a-store-activation'
   | 'p37-company-returns'
-  | 'p38-company-team';
+  | 'p38-company-team'
+  | 'p39-company-account'
+  | 'p39a-company-activity'
+  | 'p40-company-branches'
+  | 'p41-company-notifications'
+  | 'p42-company-bot';
 
 export type CompanyReservationStatus = 'Vigente' | 'Completada' | 'Cancelada';
 
@@ -244,6 +276,8 @@ export interface CompanyReturn {
   readonly guide: string | null;
   readonly guideAtIso: string | null;
   readonly cause: ReturnCause | null;
+  /** Lo que escribió el administrador al resolver una objeción. */
+  readonly resolutionNote?: string;
 }
 
 export type CompanyMemberRole = 'Administrador' | 'Vendedor' | 'Soporte' | 'Logística';
@@ -256,3 +290,16 @@ export interface CompanyMember {
   readonly roles: readonly CompanyMemberRole[];
   readonly isSelf: boolean;
 }
+
+/** Sede física de la tienda (Sucursal). */
+export interface CompanyBranch {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly name: string;
+  readonly city: string;
+  readonly address: string;
+  readonly phone: string;
+  readonly isOpen: boolean;
+}
+
+export type CompanyBranchDraft = Pick<CompanyBranch, 'name' | 'city' | 'address' | 'phone'>;

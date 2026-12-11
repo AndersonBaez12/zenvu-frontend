@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Icon } from '../../components/icons/Icons';
 import { Button } from '../../components/ui/Button';
+import { ListCard } from '../../components/ui/ListParts';
+import { DeactivateSheet, OfferEditSheet, OfferRow } from '../../components/ui/OfferParts';
 import { EmptyState, ErrorState, OfflineBanner, Skeleton } from '../../components/ui/States';
-import { SurfaceCard } from '../../components/ui/SurfaceCard';
 import { getWebFocusRingStyle } from '../../theme/focus';
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII, SPACING, TOUCH_TARGETS } from '../../theme/tokens';
 import { TABULAR_NUMS_STYLE } from '../../theme/typography';
-import type { CompanyOffer } from '../../types/company';
+import type { CompanyOffer, CompanyOfferChanges, CompanyResult } from '../../types/company';
 import type { UiAsyncState } from '../../types/ui';
 import { formatBogotaDate } from '../../utils/formatters';
 
@@ -28,12 +28,16 @@ export interface P34PromotionsCouponsScreenProps {
   readonly onRetry: () => void;
   readonly onNewPromotion?: () => void;
   readonly onNewCoupon?: () => void;
+  readonly onUpdate?: (offerId: string, changes: CompanyOfferChanges) => Promise<CompanyResult<CompanyOffer>>;
+  readonly onSetActive?: (offerId: string, isActive: boolean) => Promise<CompanyResult<CompanyOffer>>;
 }
 
-export function P34PromotionsCouponsScreen({ uiState, offers, now, onRetry, onNewPromotion, onNewCoupon }: P34PromotionsCouponsScreenProps): React.JSX.Element {
+export function P34PromotionsCouponsScreen({ uiState, offers, now, onRetry, onNewPromotion, onNewCoupon, onUpdate, onSetActive }: P34PromotionsCouponsScreenProps): React.JSX.Element {
   const { colors, typography, components, isDark, isHighContrast, reduceTransparency } = useTheme();
   const [filter, setFilter] = useState<OfferFilter>('all');
   const [focused, setFocused] = useState<OfferFilter | null>(null);
+  const [editing, setEditing] = useState<CompanyOffer | null>(null);
+  const [pausing, setPausing] = useState<CompanyOffer | null>(null);
 
   if (uiState === 'loading') {
     return (
@@ -52,6 +56,7 @@ export function P34PromotionsCouponsScreen({ uiState, offers, now, onRetry, onNe
     return <EmptyState testID="p34-empty" title="No tienes ofertas activas" description="Cuando actives una promoción o un cupón, aparecerá aquí." icon="sparkle" actionLabel={onNewPromotion ? 'Nueva promoción' : 'Actualizar'} onAction={onNewPromotion ?? onRetry} />;
   }
 
+  const running = active.filter((offer) => offer.isActive).length;
   const count = (id: OfferFilter): number => active.filter((offer) => id === 'all' || offer.kind === id).length;
   const visible = active.filter((offer) => filter === 'all' || offer.kind === filter);
 
@@ -64,13 +69,13 @@ export function P34PromotionsCouponsScreen({ uiState, offers, now, onRetry, onNe
           Activa tus ofertas
         </Text>
         <Text style={[typography.micro, { color: colors.textSecondary }]}>
-          {active.length === 1 ? '1 activa en tu tienda.' : `${active.length} activas en tu tienda.`}
+          {running === 1 ? '1 activa en tu tienda.' : `${running} activas en tu tienda.`}
         </Text>
       </View>
 
       {onNewPromotion && onNewCoupon ? (
         <View style={styles.actions}>
-          <Button testID="p34-new-promotion" variant="secondary" label="Nueva promoción" onPress={onNewPromotion} style={styles.action} />
+          <Button testID="p34-new-promotion" label="Nueva promoción" onPress={onNewPromotion} style={styles.action} />
           <Button testID="p34-new-coupon" variant="secondary" label="Nuevo cupón" onPress={onNewCoupon} style={styles.action} />
         </View>
       ) : null}
@@ -116,32 +121,55 @@ export function P34PromotionsCouponsScreen({ uiState, offers, now, onRetry, onNe
         })}
       </View>
 
-      <View style={styles.sectionHeading}>
-        <Text role={Platform.OS === 'web' ? 'heading' : undefined} aria-level={Platform.OS === 'web' ? 2 : undefined} accessibilityRole="header" style={[typography.sectionTitle, { color: colors.textPrimary }]}>
-          Activas
-        </Text>
-        <Text style={[typography.micro, { color: colors.textSecondary }]}>{visible.length === 1 ? '1 oferta' : `${visible.length} ofertas`}</Text>
-      </View>
+      {visible.length > 0 ? (
+        <ListCard>
+          {visible.map((offer) => {
+            const spent = offer.maxUses !== undefined && (offer.usedCount ?? 0) >= offer.maxUses;
+            const feminine = offer.kind === 'promotion';
+            const status = !offer.isActive ? (feminine ? 'Pausada' : 'Pausado') : spent ? 'Agotado' : feminine ? 'Activa' : 'Activo';
+            const uses = offer.kind === 'coupon' ? ` · ${offer.maxUses === undefined ? `${offer.usedCount ?? 0} usos` : `${offer.usedCount ?? 0} de ${offer.maxUses} usos`}` : '';
+            return (
+              <OfferRow
+                key={offer.id}
+                testID={`p34-offer-${offer.id}`}
+                title={offer.title}
+                lines={[offer.detail, `Hasta el ${formatBogotaDate(new Date(offer.endsAtIso))}${uses}`]}
+                status={status}
+                tone={offer.isActive && !spent ? 'ok' : 'muted'}
+                active={offer.isActive}
+                onEdit={onUpdate && uiState !== 'offline' ? () => setEditing(offer) : undefined}
+                onToggle={onSetActive && uiState !== 'offline' ? () => { if (offer.isActive) setPausing(offer); else void onSetActive(offer.id, true); } : undefined}
+              />
+            );
+          })}
+        </ListCard>
+      ) : null}
 
-      {visible.map((offer) => (
-        <SurfaceCard key={offer.id} borderRadius={RADII.card}>
-          <View testID={`p34-offer-${offer.id}`} style={styles.card}>
-            <View style={[styles.iconWrap, { backgroundColor: colors.bgAccentSoft }]}>
-              <Icon name={offer.kind === 'coupon' ? 'bag' : 'sparkle'} size={20} color={colors.accentIcon} />
-            </View>
-            <View style={styles.copy}>
-              <Text style={[typography.bodyDense, styles.semibold, { color: colors.textPrimary }]}>{offer.title}</Text>
-              <Text style={[typography.micro, { color: colors.textSecondary }]}>{offer.detail}</Text>
-              <View style={styles.line}>
-                <Text style={[typography.micro, { color: colors.textSecondary }]}>Hasta el {formatBogotaDate(new Date(offer.endsAtIso))}</Text>
-                <View style={[styles.badge, { backgroundColor: colors.bgAccentSoft, borderColor: colors.borderSubtle, borderWidth: components.borderWidth }]}>
-                  <Text style={[styles.badgeLabel, { color: colors.accentText }]}>Activa</Text>
-                </View>
-              </View>
-            </View>
-          </View>
-        </SurfaceCard>
-      ))}
+      <DeactivateSheet
+        testID="p34-deactivate"
+        visible={pausing !== null}
+        what={pausing?.kind === 'coupon' ? 'cupón' : 'promoción'}
+        onClose={() => setPausing(null)}
+        onConfirm={() => { if (pausing) void onSetActive?.(pausing.id, false); setPausing(null); }}
+      />
+      {editing && onUpdate ? (
+        <OfferEditSheet
+          key={editing.id}
+          testID="p34-edit"
+          target={{
+            title: editing.title,
+            hint: editing.kind === 'coupon' ? `El código no cambia. Se ha usado ${editing.usedCount ?? 0} veces.` : editing.detail,
+            fixed: editing.discountType === 'fixed',
+            value: editing.value,
+            endsAtIso: editing.endsAtIso,
+            isCoupon: editing.kind === 'coupon',
+            maxUses: editing.maxUses,
+            minAmountCop: editing.minAmountCop,
+          }}
+          onClose={() => setEditing(null)}
+          onSave={async (edit) => { const result = await onUpdate(editing.id, edit); return result.ok ? null : result.error.message; }}
+        />
+      ) : null}
 
       <Text style={[typography.micro, styles.note, { color: colors.textSecondary }]}>Las ofertas vencidas dejan de mostrarse solas.</Text>
     </View>
@@ -153,13 +181,6 @@ const styles = StyleSheet.create({
   intro: { gap: 4 },
   track: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 4, padding: 4, borderRadius: RADII.pill },
   tab: { flexGrow: 1, minHeight: TOUCH_TARGETS.min, borderRadius: RADII.pill, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  sectionHeading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 6 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 12, minWidth: 0 },
-  iconWrap: { width: 44, height: 44, borderRadius: RADII.pill, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  copy: { flex: 1, minWidth: 0, gap: 4 },
-  line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
-  badge: { minHeight: 28, justifyContent: 'center', paddingHorizontal: 9, borderRadius: RADII.pill },
-  badgeLabel: { fontSize: 12, fontWeight: '600' },
   semibold: { fontWeight: '600' },
   note: { textAlign: 'center' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING[1] },

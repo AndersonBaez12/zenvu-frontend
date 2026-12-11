@@ -26,6 +26,8 @@ export interface AuthPreviewRouterProps {
   readonly onSelectScreen: (screen: PreviewScreenId) => void;
   readonly onExitAuth: () => void;
   readonly onRetry: () => void;
+  /** Entra al panel del rol que acaba de iniciar sesión. */
+  readonly onSignedIn?: (role: AuthSessionPreview['role']) => void;
 }
 
 /**
@@ -40,6 +42,7 @@ export function AuthPreviewRouter({
   onSelectScreen,
   onExitAuth,
   onRetry,
+  onSignedIn,
 }: AuthPreviewRouterProps): React.JSX.Element {
   const authService = useMemo(() => new MockAuthService(), []);
 
@@ -76,6 +79,7 @@ export function AuthPreviewRouter({
           title: 'Sesión iniciada',
           message: `Bienvenido, ${res.data.displayName}.`,
         });
+        onSignedIn?.(res.data.role);
         return true;
       }
       setBannerNotice({
@@ -100,9 +104,10 @@ export function AuthPreviewRouter({
           title: 'Cuenta activa',
           message:
             res.data.role === 'seller'
-              ? `${res.data.displayName} · Tienda en borrador.`
+              ? `${res.data.displayName} · Tienda en revisión.`
               : `${res.data.displayName} · Sesión iniciada.`,
         });
+        onSignedIn?.(res.data.role);
       } else {
         setBannerNotice({
           tone: 'danger',
@@ -126,7 +131,7 @@ export function AuthPreviewRouter({
           title: 'Cuenta creada',
           message:
             res.data.role === 'seller'
-              ? `${res.data.displayName} quedó lista en borrador.`
+              ? `${res.data.displayName} quedó en revisión.`
               : `Bienvenido, ${res.data.displayName}.`,
         });
         return true;

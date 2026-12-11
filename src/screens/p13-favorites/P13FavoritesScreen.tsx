@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BuyerAfterSalesFrame, BuyerAfterSalesStatePanel } from '../../components/buyer';
 import { Icon } from '../../components/icons/Icons';
 import { Button } from '../../components/ui/Button';
+import { ListCard, TextAction } from '../../components/ui/ListParts';
 import { SafeImage } from '../../components/ui/SafeImage';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
 import type { ArchivedBuyerFavorite } from '../../data/buyerAfterSalesMock';
@@ -35,7 +36,6 @@ export function P13FavoritesScreen({
 }: P13FavoritesScreenProps): React.JSX.Element {
   const { colors, typography, components, accessibility, isDark, isHighContrast } = useTheme();
   const responsive = useResponsive();
-  const [managing, setManaging] = useState(false);
   const [lastRemoved, setLastRemoved] = useState<FavoriteCardData | null>(null);
 
   const columns =
@@ -115,12 +115,6 @@ export function P13FavoritesScreen({
               {favoriteProductIds.length} guardados
             </Text>
           </View>
-          <Button
-            testID="p13-manage"
-            variant="secondary"
-            label={managing ? 'Listo' : 'Gestionar'}
-            onPress={() => setManaging((value) => !value)}
-          />
         </View>
 
         <BuyerAfterSalesStatePanel
@@ -160,8 +154,7 @@ export function P13FavoritesScreen({
 
         {uiState === 'ideal' ? (
           <View testID="p13-favorites-grid" style={[styles.grid, { gap: responsive.gridGap }]}>
-            {cards.map((item) => {
-              const selected = favoriteProductIds.includes(item.id);
+            {cards.filter((item) => !item.unavailable).map((item) => {
               const imageSource =
                 item.image && isDark && item.image.darkSource
                   ? item.image.darkSource
@@ -188,60 +181,47 @@ export function P13FavoritesScreen({
                         style={styles.image}
                       />
                     </View>
-                  ) : (
-                    <View style={[styles.archived, { backgroundColor: colors.bgSubtle }]}>
-                      <Icon name="heart" size={18} color={colors.textSecondary} />
-                      <Text style={[typography.micro, { color: colors.textSecondary }]}>
-                        Producto guardado
-                      </Text>
-                    </View>
-                  )}
-
+                  ) : null}
+                  <Pressable
+                    testID={`p13-toggle-${item.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Quitar ${item.name} de favoritos`}
+                    onPress={() => removeFavorite(item.id)}
+                    style={[styles.heart, { backgroundColor: colors.bgSurface, borderColor: subtleBorder, borderWidth: components.borderWidth }]}
+                  >
+                    <Icon name="heart-filled" size={18} color={colors.accentIcon} />
+                  </Pressable>
                   <Text numberOfLines={2} style={[typography.bodyDense, styles.productTitle, { color: colors.textPrimary }]}>
                     {item.name}
                   </Text>
                   <Text numberOfLines={1} style={[typography.micro, { color: colors.textSecondary }]}>
-                    {item.unavailable ? 'Ya no está disponible' : item.sellerName}
+                    {item.sellerName}
                   </Text>
                   <Text style={[typography.bodyDense, { color: colors.priceTextOnSurface, fontWeight: '700' }, TABULAR_NUMS_STYLE]}>
                     {formatCop(item.priceCop)}
                   </Text>
-
-                  <Pressable
-                    testID={`p13-toggle-${item.id}`}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${selected ? 'Quitar' : 'Guardar'} ${item.name} ${selected ? 'de' : 'en'} favoritos`}
-                    accessibilityState={{ selected }}
-                    onPress={() => removeFavorite(item.id)}
-                    style={[
-                      styles.toggle,
-                      {
-                        borderColor: selected
-                          ? isHighContrast
-                            ? colors.borderInteractive
-                            : colors.accentIcon
-                          : subtleBorder,
-                        backgroundColor: selected ? colors.bgAccentSoft : colors.bgSubtle,
-                        borderWidth: selected ? (isHighContrast ? 2 : 1.5) : components.borderWidth,
-                      },
-                    ]}
-                  >
-                    <Icon
-                      name={selected ? 'heart-filled' : 'heart'}
-                      size={15}
-                      color={selected ? colors.accentIcon : colors.textSecondary}
-                    />
-                    <Text style={[typography.micro, { color: selected ? colors.accentText : colors.textPrimary, fontWeight: '600' }]}>
-                      {selected ? 'Guardado' : 'Guardar'}
-                    </Text>
-                  </Pressable>
-
-                  {managing ? (
-                    <Button variant="ghost" label="Quitar" onPress={() => removeFavorite(item.id)} />
-                  ) : null}
                 </SurfaceCard>
               );
             })}
+          </View>
+        ) : null}
+
+        {uiState === 'ideal' && cards.some((item) => item.unavailable) ? (
+          <View style={styles.titleCopy}>
+            <Text role="heading" aria-level={2} accessibilityRole="header" style={[typography.sectionTitle, { color: colors.textPrimary }]}>
+              Ya no están disponibles
+            </Text>
+            <ListCard>
+              {cards.filter((item) => item.unavailable).map((item) => (
+                <View key={item.id} testID={`p13-favorite-${item.id}`} style={styles.goneRow}>
+                  <View style={styles.goneCopy}>
+                    <Text style={[typography.bodyDense, { color: colors.textPrimary }]}>{item.name}</Text>
+                    <Text style={[typography.micro, { color: colors.textSecondary }, TABULAR_NUMS_STYLE]}>{formatCop(item.priceCop)}</Text>
+                  </View>
+                  <TextAction testID={`p13-toggle-${item.id}`} label="Quitar" accessibilityLabel={`Quitar ${item.name} de favoritos`} onPress={() => removeFavorite(item.id)} />
+                </View>
+              ))}
+            </ListCard>
           </View>
         ) : null}
       </View>
@@ -258,16 +238,9 @@ const styles = StyleSheet.create({
   imageZone: { width: '100%', position: 'relative', paddingTop: 2 },
   contactShadow: { position: 'absolute', left: '18%', right: '18%', bottom: 2, height: 12, borderRadius: RADII.pill },
   image: { width: '100%' },
-  archived: { minHeight: 96, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: RADII.md },
   productTitle: { fontWeight: '600', minHeight: 38 },
-  toggle: {
-    minHeight: 44,
-    borderRadius: RADII.pill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-  },
+  heart: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: RADII.pill, alignItems: 'center', justifyContent: 'center' },
+  goneRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 6 },
+  goneCopy: { flex: 1, minWidth: 0, gap: 2 },
   undo: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: 10, borderRadius: RADII.md },
 });

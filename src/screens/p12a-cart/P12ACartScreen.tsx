@@ -178,7 +178,7 @@ export function P12ACartScreen({
                       ariaDescribedBy={couponError ? 'p12a-coupon-error' : undefined}
                       style={styles.couponFieldWrap}
                     />
-                    <Button testID="p12a-apply-coupon" label="Aplicar" variant="secondary" onPress={applyCoupon} style={styles.applyButton} />
+                    <Button testID="p12a-apply-coupon" label="Aplicar" variant="secondary" disabled={!couponDraft.trim()} onPress={applyCoupon} style={styles.applyButton} />
                   </View>
                   {couponError ? <Text nativeID="p12a-coupon-error" role="alert" style={[typography.micro, { color: colors.statusDanger }]}>{couponError}</Text> : null}
                   {couponCode ? (

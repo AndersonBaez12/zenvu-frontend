@@ -77,7 +77,7 @@ export function ProductLegalNoticeCard({
         >
           {isPersonalized
             ? `${madeToOrderLead} Sin devolución por cambio de opinión; mantiene su garantía.`
-            : `${seller.deliveryPromiseText} · Devolución disponible en 5 días hábiles.`}
+            : `${seller.deliveryPromiseText} · Retracto: 5 días hábiles. Devolución: 15 días.`}
         </Text>
       </View>
 

@@ -73,7 +73,7 @@ export function CatalogOverlays({
         };
       case 'assistant':
         return {
-          title: 'Asistente ZENVU',
+          title: 'Atajos ZENVU',
           subtitle: 'Te ayudamos a encontrar el producto adecuado',
           testID: 'p02-assistant-modal',
         };

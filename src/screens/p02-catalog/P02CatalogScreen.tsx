@@ -209,7 +209,7 @@ export function P02CatalogScreen({
             accessibilityRole="header"
             style={[typography.pageTitle, { color: colors.textPrimary }]}
           >
-            Catálogo público
+            Catálogo
           </Text>
         </View>
 

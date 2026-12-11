@@ -1,3 +1,5 @@
+import { AssistantSheet } from '../../components/ui/AssistantSheet';
+import { TextAction } from '../../components/ui/ListParts';
 import React, { useState } from 'react';
 import {
   Platform,
@@ -41,6 +43,7 @@ export function P03AuthLandingScreen({
   const { colors, typography, accessibility, isHighContrast } = useTheme();
   const responsive = useResponsive();
   const [termsOpen, setTermsOpen] = useState<boolean>(false);
+  const [assistantOpen, setAssistantOpen] = useState<boolean>(false);
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
 
   const isSplitDesktop = responsive.width >= 1024;
@@ -189,6 +192,8 @@ export function P03AuthLandingScreen({
         </Pressable>
       </View>
 
+      <TextAction testID="p03-assistant" label="¿Dudas? Pregunta al asistente" onPress={() => setAssistantOpen(true)} />
+
       <Pressable
         testID="p03-terms-trigger"
         accessibilityRole="button"
@@ -322,6 +327,7 @@ export function P03AuthLandingScreen({
           {mobileDoor('¿Solo vienes a mirar?', 'p03-guest-cta', 'Explorar catálogo', 'quiet', false, onContinueAsGuest)}
         </View>
       </View>
+      <TextAction testID="p03-assistant" label="¿Dudas? Pregunta al asistente" onPress={() => setAssistantOpen(true)} />
       <View style={[styles.mobileFooter, { borderTopColor: colors.divider }]}>
         {footerLink('recovery', 'p03-recovery-cta', 'Recuperar clave', 'Recuperar clave', isOffline ? colors.textSecondary : colors.accentText, isOffline, onContinueToRecovery ?? onContinueToLogin)}
         {footerLink('terms', 'p03-terms-trigger', 'Consultar términos y privacidad', 'Términos y privacidad', colors.textSecondary, false, () => setTermsOpen(true))}
@@ -370,6 +376,7 @@ export function P03AuthLandingScreen({
         )}
       </AuthSplitShell>
 
+      <AssistantSheet visible={assistantOpen} isGuest onClose={() => setAssistantOpen(false)} onLogin={onContinueToLogin} />
       <TermsSummaryModal visible={termsOpen} onClose={() => setTermsOpen(false)} />
     </>
   );

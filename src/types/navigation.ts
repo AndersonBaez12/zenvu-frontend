@@ -1,3 +1,5 @@
+import type { ProductReview } from './review';
+import type { SharedChat } from './chat';
 import type {
   AuthBannerNotice,
   AuthSessionPreview,
@@ -11,7 +13,8 @@ import type {
   RegistrationRole,
   ResetPasswordPayload,
 } from './auth';
-import type { BuyerCatalogFilters, BuyerDeliveryDetails, BuyerDashboardSummary, BuyerCheckoutQuote, BuyerNavDestination, BuyerOrderSummary, BuyerNotification, BuyerOperationRecord, BuyerOrderTracking, BuyerOrderTab, BuyerPaymentConfirmation, BuyerPaymentRequest, BuyerProfileDetails, BuyerResult, BuyerReservationSummary, BuyerReservationPaymentRequest, BuyerScoringSummary, BuyerScreenBaseProps, BuyerSharedScreenActions, CartSummary, ReservationRequestPayload, BuyerAddress, BuyerAddressDraft, BuyerReturnOrder,
+import type { BuyerCatalogFilters, BuyerDeliveryDetails, BuyerDashboardSummary, BuyerCheckoutQuote, BuyerNavDestination, BuyerOrderSummary, BuyerNotification, BuyerOperationRecord,
+  BuyerPaymentRecord, BuyerOrderTracking, BuyerOrderTab, BuyerPaymentConfirmation, BuyerPaymentRequest, BuyerProfileDetails, BuyerResult, BuyerReservationSummary, BuyerReservationPaymentRequest, BuyerScoringSummary, BuyerScreenBaseProps, BuyerSharedScreenActions, CartSummary, ReservationRequestPayload, BuyerAddress, BuyerAddressDraft, BuyerReturnOrder,
   BuyerCartOptions,
   BuyerProductVariant,
 } from './buyer';
@@ -125,6 +128,7 @@ export interface P02AProductDetailScreenProps {
   readonly onLoginToBuy: (productId: string) => void;
   readonly onOpenMenu: () => void;
   readonly onRetry: () => void;
+  readonly reviews?: readonly ProductReview[];
 }
 
 /** P03 · Puerta de entrada de autenticación (src/screens/p03-auth-landing/) */
@@ -248,6 +252,11 @@ export interface P11BuyerCatalogScreenProps extends BuyerScreenBaseProps, BuyerS
 
 /** P11A · Detalle autenticado con compra, reserva y divulgación legal */
 export interface P11ABuyerProductDetailScreenProps extends BuyerScreenBaseProps {
+  readonly sharedChat?: SharedChat | null;
+  readonly onStartSharedChat?: () => void;
+  readonly onSendSharedMessage?: (text: string) => string | null;
+  readonly onToggleSharedLink?: (enabled: boolean) => void;
+  readonly reviews?: readonly ProductReview[];
   readonly product: Product | null;
   readonly isFavorite: boolean;
   readonly cartQuantityForProduct: number;
@@ -282,6 +291,8 @@ export interface P12BuyerOrdersScreenProps extends BuyerScreenBaseProps, BuyerSh
   readonly onReturnOrder?: () => void;
   readonly onCancelOrder?: (orderId: string) => void;
   readonly returnableOrderCode?: string;
+  readonly reviews?: readonly ProductReview[];
+  readonly onReview?: (orderId: string, productId: string, rating: number, comment: string) => string | null;
   readonly onRetry: () => void;
 }
 
@@ -358,6 +369,7 @@ export interface P15OrderTrackingScreenProps extends BuyerAfterSalesBaseProps {
 export interface P16HistoryScreenProps extends BuyerAfterSalesBaseProps {
   readonly orders: readonly BuyerOrderSummary[];
   readonly operations: readonly BuyerOperationRecord[];
+  readonly payments?: readonly BuyerPaymentRecord[];
 }
 
 export interface P17NotificationsScreenProps extends BuyerAfterSalesBaseProps {

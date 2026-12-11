@@ -139,7 +139,7 @@ describe('buyer postventa y perfil P13–P18A', () => {
     expect(view.getByText('Entregado')).toBeTruthy();
     expect(view.getByText('Servientrega')).toBeTruthy();
     expect(view.getByTestId('p15-tracking-number')).toBeTruthy();
-    expect(view.getByText(/America\/Bogota/)).toBeTruthy();
+    expect(view.getByText(/Fechas en hora de Colombia/)).toBeTruthy();
     expect(view.getByTestId('p15-pin-notice')).toBeTruthy();
   });
 

@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
+import { formatBogotaDate } from '../../utils/formatters';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BuyerAfterSalesFrame, BuyerAfterSalesStatePanel } from '../../components/buyer';
-import { BuyerIcon } from '../../components/buyer/BuyerIcons';
 import { Button } from '../../components/ui/Button';
-import { SurfaceCard } from '../../components/ui/SurfaceCard';
+import { ListCard, PressableRow, StatusPill } from '../../components/ui/ListParts';
 import { getWebFocusRingStyle } from '../../theme/focus';
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII, SPACING } from '../../theme/tokens';
@@ -86,11 +86,13 @@ export function P17NotificationsScreen({
           </Text>
         ) : null}
 
-        {uiState === 'ideal'
-          ? visible.map((notification) => (
-              <NotificationCard key={notification.id} notification={notification} onMarkAsRead={onMarkAsRead} />
-            ))
-          : null}
+        {uiState === 'ideal' && visible.length > 0 ? (
+          <ListCard>
+            {visible.map((notification) => (
+              <NotificationRow key={notification.id} notification={notification} onMarkAsRead={onMarkAsRead} />
+            ))}
+          </ListCard>
+        ) : null}
 
         {uiState === 'offline' ? (
           <Button variant="secondary" label="Reintentar conexión" onPress={onRetry} />
@@ -148,73 +150,41 @@ function TabButton({
   );
 }
 
-function NotificationCard({
+function NotificationRow({
   notification,
   onMarkAsRead,
 }: {
   readonly notification: BuyerNotification;
   readonly onMarkAsRead: (id: string) => void;
 }): React.JSX.Element {
-  const { colors, typography, isHighContrast } = useTheme();
+  const { colors, typography } = useTheme();
   const isUnread = !notification.isRead;
+  const copy = (
+    <>
+      <View style={styles.noticeCopy}>
+        <Text style={[typography.bodyDense, { color: colors.textPrimary, fontWeight: isUnread ? '700' : '500' }]}>{notification.title}</Text>
+        <Text style={[typography.micro, { color: colors.textSecondary }]}>{notification.message}</Text>
+        <Text style={[typography.micro, { color: colors.textSecondary }]}>{formatDate(notification.createdAtIso)}</Text>
+      </View>
+      {isUnread ? <StatusPill label="Nueva" tone="ok" /> : null}
+    </>
+  );
 
   return (
-    <SurfaceCard testID={`p17-notice-${notification.id}`} contentStyle={styles.notice}>
-      <View
-        style={[
-          styles.noticeIcon,
-          { backgroundColor: isUnread ? colors.bgAccentSoft : colors.bgSubtle },
-        ]}
-      >
-        <BuyerIcon
-          name={notification.category === 'order' ? 'truck' : notification.category === 'reservation' ? 'bookmark-check' : 'info'}
-          size={19}
-          color={isUnread ? colors.accentIcon : colors.textSecondary}
-        />
-      </View>
-
-      <View style={styles.noticeCopy}>
-        <View style={styles.noticeTitleRow}>
-          <Text style={[typography.bodyDense, { color: colors.textPrimary, fontWeight: isUnread ? '700' : '500', flex: 1 }]}>
-            {notification.title}
-          </Text>
-          <View style={styles.statusTag}>
-            {isUnread ? (
-              <View style={[styles.unreadDot, { backgroundColor: isHighContrast ? colors.accentIcon : colors.accentBg }]} />
-            ) : null}
-            <Text
-              accessibilityLabel={isUnread ? 'No leída' : 'Leída'}
-              style={[typography.micro, { color: isUnread ? colors.accentText : colors.textSecondary, fontWeight: isUnread ? '600' : '400' }]}
-            >
-              {isUnread ? 'No leída' : 'Leída'}
-            </Text>
-          </View>
-        </View>
-
-        <Text style={[typography.micro, { color: colors.textSecondary }]}>{notification.message}</Text>
-
-        <View style={styles.metaFooter}>
-          <Text style={[typography.micro, { color: colors.textSecondary }]}>
-            {formatDate(notification.createdAtIso)}
-          </Text>
-          {isUnread ? (
-            <Button
-              testID={`p17-mark-read-${notification.id}`}
-              variant="ghost"
-              label="Marcar como leída"
-              onPress={() => onMarkAsRead(notification.id)}
-              textStyle={[typography.micro, { color: colors.accentText, fontWeight: '600' }]}
-              style={styles.markReadBtn}
-            />
-          ) : null}
-        </View>
-      </View>
-    </SurfaceCard>
+    <View testID={`p17-notice-${notification.id}`}>
+      {isUnread ? (
+        <PressableRow testID={`p17-mark-read-${notification.id}`} accessibilityLabel={`Sin leer. ${notification.title}. ${notification.message}. Marcar como leída`} onPress={() => onMarkAsRead(notification.id)}>
+          {copy}
+        </PressableRow>
+      ) : (
+        <View style={styles.notice}>{copy}</View>
+      )}
+    </View>
   );
 }
 
 function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeZone: 'America/Bogota' }).format(new Date(value));
+  return formatBogotaDate(new Date(value));
 }
 
 const styles = StyleSheet.create({
@@ -222,12 +192,6 @@ const styles = StyleSheet.create({
   heading: { gap: 5 },
   tabs: { flexDirection: 'row', gap: 8 },
   tab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: RADII.pill, paddingHorizontal: 12 },
-  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: SPACING[4] },
-  noticeIcon: { width: 38, height: 38, borderRadius: RADII.pill, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  noticeCopy: { flex: 1, minWidth: 0, gap: 6 },
-  noticeTitleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  statusTag: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 0 },
-  unreadDot: { width: 8, height: 8, borderRadius: RADII.pill },
-  metaFooter: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 2 },
-  markReadBtn: { paddingHorizontal: 8, paddingVertical: 6 },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8 },
+  noticeCopy: { flex: 1, minWidth: 0, gap: 2 },
 });

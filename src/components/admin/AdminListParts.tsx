@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { getWebFocusRingStyle } from '../../theme/focus';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII } from '../../theme/tokens';
 import type { AdminCompany, AdminCompanyStatus, AdminEvent } from '../../types/admin';
 import { Icon } from '../icons/Icons';
+import { PressableRow } from '../ui/ListParts';
 import { SurfaceCard } from '../ui/SurfaceCard';
+
+export { PressableRow };
 
 export const COMPANY_STATUS_LABEL: Record<AdminCompanyStatus, string> = {
   active: 'Activa',
@@ -41,33 +43,6 @@ export function CompanyIdentity({ company }: { readonly company: AdminCompany })
         <Text style={[typography.micro, { color: colors.textSecondary }]}>NIT {company.nit}</Text>
       </View>
     </>
-  );
-}
-
-export interface PressableRowProps {
-  readonly children: React.ReactNode;
-  readonly accessibilityLabel: string;
-  readonly onPress: () => void;
-  readonly testID: string;
-  readonly expanded?: boolean;
-}
-
-export function PressableRow({ children, accessibilityLabel, onPress, testID, expanded }: PressableRowProps): React.JSX.Element {
-  const { colors } = useTheme();
-  const [focused, setFocused] = useState(false);
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      {...(Platform.OS === 'web' && expanded !== undefined ? ({ 'aria-expanded': expanded } as object) : {})}
-      onPress={onPress}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      style={[styles.row, getWebFocusRingStyle(focused, colors.focusRing)]}
-    >
-      {children}
-    </Pressable>
   );
 }
 
@@ -124,5 +99,4 @@ const styles = StyleSheet.create({
   semibold: { fontWeight: '600' },
   initial: { width: 40, height: 40, borderRadius: RADII.md, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   copy: { flex: 1, minWidth: 0, gap: 2 },
-  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: RADII.md },
 });

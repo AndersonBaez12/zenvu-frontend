@@ -27,7 +27,7 @@ const STANDARD_WITHDRAWAL_POLICY: WithdrawalPolicy = {
   requiresPhysicalReturn: true,
   isPersonalizedException: false,
   legalNotice:
-    'Tienes 5 días hábiles desde la entrega para ejercer el derecho de retracto, con reembolso en máximo 15 días calendario previa devolución física del producto en las mismas condiciones recibidas.',
+    'Tienes 5 días hábiles desde la entrega para ejercer el derecho de retracto, con reembolso en máximo 15 días calendario previa devolución física del producto en las mismas condiciones recibidas. Además, puedes pedir devolución hasta 15 días después de la entrega.',
 };
 
 const PERSONALIZED_WITHDRAWAL_POLICY: WithdrawalPolicy = {

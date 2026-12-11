@@ -153,7 +153,7 @@ export function LoginFooterSlot({
         </Pressable>
       </View>
 
-      {__DEV__ ? (
+      {__DEV__ || process.env.EXPO_PUBLIC_DEMO === '1' ? (
         <Pressable
           testID="p03a-demo-trigger"
           accessibilityRole="button"

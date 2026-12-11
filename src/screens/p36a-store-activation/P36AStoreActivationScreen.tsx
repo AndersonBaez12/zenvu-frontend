@@ -19,6 +19,7 @@ export interface P36AStoreActivationScreenProps {
   readonly uiState: UiAsyncState;
   readonly activation: StoreActivation;
   readonly storeName: string;
+  readonly verified?: boolean;
   readonly onStartIdentity: (personType: LegalPersonType, biometricConsent: boolean) => Promise<CompanyResult<IdentitySession>>;
   readonly onIdentityFinished: () => Promise<CompanyResult<StoreActivation>>;
   readonly onUploadRut: (file: UploadedFileInfo) => Promise<CompanyResult<StoreActivation>>;
@@ -27,10 +28,11 @@ export interface P36AStoreActivationScreenProps {
 
 const TONE: Record<ActivationStepState, StepTone> = { pending: 'pending', in_review: 'review', done: 'done' };
 
-export function P36AStoreActivationScreen({ uiState, activation, storeName, onStartIdentity, onIdentityFinished, onUploadRut, onRetry }: P36AStoreActivationScreenProps): React.JSX.Element {
+export function P36AStoreActivationScreen({ uiState, activation, storeName, verified = false, onStartIdentity, onIdentityFinished, onUploadRut, onRetry }: P36AStoreActivationScreenProps): React.JSX.Element {
   const { colors, typography } = useTheme();
   const responsive = useResponsive();
   const [view, setView] = useState<'steps' | 'identity'>('steps');
+  const [showSteps, setShowSteps] = useState(false);
   const [personType, setPersonType] = useState<LegalPersonType>('natural');
   const [consent, setConsent] = useState(false);
   const [session, setSession] = useState<IdentitySession | null>(null);
@@ -74,6 +76,22 @@ export function P36AStoreActivationScreen({ uiState, activation, storeName, onSt
     setMessage(result.ok ? 'Recibimos tu verificación. Te avisamos cuando Didit la confirme.' : result.error.message);
   };
 
+  if (verified && !showSteps) {
+    return (
+      <View testID="p36a-verified" style={styles.content}>
+        <PageHeading title={storeName} subtitle="Tienda verificada · documentos al día" />
+        <SurfaceCard borderRadius={RADII.card} contentStyle={styles.steps}>
+          <ActivationStep testID="p36a-done-company" index={1} tone="done" title="Datos de la empresa" detail={`NIT ${activation.nit} · ${activation.legalName}`} />
+          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
+          <ActivationStep testID="p36a-done-identity" index={2} tone="done" title="Identidad" detail="Verificada" />
+          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
+          <ActivationStep testID="p36a-done-rut" index={3} tone="done" title="RUT" detail="Aprobado" />
+        </SurfaceCard>
+        <Button testID="p36a-show-steps" variant="ghost" fullWidth label="Ver el proceso de activación" onPress={() => setShowSteps(true)} />
+      </View>
+    );
+  }
+
   if (view === 'identity') {
     return (
       <View testID="p36a-identity" style={styles.content}>
@@ -115,7 +133,7 @@ export function P36AStoreActivationScreen({ uiState, activation, storeName, onSt
   return (
     <View testID="p36a-content" style={styles.content}>
       {offline ? <OfflineBanner testID="p36a-offline" message="Sin conexión. Podrás seguir cuando vuelva." onRetry={onRetry} /> : null}
-      <PageHeading title={storeName} subtitle={next ? 'En borrador · aún no vende' : 'En revisión · te avisamos al activarla'} />
+      <PageHeading title={storeName} subtitle={verified ? 'Ejemplo de cómo se activa una tienda nueva' : next ? 'En borrador · aún no vende' : 'En revisión · te avisamos al activarla'} />
 
       <View style={styles.progress}>
         <View style={styles.progressHead}>

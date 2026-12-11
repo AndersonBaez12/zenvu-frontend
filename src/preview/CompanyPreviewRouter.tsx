@@ -20,9 +20,14 @@ import { P36CompanyProfileScreen } from '../screens/p36-company-profile';
 import { P36AStoreActivationScreen } from '../screens/p36a-store-activation';
 import { P37CompanyReturnsScreen } from '../screens/p37-company-returns';
 import { P38CompanyTeamScreen } from '../screens/p38-company-team';
-import { MOCK_COMPANY_DRIVERS, MOCK_COMPANY_HUBS, MOCK_COMPANY_RECEIVED_RESERVATIONS, MOCK_COMPANY_RETURNS, MOCK_COMPANY_TEAM } from '../data/companyMock';
+import { P39CompanyAccountScreen } from '../screens/p39-company-account';
+import { P39ACompanyActivityScreen } from '../screens/p39a-company-activity';
+import { P40CompanyBranchesScreen } from '../screens/p40-company-branches';
+import { P41CompanyNotificationsScreen } from '../screens/p41-company-notifications';
+import { P42CompanyBotScreen } from '../screens/p42-company-bot';
+import { MOCK_COMPANY_ACCOUNT, MOCK_COMPANY_ACTIVITY, MOCK_COMPANY_BOT, MOCK_COMPANY_BRANCHES, MOCK_COMPANY_NOTIFICATIONS, MOCK_COMPANY_DRIVERS, MOCK_COMPANY_HUBS, MOCK_COMPANY_RECEIVED_RESERVATIONS, MOCK_COMPANY_RETURNS, MOCK_COMPANY_TEAM } from '../data/companyMock';
 import { MockCompanyService } from '../services/companyService';
-import type { CompanyDispatch, CompanyOffer, CompanyOfferDraft, CompanyStoreProfile, CompanyOrderSummary, CompanyPreviewScreenId, CompanyProduct, CompanyProductDraft, CompanyReservationRule, CompanyResult, StoreActivation } from '../types/company';
+import type { CompanyDispatch, CompanyOffer, CompanyOfferChanges, CompanyOfferDraft, CompanyStoreProfile, CompanyOrderSummary, CompanyPreviewScreenId, CompanyProduct, CompanyProductDraft, CompanyReservationRule, CompanyResult, StoreActivation } from '../types/company';
 import type { UiAsyncState } from '../types/ui';
 
 export interface CompanyPreviewRouterProps {
@@ -52,6 +57,11 @@ const SCREEN_TITLES: Readonly<Record<CompanyPreviewScreenId, string>> = {
   'p36a-store-activation': 'Activar la tienda',
   'p37-company-returns': 'Devoluciones',
   'p38-company-team': 'Equipo',
+  'p39-company-account': 'Mis datos',
+  'p39a-company-activity': 'Actividad',
+  'p40-company-branches': 'Sucursales',
+  'p41-company-notifications': 'Notificaciones',
+  'p42-company-bot': 'Bot de ayuda',
 };
 
 // Fecha fija de la muestra para que las ofertas de ejemplo no venzan en la vista previa
@@ -79,6 +89,11 @@ export function CompanyPreviewRouter({ activeScreen, uiState, onSelectScreen, on
   const [returns, setReturns] = useState(MOCK_COMPANY_RETURNS);
   const [team, setTeam] = useState(MOCK_COMPANY_TEAM);
   const [drivers, setDrivers] = useState(MOCK_COMPANY_DRIVERS);
+  const [account, setAccount] = useState(MOCK_COMPANY_ACCOUNT);
+  const [activity, setActivity] = useState(MOCK_COMPANY_ACTIVITY);
+  const [branches, setBranches] = useState(MOCK_COMPANY_BRANCHES);
+  const [notifications, setNotifications] = useState(MOCK_COMPANY_NOTIFICATIONS);
+  const [bot, setBot] = useState(MOCK_COMPANY_BOT);
   const [orders, setOrders] = useState(MOCK_COMPANY_ORDERS);
   const [selectedOrderId, setSelectedOrderId] = useState('company-order-3');
   const [drawerOrderId, setDrawerOrderId] = useState<string | null>(null);
@@ -188,6 +203,34 @@ export function CompanyPreviewRouter({ activeScreen, uiState, onSelectScreen, on
     return result;
   };
 
+  const applyOffer = async (pending: Promise<CompanyResult<CompanyOffer>>): Promise<CompanyResult<CompanyOffer>> => {
+    const result = await pending;
+    if (result.ok) await refreshWorkspace();
+    return result;
+  };
+  const updateOffer = (offerId: string, changes: CompanyOfferChanges) => applyOffer(service.updateOffer(tenantId, offerId, changes));
+  const setOfferActive = (offerId: string, isActive: boolean) => applyOffer(service.setOfferActive(tenantId, offerId, isActive));
+
+  const reloadBranches = async <T,>(pending: Promise<CompanyResult<T>>): Promise<CompanyResult<T>> => {
+    const result = await pending;
+    const list = await service.listBranches(tenantId);
+    if (list.ok) setBranches(list.data);
+    return result;
+  };
+  const markRead = (id?: string): void => { void service.markNotificationsRead(tenantId, id).then(keep((next) => setNotifications(next))); };
+
+  // Los avisos nuevos (por ejemplo, poco inventario) se leen al entrar
+  useEffect(() => {
+    if (activeScreen !== 'p41-company-notifications' && activeScreen !== 'p36-company-profile') return;
+    void service.listNotifications(tenantId).then((result) => { if (result.ok) setNotifications(result.data); });
+  }, [activeScreen, service, tenantId]);
+
+  // La actividad se lee al entrar: cada operación la va llenando en el servicio
+  useEffect(() => {
+    if (activeScreen !== 'p39a-company-activity') return;
+    void service.listActivity(tenantId).then((result) => { if (result.ok) setActivity(result.data); });
+  }, [activeScreen, service, tenantId]);
+
   const openDispatch = (orderId: string): void => {
     setSelectedOrderId(orderId);
     navigate('p35-order-dispatch');
@@ -252,7 +295,7 @@ export function CompanyPreviewRouter({ activeScreen, uiState, onSelectScreen, on
   } else if (activeScreen === 'p33a-reservation-rules') {
     content = <P33AReservationRulesScreen uiState={uiState} products={products} rules={rules.filter((rule) => rule.tenantId === tenantId)} initialProductId={ruleProductId} onSave={saveRule} onRetry={onRetry} />;
   } else if (activeScreen === 'p34-promotions-coupons') {
-    content = <P34PromotionsCouponsScreen uiState={uiState} offers={offers} now={DEMO_NOW} onNewPromotion={() => navigate('p34a-new-promotion')} onNewCoupon={() => navigate('p34b-new-coupon')} onRetry={onRetry} />;
+    content = <P34PromotionsCouponsScreen uiState={uiState} offers={offers} now={DEMO_NOW} onNewPromotion={() => navigate('p34a-new-promotion')} onNewCoupon={() => navigate('p34b-new-coupon')} onUpdate={updateOffer} onSetActive={setOfferActive} onRetry={onRetry} />;
   } else if (activeScreen === 'p34a-new-promotion') {
     content = <P34ANewPromotionScreen uiState={uiState} products={products} now={DEMO_NOW} onCreate={createOffer} onCreated={() => navigate('p34-promotions-coupons')} onRetry={onRetry} />;
   } else if (activeScreen === 'p34b-new-coupon') {
@@ -262,13 +305,23 @@ export function CompanyPreviewRouter({ activeScreen, uiState, onSelectScreen, on
   } else if (activeScreen === 'p35a-tracking-guides') {
     content = <P35ATrackingGuidesScreen uiState={uiState} orders={orders.filter((order) => order.tenantId === tenantId)} onSaveGuide={saveGuide} onRetry={onRetry} />;
   } else if (activeScreen === 'p36-company-profile') {
-    content = <P36CompanyProfileScreen uiState={uiState} profile={profile} verified={MOCK_COMPANY_SESSION.verified} onOpenActivation={() => navigate('p36a-store-activation')} onOpenTeam={() => navigate('p38-company-team')} onSave={saveProfile} onSignOut={() => onSignOut?.()} onRetry={onRetry} />;
+    content = <P36CompanyProfileScreen uiState={uiState} profile={profile} verified={MOCK_COMPANY_SESSION.verified} onOpenActivation={() => navigate('p36a-store-activation')} onOpenTeam={() => navigate('p38-company-team')} onOpenAccount={() => navigate('p39-company-account')} onOpenActivity={() => navigate('p39a-company-activity')} onOpenBranches={() => navigate('p40-company-branches')} onOpenNotifications={() => navigate('p41-company-notifications')} unreadNotifications={notifications.filter((item) => !item.isRead).length} onOpenBot={() => navigate('p42-company-bot')} onSave={saveProfile} onSignOut={() => onSignOut?.()} onRetry={onRetry} />;
   } else if (activeScreen === 'p37-company-returns') {
     content = <P37CompanyReturnsScreen uiState={uiState} returns={returns.filter((item) => item.tenantId === tenantId)} now={DEMO_NOW} onConfirm={(id) => service.confirmReturn(tenantId, id).then(keep((next) => setReturns(replaceById(next))))} onObject={(id, cause, evidence) => service.objectReturn(tenantId, id, cause, evidence).then(keep((next) => setReturns(replaceById(next))))} onRetry={onRetry} />;
   } else if (activeScreen === 'p38-company-team') {
     content = <P38CompanyTeamScreen uiState={uiState} members={team.filter((item) => item.tenantId === tenantId)} onAdd={(email, roles) => service.addMember(tenantId, email, roles).then(keep((next) => setTeam((current) => [...current, next])))} onUpdateRoles={(id, roles) => service.updateMemberRoles(tenantId, id, roles).then(keep((next) => setTeam(replaceById(next))))} onRemove={(id) => service.removeMember(tenantId, id).then(keep((gone) => setTeam((current) => current.filter((item) => item.id !== gone.id))))} onRetry={onRetry} />;
+  } else if (activeScreen === 'p39-company-account') {
+    content = <P39CompanyAccountScreen uiState={uiState} data={account} onSave={(draft) => service.saveAccount(tenantId, draft).then(keep((next) => { setAccount(next); setTeam((current) => current.map((item) => (item.isSelf ? { ...item, name: `${next.firstName} ${next.lastName}`, email: next.email } : item))); }))} onRetry={onRetry} />;
+  } else if (activeScreen === 'p39a-company-activity') {
+    content = <P39ACompanyActivityScreen uiState={uiState} storeName={MOCK_COMPANY_SESSION.commercialName} activity={activity} now={DEMO_NOW} onRetry={onRetry} />;
+  } else if (activeScreen === 'p40-company-branches') {
+    content = <P40CompanyBranchesScreen uiState={uiState} branches={branches} onSave={(draft, id) => reloadBranches(service.saveBranch(tenantId, draft, id))} onSetOpen={(id, isOpen) => reloadBranches(service.setBranchOpen(tenantId, id, isOpen))} onRemove={(id) => reloadBranches(service.removeBranch(tenantId, id))} onRetry={onRetry} />;
+  } else if (activeScreen === 'p41-company-notifications') {
+    content = <P41CompanyNotificationsScreen uiState={uiState} notifications={notifications} now={DEMO_NOW} onMarkRead={(id) => markRead(id)} onMarkAll={() => markRead()} onRetry={onRetry} />;
+  } else if (activeScreen === 'p42-company-bot') {
+    content = <P42CompanyBotScreen uiState={uiState} settings={bot} onSave={(next) => service.saveBot(tenantId, next).then(keep((saved) => setBot(saved)))} onRetry={onRetry} />;
   } else if (activeScreen === 'p36a-store-activation') {
-    content = <P36AStoreActivationScreen uiState={uiState} activation={activation} storeName={profile.name} onStartIdentity={(personType, consent) => service.startIdentityVerification(tenantId, personType, consent)} onIdentityFinished={() => keepActivation(service.completeIdentityVerification(tenantId))} onUploadRut={(file) => keepActivation(service.uploadRut(tenantId, file))} onRetry={onRetry} />;
+    content = <P36AStoreActivationScreen uiState={uiState} activation={activation} storeName={profile.name} verified={MOCK_COMPANY_SESSION.verified} onStartIdentity={(personType, consent) => service.startIdentityVerification(tenantId, personType, consent)} onIdentityFinished={() => keepActivation(service.completeIdentityVerification(tenantId))} onUploadRut={(file) => keepActivation(service.uploadRut(tenantId, file))} onRetry={onRetry} />;
   } else {
     content = <P31CStockControlScreen uiState={uiState} products={products} onUpdateStock={updateStock} onRetry={onRetry} />;
   }
@@ -286,6 +339,11 @@ export function CompanyPreviewRouter({ activeScreen, uiState, onSelectScreen, on
     'p36a-store-activation': 'p36-company-profile',
     'p37-company-returns': 'p32-company-orders',
     'p38-company-team': 'p36-company-profile',
+    'p39-company-account': 'p36-company-profile',
+    'p39a-company-activity': 'p36-company-profile',
+    'p40-company-branches': 'p36-company-profile',
+    'p41-company-notifications': 'p36-company-profile',
+    'p42-company-bot': 'p36-company-profile',
   };
   const backTarget = backTargets[activeScreen];
 

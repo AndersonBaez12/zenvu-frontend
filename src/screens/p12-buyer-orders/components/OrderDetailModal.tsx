@@ -13,6 +13,8 @@ import { AccessibleModal } from '../../../components/ui/AccessibleModal';
 import { Button } from '../../../components/ui/Button';
 import { SafeImage } from '../../../components/ui/SafeImage';
 
+import { ReviewForm } from './ReviewForm';
+
 export interface OrderDetailModalProps {
   readonly visible: boolean;
   readonly order: BuyerOrderSummary | null;
@@ -23,24 +25,29 @@ export interface OrderDetailModalProps {
   readonly onReturn?: () => void;
   /** Solo mientras el pedido no se ha despachado. */
   readonly onCancelOrder?: () => void;
+  readonly reviewedProductIds?: readonly string[];
+  readonly onReview?: (productId: string, rating: number, comment: string) => string | null;
   readonly testID?: string;
 }
 
-export function OrderDetailModal({ visible, order, activeTab, onClose, onSelectProduct, onReturn, onCancelOrder, testID = 'p12-order-detail-modal' }: OrderDetailModalProps): React.JSX.Element {
+export function OrderDetailModal({ visible, order, activeTab, onClose, onSelectProduct, onReturn, onCancelOrder, reviewedProductIds = [], onReview, testID = 'p12-order-detail-modal' }: OrderDetailModalProps): React.JSX.Element {
   const { colors, typography, components } = useTheme();
   const responsive = useResponsive();
   const [confirmingId, setConfirmingId] = React.useState<string | null>(null);
   const confirming = Boolean(order && onCancelOrder && confirmingId === order.id);
-  const close = (): void => { setConfirmingId(null); onClose(); };
+  const [rating, setRating] = React.useState<{ readonly productId: string; readonly name: string } | null>(null);
+  const close = (): void => { setConfirmingId(null); setRating(null); onClose(); };
   const actionLabel = activeTab === 'history' || order?.status === 'delivered' || order?.status === 'cancelled' ? 'Comprar de nuevo' : 'Ver producto';
   return (
-    <AccessibleModal visible={visible && Boolean(order)} onClose={close} title={confirming ? '¿Cancelar este pedido?' : 'Detalle del pedido'} subtitle={order?.orderCode} placement={responsive.isMobileLayout ? 'sheet' : 'center'} maxWidth={480} testID={testID}>
+    <AccessibleModal visible={visible && Boolean(order)} onClose={close} title={confirming ? '¿Cancelar este pedido?' : rating ? '¿Qué tal te fue?' : 'Detalle del pedido'} subtitle={order?.orderCode} placement={responsive.isMobileLayout ? 'sheet' : 'center'} maxWidth={480} testID={testID}>
       {order && confirming ? (
         <View testID="p12-cancel-confirm" style={styles.content}>
           <Text style={[typography.bodyDense, { color: colors.textSecondary }]}>Te devolvemos {formatCop(order.totalCop)}, con el envío, a más tardar en {REFUND_DAYS} días. No se puede deshacer.</Text>
           <Button testID="p12-cancel-keep" fullWidth label="Conservar el pedido" onPress={() => setConfirmingId(null)} />
           <Button testID="p12-cancel-yes" variant="secondary" fullWidth label="Sí, cancelar pedido" onPress={() => { setConfirmingId(null); onCancelOrder?.(); }} textStyle={{ color: colors.statusDanger }} />
         </View>
+      ) : order && rating && onReview ? (
+        <ReviewForm productName={rating.name} onSend={(value, comment) => onReview(rating.productId, value, comment)} onDone={() => setRating(null)} />
       ) : order ? (
         <View style={styles.content}>
           <View style={styles.orderHeading}><Text style={[typography.bodyDense, { color: colors.textPrimary, fontWeight: '700' }, TABULAR_NUMS_STYLE]}>{order.orderCode}</Text><OrderStatusBadge status={order.status} /></View>
@@ -76,6 +83,10 @@ export function OrderDetailModal({ visible, order, activeTab, onClose, onSelectP
             </View>
           ) : null}
           {order.isPersonalizedOrder ? <Text style={[typography.micro, { color: colors.textSecondary }]}>{order.withdrawalPolicySummary}</Text> : null}
+          {onReview && order.status === 'delivered' ? order.items.map((item) => (reviewedProductIds.includes(item.productId)
+            ? <Text key={item.productId} style={[typography.micro, { color: colors.textSecondary }]}>Ya calificaste {item.productName}.</Text>
+            : <Button key={item.productId} testID={`p12-review-${item.productId}`} variant="secondary" fullWidth label={`Calificar ${item.productName}`} onPress={() => setRating({ productId: item.productId, name: item.productName })} />
+          )) : null}
           {onReturn ? <Button testID="p12-return-order" variant="ghost" fullWidth label="Devolver un producto" onPress={() => { onClose(); onReturn(); }} textStyle={{ color: colors.accentText }} /> : null}
           {onCancelOrder ? <Button testID="p12-cancel-order" variant="ghost" fullWidth label="Cancelar pedido" onPress={() => setConfirmingId(order.id)} textStyle={{ color: colors.statusDanger }} /> : null}
           <View style={styles.actions}>

@@ -77,7 +77,7 @@ export function GuestPurchaseCard({
             { color: colors.textSecondary },
           ]}
         >
-          {`${product.categoryLabel} · Vista pública`}
+          {product.categoryLabel}
         </Text>
 
         <Badge

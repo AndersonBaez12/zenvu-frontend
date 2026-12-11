@@ -71,7 +71,7 @@ export function PreviewSwitcher({
   const isBuyerDetail =
     isBuyerScreenId(activeScreen) &&
     activeScreen === 'p11a-buyer-product-detail';
-  const isCompanyDetail = activeScreen === 'p37-company-returns' || activeScreen === 'p38-company-team' || activeScreen === 'p32a-order-status' || activeScreen === 'p33-company-reservations' || activeScreen === 'p33a-reservation-rules' || activeScreen === 'p34-promotions-coupons' || activeScreen === 'p34a-new-promotion' || activeScreen === 'p34b-new-coupon' || activeScreen === 'p35-order-dispatch' || activeScreen === 'p35a-tracking-guides' || activeScreen === 'p36-company-profile' || activeScreen === 'p36a-store-activation';
+  const isCompanyDetail = activeScreen === 'p37-company-returns' || activeScreen === 'p38-company-team' || activeScreen === 'p39-company-account' || activeScreen === 'p39a-company-activity' || activeScreen === 'p40-company-branches' || activeScreen === 'p41-company-notifications' || activeScreen === 'p42-company-bot' || activeScreen === 'p32a-order-status' || activeScreen === 'p33-company-reservations' || activeScreen === 'p33a-reservation-rules' || activeScreen === 'p34-promotions-coupons' || activeScreen === 'p34a-new-promotion' || activeScreen === 'p34b-new-coupon' || activeScreen === 'p35-order-dispatch' || activeScreen === 'p35a-tracking-guides' || activeScreen === 'p36-company-profile' || activeScreen === 'p36a-store-activation';
   const isAdminScreen = isAdminScreenId(activeScreen);
   const companyMobileModalHeight = (isCompanyScreen || isAdminScreen) && isMobilePlacement
     ? Math.floor(responsive.height * 0.82)

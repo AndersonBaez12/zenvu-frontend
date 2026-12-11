@@ -13,5 +13,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Integracion continua con GitHub Actions (lint, typecheck y pruebas).
 - Documentacion del repositorio: README, CONTRIBUTING, LICENSE, plantilla de PR.
 
+### Security
+- Reglas de rama en `main` y `develop`: Pull Request con 1 aprobacion y check `verificar` obligatorio.
+- Dependabot alerts, Dependabot security updates, secret scanning y push protection activados.
+
 [Sin publicar]: https://github.com/AndersonBaez12/zenvu-frontend/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/AndersonBaez12/zenvu-frontend/releases/tag/v1.0.0

@@ -3,6 +3,13 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
+### Added
+- Microinteracciones que responden a la accion del usuario: rafaga de corazones al marcar favorito, check dibujado al anadir al carrito, numeros del carrito que se deslizan, temblor en campos con error, destello al guardar o marcar como leido, indicador deslizante en pestanas y avisos que se deslizan.
+- Efectos compartidos reutilizables (`Effects`, `Reveal`, `CountUp`) y catalogo en `docs/MOTION.md`.
+
+### Changed
+- El movimiento nunca retrasa el contenido: se retiraron las entradas animadas de pantallas, tarjetas y filas.
+- Se respeta la preferencia de reducir movimiento: sin particulas ni desplazamientos, solo el cambio de estado.
 
 ## [1.0.0] - 2026-12-11
 ### Added

@@ -26,6 +26,9 @@ export interface BuyerPurchasePanelProps {
   readonly successMessage?: string;
   readonly onOpenCart?: () => void;
   readonly testID?: string;
+  /** Variantes y personalización, antes de la cantidad. */
+  readonly options?: React.ReactNode;
+  readonly missingText?: boolean;
 }
 
 export function BuyerPurchasePanel({
@@ -40,6 +43,8 @@ export function BuyerPurchasePanel({
   successMessage,
   onOpenCart,
   testID = 'p11a-purchase-panel',
+  options,
+  missingText = false,
 }: BuyerPurchasePanelProps): React.JSX.Element {
   const { colors, components, typography, accessibility, isDark, isHighContrast } = useTheme();
   const responsive = useResponsive();
@@ -81,6 +86,7 @@ export function BuyerPurchasePanel({
       </View>
       <Text style={[typography.bodyDense, styles.description, { color: colors.textSecondary }]}>{product.shortDescription}</Text>
       <BuyerLegalCard product={product} />
+      {options}
       <QuantityStepper value={quantity} max={Math.min(product.stockAvailable, 10)} onChange={onQuantityChange} disabled={isOffline || product.stockAvailable === 0 || isSubmittingCart || isSubmittingReservation} testID={`${testID}-quantity`} />
       {total > 300_000 ? (
         <View style={[styles.pinNote, { backgroundColor: colors.bgAccentSoft, borderColor: subtleBorder, borderWidth: components.borderWidth }]}>
@@ -91,8 +97,9 @@ export function BuyerPurchasePanel({
       {isOffline ? <Text style={[typography.micro, { color: colors.statusWarning }]}>Conéctate para confirmar una compra o una reserva.</Text> : null}
       <View style={[styles.actions, stackActions ? styles.actionsStack : null]}>
         <Button variant="secondary" fullWidth={stackActions} label="Reservar" disabled={product.stockAvailable === 0 || isOffline || isSubmittingCart} isSubmitting={isSubmittingReservation} onPress={onReserve} leadingIcon={<BuyerIcon name="bookmark-check" size={17} color={colors.textPrimary} />} style={styles.actionButton} />
-        <Button fullWidth={stackActions} label={addLabel} disabled={product.stockAvailable === 0 || isOffline || isSubmittingReservation} isSubmitting={isSubmittingCart} onPress={onAddToCart} leadingIcon={<BuyerIcon name="cart-plus" size={17} color={colors.accentOnBg} />} style={styles.actionButton} />
+        <Button fullWidth={stackActions} label={addLabel} disabled={product.stockAvailable === 0 || isOffline || isSubmittingReservation || missingText} isSubmitting={isSubmittingCart} onPress={onAddToCart} leadingIcon={<BuyerIcon name="cart-plus" size={17} color={colors.accentOnBg} />} style={styles.actionButton} />
       </View>
+      {missingText ? <Text style={[typography.micro, { color: colors.textSecondary }]}>Escribe la personalización para añadirlo.</Text> : null}
       {successMessage ? (
         <View testID={`${testID}-success`} role={Platform.OS === 'web' ? 'status' : undefined} accessibilityLiveRegion="polite" style={[styles.success, { backgroundColor: colors.statusSuccessBg }]}>
           <Icon name="check" size={16} color={colors.statusSuccess} />

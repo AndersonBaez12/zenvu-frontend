@@ -14,8 +14,9 @@ import type { CompanyOrderSummary, CompanyResult } from '../../types/company';
 import type { UiAsyncState } from '../../types/ui';
 
 function methodLabel(order: CompanyOrderSummary): string {
-  if (order.dispatch?.method === 'own') return 'Lo entrega tu equipo';
-  if (order.dispatch?.method === 'courier') return 'Mensajería local';
+  if (order.dispatch?.method === 'own') return `Repartidor · ${order.dispatch.driverLabel ?? 'sin asignar'}`;
+  if (order.dispatch?.method === 'external') return `${order.dispatch.externalName} · ${order.dispatch.externalReference}`;
+  if (order.dispatch?.method === 'hub') return `Centro de acopio · ${order.dispatch.hubName}`;
   return order.dispatch?.carrier ? `Transportadora · ${order.dispatch.carrier}` : 'Sin datos de envío';
 }
 
@@ -64,7 +65,7 @@ export function P35ATrackingGuidesScreen({ uiState, orders, onSaveGuide, onRetry
           </View>
           <Text numberOfLines={1} style={[typography.micro, { color: colors.textPrimary }]}>{order.productName}</Text>
           <Text style={[typography.micro, { color: colors.textSecondary }]}>{methodLabel(order)}</Text>
-          {order.dispatch?.method === 'own' ? null : (
+          {order.dispatch && order.dispatch.method !== 'carrier' ? null : (
             <View style={styles.line}>
               <Text testID={`p35a-guide-${order.orderCode}`} style={[typography.bodyDense, styles.semibold, { color: colors.textPrimary }, TABULAR_NUMS_STYLE]}>
                 {order.dispatch?.guide ? `Guía ${order.dispatch.guide}` : 'Sin guía'}

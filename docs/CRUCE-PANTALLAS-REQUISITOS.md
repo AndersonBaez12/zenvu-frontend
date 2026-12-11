@@ -8,9 +8,11 @@ Qué se revisó: que exista una pantalla o acción para cada requisito. No se pr
 - **Parcial:** existe, pero falta algo que pide el requisito.
 - **No:** no hay dónde hacerlo.
 
-**Resultado: 68 Sí, 14 Parcial, 7 No.**
+**Resultado: 75 Sí, 8 Parcial, 6 No.**
 
-Ya programadas las cinco de prioridad alta: P19, P19A, P33 (pestaña Recibidas), P37 y P38. También P55 (devoluciones objetadas).
+Ya programadas las cinco de prioridad alta: P19, P19A, P33 (pestaña Recibidas), P37 y P38. También P55 (devoluciones objetadas) y los seis cambios de prioridad alta en pantallas que ya existían.
+
+**Pendiente de esos cambios:** el texto de los términos comerciales no está redactado, así que P03B pide aceptarlos sin enlace para leerlos; los centros de acopio se eligen de una lista fija hasta que exista la pantalla de sucursales; reservar no pide variante.
 
 **Falta en el diccionario de datos:** DetallePedido no tiene dónde guardar el motivo con el que el administrador resuelve una objeción. La pantalla P55 lo exige (10 a 255 caracteres).
 
@@ -30,12 +32,6 @@ Ya programadas las cinco de prioridad alta: P19, P19A, P33 (pestaña Recibidas),
 
 | Prioridad | Pantalla | Falta | Requisito |
 |---|---|---|---|
-| Alta | P31 / P31A | Activar o desactivar un producto | RF-20 |
-| Alta | P31A, P11A | Variantes (color, talla, SKU) | RF-23 |
-| Alta | P11A, carrito | Escribir la personalización al comprar | RF-44, BR-63 |
-| Alta | P12 / P15 | Cancelar un pedido antes del despacho | BR-59, CU-21 |
-| Alta | P35 | Centro de acopio; nombre y referencia del servicio externo; repartidor con placa | RF-62, RF-64, RF-65 |
-| Alta | P03B | La empresa no registra NIT ni acepta términos comerciales | RF-09 |
 | Media | P02A, P11A | Mostrar las reseñas (hoy solo promedio y cantidad) | RF-86 |
 | Media | P34 | Editar o desactivar promociones y cupones | RF-36, RF-37 |
 | Media | P16 / P12 | Estado de los pagos | RF-53 |
@@ -53,16 +49,16 @@ P02A es una pantalla bloqueada de la Fase 3: necesita tu permiso antes de tocarl
 | 06 | Sí | P18, P36, P50 |
 | 07 | Sí | P04, P04B |
 | 08 | Parcial | P18A (solo comprador) |
-| 09 | Parcial | P03B, P51A, P36A |
+| 09 | Sí | P03B, P51A, P36A |
 | 10 | Sí | P36 |
 | 11 | Sí | P38 |
 | 12 | Sí | P53A |
 | 13 | Sí | P51 |
 | 14 a 16 | Sí | P52, P52A |
 | 17 a 19 | Sí | P31, P31A |
-| 20 | No | |
+| 20 | Sí | P31, P31A |
 | 21, 22 | Sí | P31A |
-| 23 | Parcial | P31A |
+| 23 | Sí | P31A, P11A |
 | 24 | Sí | P31B |
 | 25, 26 | Sí | P31C, P12A |
 | 27 a 29 | Sí | P02, P11 |
@@ -73,7 +69,7 @@ P02A es una pantalla bloqueada de la Fase 3: necesita tu permiso antes de tocarl
 | 38, 39 | Sí | P12A, P12B |
 | 40 a 42 | Sí | P13 |
 | 43 | Sí | P12B |
-| 44 | Parcial | P12B |
+| 44 | Sí | P11A, P12A |
 | 45, 46 | Sí | P12, P15 |
 | 47 a 49 | Sí | P32, P32A |
 | 50 a 52 | Sí | P12C |
@@ -83,9 +79,9 @@ P02A es una pantalla bloqueada de la Fase 3: necesita tu permiso antes de tocarl
 | 57 a 59 | Sí | P14, P14A |
 | 60 | Sí | P33 |
 | 61 | Sí | P14A |
-| 62 | Parcial | P35 |
+| 62 | Sí | P35 |
 | 63 | Sí | P35 |
-| 64, 65 | Parcial | P35 |
+| 64, 65 | Sí | P35 |
 | 66 | Sí | P35A |
 | 67 | Sí | P15 |
 | 68 | Sí | P35A |

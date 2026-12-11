@@ -1,4 +1,6 @@
-import { MOCK_BUYER_CART_ITEMS, MOCK_BUYER_ORDERS, MOCK_BUYER_PROFILE, MOCK_BUYER_RESERVATIONS, MOCK_BUYER_SCORING } from '../data/buyerMock';
+import { MOCK_BUYER_CART_ITEMS, MOCK_BUYER_ORDERS, MOCK_BUYER_PROFILE, MOCK_BUYER_RESERVATIONS, MOCK_BUYER_SCORING, MOCK_BUYER_VARIANTS } from '../data/buyerMock';
+import { formatBogotaDate } from '../utils/formatters';
+import { refundDeadline } from '../utils/returns';
 import { MOCK_PRODUCTS } from '../data/catalogMock';
 import type {
   BuyerCatalogFilters,
@@ -11,8 +13,7 @@ import type {
   BuyerResult,
   CartItem,
   CartSummary,
-  ReservationRequestPayload,
-} from '../types/buyer';
+  ReservationRequestPayload, BuyerCartOptions } from '../types/buyer';
 import { DEFAULT_RESERVATION_DEPOSIT_RATIO, MAX_CART_ITEM_QUANTITY, requiresDeliveryPinForTotal } from '../types/buyer';
 import type { Product } from '../types/domain';
 import { filterAndSortProducts } from './catalogService';
@@ -50,7 +51,7 @@ export interface BuyerService {
   listCatalogProducts(filters: BuyerCatalogFilters, page?: number, pageSize?: number, signal?: AbortSignal): Promise<BuyerResult<PaginatedResult<Product>>>;
   getProductDetail(productId: string, signal?: AbortSignal): Promise<BuyerResult<Product>>;
   getCart(signal?: AbortSignal): Promise<BuyerResult<CartSummary>>;
-  addToCart(productId: string, quantity?: number, idempotencyKey?: string, signal?: AbortSignal): Promise<BuyerResult<CartSummary>>;
+  addToCart(productId: string, quantity?: number, idempotencyKey?: string, signal?: AbortSignal, options?: BuyerCartOptions): Promise<BuyerResult<CartSummary>>;
   updateCartItemQuantity(productId: string, quantity: number, signal?: AbortSignal): Promise<BuyerResult<CartSummary>>;
   removeCartItem(productId: string, signal?: AbortSignal): Promise<BuyerResult<CartSummary>>;
   clearCart(signal?: AbortSignal): Promise<BuyerResult<CartSummary>>;
@@ -154,6 +155,7 @@ export class MockBuyerService implements BuyerService {
   private orders: readonly BuyerOrderSummary[] = [...MOCK_BUYER_ORDERS];
   private reservations = [...MOCK_BUYER_RESERVATIONS];
   private readonly cartItems = new Map<string, CartItem>();
+  private lineSequence = 1;
   private readonly cartIdempotency = new Map<string, BuyerResult<CartSummary>>();
   private readonly reservationIdempotency = new Map<string, BuyerResult<BuyerReservationSummary>>();
   private reservationSequence = 15;
@@ -168,7 +170,7 @@ export class MockBuyerService implements BuyerService {
     this.orders = [...(options?.orders ?? MOCK_BUYER_ORDERS)];
     this.reservations = [...(options?.reservations ?? MOCK_BUYER_RESERVATIONS)];
     for (const item of options?.cartItems ?? MOCK_BUYER_CART_ITEMS) {
-      this.cartItems.set(item.productId, item);
+      this.cartItems.set(item.lineId ?? item.productId, item);
     }
   }
 
@@ -215,7 +217,7 @@ export class MockBuyerService implements BuyerService {
     return { ok: true, data: createCartSummary([...this.cartItems.values()]) };
   }
 
-  async addToCart(productId: string, quantity = 1, idempotencyKey?: string, signal?: AbortSignal): Promise<BuyerResult<CartSummary>> {
+  async addToCart(productId: string, quantity = 1, idempotencyKey?: string, signal?: AbortSignal, options: BuyerCartOptions = {}): Promise<BuyerResult<CartSummary>> {
     const key = idempotencyKey?.trim();
     const cached = key ? this.cartIdempotency.get(key) : undefined;
     if (cached) return cached;
@@ -229,17 +231,34 @@ export class MockBuyerService implements BuyerService {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_CART_ITEM_QUANTITY) {
       return finish(failure({ code: 'VALIDATION_ERROR', message: 'La cantidad debe estar entre 1 y 10 unidades.' }));
     }
-    const currentQuantity = this.cartItems.get(productId)?.quantity ?? 0;
-    if (product.stockAvailable < currentQuantity + quantity) {
+    const variants = MOCK_BUYER_VARIANTS[productId] ?? [];
+    const variant = variants.find((item) => item.id === options.variantId);
+    if (variants.length > 0 && !variant) return finish(failure({ code: 'VALIDATION_ERROR', message: 'Elige el color y la talla.' }));
+    const text = options.personalization?.text.trim() ?? '';
+    if (product.isPersonalized && !text) return finish(failure({ code: 'VALIDATION_ERROR', message: 'Escribe qué quieres personalizar.' }));
+    const sold = variant
+      ? { ...product, priceCop: product.priceCop + variant.extraPriceCop, stockAvailable: variant.stock }
+      : product;
+    const sameSelection = [...this.cartItems.values()].filter((item) => item.productId === productId && item.variantId === variant?.id);
+    const existing = sameSelection.find((item) => (item.personalization?.text ?? '') === text);
+    const lineId = existing
+      ? existing.lineId ?? productId
+      : variant || text ? `${productId}-${variant?.id ?? 'unica'}-${this.lineSequence++}` : productId;
+    const currentQuantity = existing?.quantity ?? 0;
+    const reserved = sameSelection.reduce((total, item) => total + item.quantity, 0);
+    if (sold.stockAvailable < reserved + quantity || currentQuantity + quantity > MAX_CART_ITEM_QUANTITY) {
       return finish(failure({ code: 'OUT_OF_STOCK', message: 'No hay unidades suficientes para completar esta acción.' }));
     }
     const nextQuantity = currentQuantity + quantity;
-    this.cartItems.set(productId, {
+    this.cartItems.set(lineId, {
       productId,
-      product,
+      product: sold,
       quantity: nextQuantity,
-      lineTotalCop: product.priceCop * nextQuantity,
-      addedAtIso: this.cartItems.get(productId)?.addedAtIso ?? new Date().toISOString(),
+      lineTotalCop: sold.priceCop * nextQuantity,
+      addedAtIso: existing?.addedAtIso ?? new Date().toISOString(),
+      ...(lineId !== productId ? { lineId } : {}),
+      ...(variant ? { variantId: variant.id, variantLabel: `${variant.color} · ${variant.size}` } : {}),
+      ...(text ? { personalization: { text, ...(options.personalization?.fileName ? { fileName: options.personalization.fileName } : {}) } } : {}),
     });
     return finish({ ok: true, data: createCartSummary([...this.cartItems.values()]) });
   }
@@ -254,7 +273,19 @@ export class MockBuyerService implements BuyerService {
     if (quantity > item.product.stockAvailable) {
       return failure({ code: 'OUT_OF_STOCK', message: 'La cantidad supera las unidades disponibles.' });
     }
+    const others = [...this.cartItems.entries()]
+      .filter(([key, other]) => key !== productId && other.productId === item.productId && other.variantId === item.variantId)
+      .reduce((total, [, other]) => total + other.quantity, 0);
+    if (quantity + others > item.product.stockAvailable) return failure({ code: 'OUT_OF_STOCK', message: 'La cantidad supera las unidades disponibles.' });
     this.cartItems.set(productId, { ...item, quantity, lineTotalCop: item.product.priceCop * quantity });
+    return { ok: true, data: createCartSummary([...this.cartItems.values()]) };
+  }
+
+  async updatePersonalization(lineId: string, text: string): Promise<BuyerResult<CartSummary>> {
+    const item = this.cartItems.get(lineId);
+    if (!item) return failure({ code: 'NOT_FOUND', message: 'Este producto ya no está en tu carrito.' });
+    if (!text.trim()) return failure({ code: 'VALIDATION_ERROR', message: 'Escribe qué quieres personalizar.' });
+    this.cartItems.set(lineId, { ...item, personalization: { ...item.personalization, text: text.trim() } });
     return { ok: true, data: createCartSummary([...this.cartItems.values()]) };
   }
 
@@ -272,6 +303,16 @@ export class MockBuyerService implements BuyerService {
 
   registerMockOrder(order: BuyerOrderSummary): void {
     this.orders = [order, ...this.orders.filter((item) => item.id !== order.id)];
+  }
+
+  /** BR-59: solo antes del despacho. Se devuelve lo pagado, envío incluido. */
+  async cancelOrder(orderId: string, now: Date = new Date()): Promise<BuyerResult<BuyerOrderSummary>> {
+    const order = this.orders.find((item) => item.id === orderId);
+    if (!order) return failure({ code: 'NOT_FOUND', message: 'No encontramos ese pedido.' });
+    if (order.status !== 'preparing') return failure({ code: 'VALIDATION_ERROR', message: 'El pedido ya salió y no se puede cancelar.' });
+    const next: BuyerOrderSummary = { ...order, status: 'cancelled', estimatedDeliveryText: `Reembolso a más tardar el ${formatBogotaDate(refundDeadline(now.toISOString()))}` };
+    this.orders = this.orders.map((item) => (item.id === orderId ? next : item));
+    return { ok: true, data: next };
   }
 
   async listOrders(tab: Exclude<BuyerOrderTab, 'reservations'> = 'active', signal?: AbortSignal): Promise<BuyerResult<readonly BuyerOrderSummary[]>> {

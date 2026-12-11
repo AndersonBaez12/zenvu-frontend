@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BuyerCartModal } from '../components/buyer';
 import { BuyerAfterSalesRouter } from './BuyerAfterSalesRouter';
-import { MOCK_BUYER_RETURN_ORDER } from '../data/buyerAccountMock';
+import { BUYER_DEMO_NOW, MOCK_BUYER_RETURN_ORDER } from '../data/buyerAccountMock';
 import { useAddressBook } from '../hooks/useAddressBook';
 import { MOCK_BUYER_AFTERSALES_RESERVATIONS, MOCK_BUYER_FAVORITE_IDS, MOCK_BUYER_OPERATIONS } from '../data/buyerAfterSalesMock';
-import { MOCK_BUYER_CART_ITEMS, MOCK_BUYER_ORDERS, MOCK_BUYER_PAYMENT_RISK_CONTEXT, MOCK_BUYER_PROFILE, MOCK_BUYER_RESERVATIONS, MOCK_BUYER_SCORING } from '../data/buyerMock';
+import { MOCK_BUYER_CART_ITEMS, MOCK_BUYER_ORDERS, MOCK_BUYER_PAYMENT_RISK_CONTEXT, MOCK_BUYER_PROFILE, MOCK_BUYER_RESERVATIONS, MOCK_BUYER_SCORING, MOCK_BUYER_VARIANTS } from '../data/buyerMock';
 import { MOCK_CATEGORIES, MOCK_PRODUCTS } from '../data/catalogMock';
 import { P10BuyerDashboardScreen } from '../screens/p10-buyer-dashboard';
 import { P11BuyerCatalogScreen } from '../screens/p11-buyer-catalog';
@@ -16,7 +16,7 @@ import { P12CPaymentScreen } from '../screens/p12c-payments';
 import { createReservationPaymentHandler, mergeBuyerReservations } from '../services/buyerAfterSalesService';
 import { createCartSummary, DEFAULT_BUYER_CATALOG_FILTERS, filterBuyerCatalogProducts, MockBuyerService } from '../services/buyerService';
 import { createBuyerCheckoutQuote, MockBuyerCheckoutService } from '../services/buyerCheckoutService';
-import type { BuyerBannerNotice, BuyerCatalogFilters, BuyerCheckoutQuote, BuyerDashboardSummary, BuyerOperationRecord, BuyerOrderTab, BuyerPaymentConfirmation, BuyerPaymentRequest, BuyerReservationSummary, BuyerResult, CartSummary, ReservationRequestPayload } from '../types/buyer';
+import type { BuyerBannerNotice, BuyerCartOptions, BuyerCatalogFilters, BuyerCheckoutQuote, BuyerDashboardSummary, BuyerOperationRecord, BuyerOrderTab, BuyerPaymentConfirmation, BuyerPaymentRequest, BuyerReservationSummary, BuyerResult, CartSummary, ReservationRequestPayload } from '../types/buyer';
 import type { BuyerCheckoutDeliveryDetails, DockTabId, PreviewScreenId } from '../types/navigation';
 import type { UiAsyncState } from '../types/ui';
 import { isBuyerAfterSalesScreenId } from './previewConfig';
@@ -138,13 +138,20 @@ export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggl
     if (activeScreen === 'p12b-checkout' || activeScreen === 'p12c-payments') onSelectScreen('p12a-cart');
   };
 
-  const addToCart = async (productId: string, quantity = 1): Promise<boolean> => {
+  const addToCart = async (productId: string, quantity = 1, options?: BuyerCartOptions): Promise<boolean> => {
+    // Desde el catálogo o favoritos primero hay que elegir variante o escribir la personalización
+    const needsChoice = Boolean(MOCK_BUYER_VARIANTS[productId]) || MOCK_PRODUCTS.find((item) => item.id === productId)?.isPersonalized;
+    if (needsChoice && !options) {
+      setSelectedProductId(productId);
+      onSelectScreen('p11a-buyer-product-detail');
+      return false;
+    }
     invalidateCheckout();
     setIsSubmittingCart(true);
     setIsSubmittingProductId(productId);
     try {
       actionSequence.current += 1;
-      const result = await service.addToCart(productId, quantity, `buyer-cart-${productId}-${actionSequence.current}`);
+      const result = await service.addToCart(productId, quantity, `buyer-cart-${productId}-${actionSequence.current}`, undefined, options);
       if (result.ok) setCartSummary(result.data);
       return reportResult(result, 'Producto añadido', 'El resumen de tu bolsa se actualizó en esta sesión de prueba.');
     } finally {
@@ -156,6 +163,13 @@ export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggl
   const updateCartQuantity = async (productId: string, quantity: number): Promise<void> => {
     invalidateCheckout();
     const result = await service.updateCartItemQuantity(productId, quantity);
+    if (result.ok) setCartSummary(result.data);
+    else reportResult(result, '', '');
+  };
+
+  const updatePersonalization = async (lineId: string, text: string): Promise<void> => {
+    invalidateCheckout();
+    const result = await service.updatePersonalization(lineId, text);
     if (result.ok) setCartSummary(result.data);
     else reportResult(result, '', '');
   };
@@ -332,6 +346,8 @@ export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggl
       onNavigateBuyer={navigate}
       onToggleFavorite={toggleBuyerFavorite}
       onAddToCart={addToCart}
+      variants={MOCK_BUYER_VARIANTS[selectedProductId]}
+      key={selectedProductId}
       onCreateReservation={createReservation}
       onOpenCart={() => setCartModalOpen(true)}
       onOpenReservations={openReservations}
@@ -346,6 +362,7 @@ export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggl
       cartSummary={cartSummary}
       bannerNotice={bannerNotice}
       onClearCart={() => { void clearCart(); }}
+      onUpdatePersonalization={(id, text) => { void updatePersonalization(id, text); }}
       onContinueToCheckout={continueToCheckout}
       onNavigateBuyer={navigate}
       onOpenCart={() => setCartModalOpen(true)}
@@ -391,6 +408,12 @@ export function BuyerPreviewRouter({ activeScreen, uiState, favoriteIds, onToggl
     <P12BuyerOrdersScreen
       returnableOrderCode={MOCK_BUYER_RETURN_ORDER.orderCode}
       onReturnOrder={() => onSelectScreen('p19a-return')}
+      onCancelOrder={(orderId) => {
+        void service.cancelOrder(orderId, BUYER_DEMO_NOW).then((result) => {
+          if (result.ok) setOrders((current) => current.map((order) => (order.id === orderId ? result.data : order)));
+          reportResult(result, 'Pedido cancelado', 'Quedó en tu historial con la fecha del reembolso.');
+        });
+      }}
       uiState={uiState}
       activeTab={activeOrdersTab}
       orders={orders}

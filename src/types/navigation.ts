@@ -11,7 +11,10 @@ import type {
   RegistrationRole,
   ResetPasswordPayload,
 } from './auth';
-import type { BuyerCatalogFilters, BuyerDeliveryDetails, BuyerDashboardSummary, BuyerCheckoutQuote, BuyerNavDestination, BuyerOrderSummary, BuyerNotification, BuyerOperationRecord, BuyerOrderTracking, BuyerOrderTab, BuyerPaymentConfirmation, BuyerPaymentRequest, BuyerProfileDetails, BuyerResult, BuyerReservationSummary, BuyerReservationPaymentRequest, BuyerScoringSummary, BuyerScreenBaseProps, BuyerSharedScreenActions, CartSummary, ReservationRequestPayload, BuyerAddress, BuyerAddressDraft, BuyerReturnOrder } from './buyer';
+import type { BuyerCatalogFilters, BuyerDeliveryDetails, BuyerDashboardSummary, BuyerCheckoutQuote, BuyerNavDestination, BuyerOrderSummary, BuyerNotification, BuyerOperationRecord, BuyerOrderTracking, BuyerOrderTab, BuyerPaymentConfirmation, BuyerPaymentRequest, BuyerProfileDetails, BuyerResult, BuyerReservationSummary, BuyerReservationPaymentRequest, BuyerScoringSummary, BuyerScreenBaseProps, BuyerSharedScreenActions, CartSummary, ReservationRequestPayload, BuyerAddress, BuyerAddressDraft, BuyerReturnOrder,
+  BuyerCartOptions,
+  BuyerProductVariant,
+} from './buyer';
 import type { AdminPreviewScreenId } from './admin';
 import type { CompanyPreviewScreenId } from './company';
 import type {
@@ -254,7 +257,8 @@ export interface P11ABuyerProductDetailScreenProps extends BuyerScreenBaseProps 
   readonly onBack: () => void;
   readonly onNavigateBuyer: (destination: BuyerNavDestination) => void;
   readonly onToggleFavorite: (productId: string) => void;
-  readonly onAddToCart: (productId: string, quantity: number) => Promise<boolean> | boolean;
+  readonly onAddToCart: (productId: string, quantity: number, options?: BuyerCartOptions) => Promise<boolean> | boolean;
+  readonly variants?: readonly BuyerProductVariant[];
   readonly onCreateReservation: (payload: ReservationRequestPayload) => Promise<boolean> | boolean;
   readonly onOpenCart: () => void;
   readonly onOpenReservations: () => void;
@@ -276,6 +280,7 @@ export interface P12BuyerOrdersScreenProps extends BuyerScreenBaseProps, BuyerSh
   readonly onCancelReservation: (reservationId: string) => Promise<boolean> | boolean;
   readonly onExploreCatalog: () => void;
   readonly onReturnOrder?: () => void;
+  readonly onCancelOrder?: (orderId: string) => void;
   readonly returnableOrderCode?: string;
   readonly onRetry: () => void;
 }
@@ -283,6 +288,7 @@ export interface P12BuyerOrdersScreenProps extends BuyerScreenBaseProps, BuyerSh
 /** P12A · Carrito con cupón y totales COP transparentes */
 export interface P12ACartScreenProps extends BuyerScreenBaseProps, BuyerSharedScreenActions {
   readonly onClearCart: () => void;
+  readonly onUpdatePersonalization?: (lineId: string, text: string) => void;
   readonly onContinueToCheckout: (couponCode: string | null) => void;
   readonly onRetry: () => void;
 }

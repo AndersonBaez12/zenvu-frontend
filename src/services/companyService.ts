@@ -1,8 +1,8 @@
 import { normalizeCouponCode } from '../utils/couponCode';
 import { nextOrderStatuses } from '../utils/companyOrderStatus';
-import { MOCK_COMPANY_CATEGORIES, MOCK_COMPANY_DASHBOARD, MOCK_COMPANY_OFFERS, MOCK_COMPANY_ORDERS, MOCK_COMPANY_PRODUCTS, MOCK_COMPANY_RESERVATION_RULES, MOCK_COMPANY_SESSION, MOCK_STORE_ACTIVATION, MOCK_COMPANY_RECEIVED_RESERVATIONS, MOCK_COMPANY_RETURNS, MOCK_COMPANY_TEAM } from '../data/companyMock';
+import { MOCK_COMPANY_CATEGORIES, MOCK_COMPANY_DASHBOARD, MOCK_COMPANY_OFFERS, MOCK_COMPANY_ORDERS, MOCK_COMPANY_PRODUCTS, MOCK_COMPANY_RESERVATION_RULES, MOCK_COMPANY_SESSION, MOCK_STORE_ACTIVATION, MOCK_COMPANY_RECEIVED_RESERVATIONS, MOCK_COMPANY_RETURNS, MOCK_COMPANY_TEAM, MOCK_COMPANY_DRIVERS, MOCK_COMPANY_HUBS } from '../data/companyMock';
 import { reviewDaysLeft } from '../utils/returns';
-import type { CompanyDashboardData, CompanyOrderSummary, CompanyPage, CompanyProduct, CompanyProductDraft, CompanyReservationRule, CompanyProductStatus, CompanyResult, CompanySession, CompanyStockFilters, CompanyDispatch, CompanyOffer, CompanyOfferDraft, CompanyStoreProfile, IdentitySession, LegalPersonType, StoreActivation, UploadedFileInfo, CompanyMember, CompanyMemberRole, CompanyReservation, CompanyReturn, ReturnCause } from '../types/company';
+import type { CompanyDashboardData, CompanyOrderSummary, CompanyPage, CompanyProduct, CompanyProductDraft, CompanyReservationRule, CompanyProductStatus, CompanyResult, CompanySession, CompanyStockFilters, CompanyDispatch, CompanyOffer, CompanyOfferDraft, CompanyStoreProfile, IdentitySession, LegalPersonType, StoreActivation, UploadedFileInfo, CompanyMember, CompanyMemberRole, CompanyReservation, CompanyReturn, ReturnCause, CompanyVariant, CompanyDriver, CompanyDriverDraft } from '../types/company';
 
 const LOW_STOCK_THRESHOLD = 5;
 
@@ -32,6 +32,8 @@ export class MockCompanyService {
   private offerSequence = 1;
   private activation: StoreActivation = MOCK_STORE_ACTIVATION;
   private productSequence = MOCK_COMPANY_PRODUCTS.length + 1;
+
+  private drivers: readonly CompanyDriver[] = MOCK_COMPANY_DRIVERS;
 
   constructor(private readonly session: CompanySession, products: readonly CompanyProduct[] = MOCK_COMPANY_PRODUCTS, orders: readonly CompanyOrderSummary[] = MOCK_COMPANY_ORDERS, private readonly now: () => Date = () => new Date()) {
     this.products = [...products];
@@ -129,12 +131,47 @@ export class MockCompanyService {
   async dispatchOrder(tenantId: string, orderId: string, dispatch: CompanyDispatch): Promise<CompanyResult<CompanyOrderSummary>> {
     const access = this.authorize<CompanyOrderSummary>(tenantId);
     if (access) return access;
-    const carrier = dispatch.method === 'carrier' ? dispatch.carrier.trim() : '';
-    const guide = dispatch.method === 'carrier' ? dispatch.guide.trim() : '';
-    if (dispatch.method === 'carrier' && (!carrier || !guide)) return failure('VALIDATION_ERROR', 'Elige la transportadora y escribe el número de guía.');
+    const clean = this.cleanDispatch(tenantId, dispatch);
+    if (typeof clean === 'string') return failure('VALIDATION_ERROR', clean);
     const result = await this.updateOrderStatus(tenantId, orderId, 'Enviado');
     if (!result.ok) return result;
-    return { ok: true, data: this.replaceOrder({ ...result.data, dispatch: { method: dispatch.method, carrier, guide } }) };
+    return { ok: true, data: this.replaceOrder({ ...result.data, dispatch: clean }) };
+  }
+
+  async addDriver(tenantId: string, draft: CompanyDriverDraft): Promise<CompanyResult<CompanyDriver>> {
+    const access = this.authorize<CompanyDriver>(tenantId);
+    if (access) return access;
+    const name = draft.name.trim();
+    const phone = draft.phone.trim();
+    const vehicle = draft.vehicle.trim();
+    const plate = draft.plate.replace(/\s/g, '');
+    if (!name || !vehicle || !/^[0-9 +()-]{7,15}$/.test(phone)) return failure('VALIDATION_ERROR', 'Escribe nombre, teléfono y tipo de vehículo.');
+    if (!plate || plate.length > 10) return failure('VALIDATION_ERROR', 'Escribe la placa del vehículo.');
+    const driver: CompanyDriver = { id: `driver-${this.drivers.length + 1}`, tenantId, name, phone, vehicle, plate, active: true };
+    this.drivers = [...this.drivers, driver];
+    return { ok: true, data: driver };
+  }
+
+  /** Devuelve el envío limpio o el motivo por el que no se puede confirmar. */
+  private cleanDispatch(tenantId: string, dispatch: CompanyDispatch): CompanyDispatch | string {
+    const hub = MOCK_COMPANY_HUBS.find((item) => item.tenantId === tenantId && item.id === dispatch.hubId);
+    const origin = hub ? { hubId: hub.id, hubName: hub.name } : {};
+    const base = { method: dispatch.method, carrier: '', guide: '', ...origin };
+    if (dispatch.method === 'carrier') {
+      const carrier = dispatch.carrier.trim();
+      const guide = dispatch.guide.trim();
+      return carrier && guide ? { ...base, carrier, guide } : 'Elige la transportadora y escribe el número de guía.';
+    }
+    if (dispatch.method === 'own') {
+      const driver = this.drivers.find((item) => item.tenantId === tenantId && item.id === dispatch.driverId && item.active);
+      return driver ? { ...base, driverId: driver.id, driverLabel: `${driver.name} · ${driver.vehicle} · ${driver.plate}` } : 'Elige un repartidor activo.';
+    }
+    if (dispatch.method === 'external') {
+      const externalName = dispatch.externalName?.trim();
+      const externalReference = dispatch.externalReference?.trim();
+      return externalName && externalReference ? { ...base, externalName, externalReference } : 'Escribe el nombre del servicio y su referencia.';
+    }
+    return hub ? base : 'Elige el centro de acopio.';
   }
 
   async updateGuide(tenantId: string, orderId: string, guide: string): Promise<CompanyResult<CompanyOrderSummary>> {
@@ -142,9 +179,9 @@ export class MockCompanyService {
     if (access) return access;
     const order = this.orders.find((item) => item.tenantId === tenantId && item.id === orderId);
     if (!order) return failure('NOT_FOUND', 'No encontramos ese pedido en esta empresa.');
-    if (order.status !== 'Enviado' || order.dispatch?.method === 'own') return failure('VALIDATION_ERROR', 'Ese pedido no admite número de guía.');
+    if (order.status !== 'Enviado' || (order.dispatch && order.dispatch.method !== 'carrier')) return failure('VALIDATION_ERROR', 'Ese pedido no admite número de guía.');
     if (!guide.trim()) return failure('VALIDATION_ERROR', 'Escribe el número de guía.');
-    return { ok: true, data: this.replaceOrder({ ...order, dispatch: { method: order.dispatch?.method ?? 'carrier', carrier: order.dispatch?.carrier ?? '', guide: guide.trim() } }) };
+    return { ok: true, data: this.replaceOrder({ ...order, dispatch: { ...order.dispatch, method: 'carrier', carrier: order.dispatch?.carrier ?? '', guide: guide.trim() } }) };
   }
 
   async saveStoreProfile(tenantId: string, draft: Omit<CompanyStoreProfile, 'tenantId'>): Promise<CompanyResult<CompanyStoreProfile>> {
@@ -311,6 +348,9 @@ export class MockCompanyService {
     }
     const existing = productId ? this.products.find((item) => item.id === productId && item.tenantId === tenantId) : undefined;
     if (productId && !existing) return failure('NOT_FOUND', 'No encontramos ese producto en esta empresa.');
+    const variants = draft.variants ?? existing?.variants ?? [];
+    const variantError = this.checkVariants(tenantId, variants, productId);
+    if (variantError) return failure('VALIDATION_ERROR', variantError);
     const id = existing?.id ?? this.nextProductId(tenantId);
     // La reserva solo se enciende en las condiciones (P33A). Si el precio ya no supera el abono, se apaga.
     const rule = this.rules.find((item) => item.tenantId === tenantId && item.productId === id);
@@ -323,7 +363,7 @@ export class MockCompanyService {
       tenantId,
       name: draft.name,
       priceCop: draft.priceCop,
-      stock: draft.stock,
+      stock: variants.length > 0 ? variants.reduce((total, variant) => total + variant.stock, 0) : draft.stock,
       categoryId: draft.categoryId,
       categoryLabel: MOCK_COMPANY_CATEGORIES.find((category) => category.id === draft.categoryId)?.label ?? 'Accesorios',
       description: draft.description,
@@ -332,6 +372,8 @@ export class MockCompanyService {
       tiempoPreparacion: draft.tiempoPreparacion,
       images: draftImages ?? existing?.images ?? [],
       updatedAtIso: new Date().toISOString(),
+      isActive: existing?.isActive ?? true,
+      ...(variants.length > 0 ? { variants } : {}),
     };
     this.products = existing ? this.products.map((item) => item.tenantId === tenantId && item.id === id ? next : item) : [...this.products, next];
     return { ok: true, data: next };
@@ -354,9 +396,35 @@ export class MockCompanyService {
     if (!Number.isInteger(stock) || stock < 0) return failure('VALIDATION_ERROR', 'Ingresa existencias como número entero desde cero.');
     const existing = this.products.find((item) => item.id === productId && item.tenantId === tenantId);
     if (!existing) return failure('NOT_FOUND', 'No encontramos ese producto en esta empresa.');
+    if (existing.variants?.length) return failure('VALIDATION_ERROR', 'Este producto maneja existencias por variante. Cámbialas al editarlo.');
     const next = { ...existing, stock, updatedAtIso: new Date().toISOString() };
     this.products = this.products.map((item) => item.tenantId === tenantId && item.id === productId ? next : item);
     return { ok: true, data: next };
+  }
+
+  async setProductActive(tenantId: string, productId: string, isActive: boolean): Promise<CompanyResult<CompanyProduct>> {
+    const access = this.authorize<CompanyProduct>(tenantId);
+    if (access) return access;
+    const existing = this.products.find((item) => item.id === productId && item.tenantId === tenantId);
+    if (!existing) return failure('NOT_FOUND', 'No encontramos ese producto en esta empresa.');
+    const next = { ...existing, isActive, updatedAtIso: new Date().toISOString() };
+    this.products = this.products.map((item) => (item === existing ? next : item));
+    return { ok: true, data: next };
+  }
+
+  private checkVariants(tenantId: string, variants: readonly CompanyVariant[], productId?: string): string | null {
+    const taken = new Set(this.products
+      .filter((item) => item.tenantId === tenantId && item.id !== productId)
+      .flatMap((item) => item.variants ?? [])
+      .map((variant) => variant.sku.toLowerCase()));
+    for (const variant of variants) {
+      const sku = variant.sku.trim().toLowerCase();
+      if (!sku || sku.length > 100 || (!variant.color.trim() && !variant.size.trim())) return 'Cada variante necesita color o talla, y un SKU.';
+      if (taken.has(sku)) return `El SKU ${variant.sku} ya está en uso.`;
+      taken.add(sku);
+      if (!Number.isInteger(variant.stock) || variant.stock < 0 || !Number.isInteger(variant.extraPriceCop) || variant.extraPriceCop < 0) return 'Revisa las unidades y el precio adicional de cada variante.';
+    }
+    return null;
   }
 
   private authorize<T>(tenantId: string): CompanyResult<T> | null {

@@ -224,6 +224,9 @@ describe('MockAuthService (NestJS-ready, sin secretos, sin storage)', () => {
       storeDraftName: 'Estudio Norte S.A.S.',
       sellerOnboardingStatus: 'draft',
       requiredInitialPdfs: 0,
+      nit: '901555204-1',
+      contactPhone: '300 555 0142',
+      commercialTermsAccepted: true,
       email: 'norte@zenvu.co',
       password: TEST_PASS_STRONG,
       confirmPassword: TEST_PASS_STRONG,
@@ -233,7 +236,10 @@ describe('MockAuthService (NestJS-ready, sin secretos, sin storage)', () => {
         marketingAccepted: false,
       },
     };
+    await expect(service.register({ ...validSeller, commercialTermsAccepted: false })).resolves.toMatchObject({ ok: false });
+    await expect(service.register({ ...validSeller, nit: '123' })).resolves.toMatchObject({ ok: false });
     const created = await service.register(validSeller);
+    await expect(service.register({ ...validSeller, email: 'otra@zenvu.co' })).resolves.toMatchObject({ ok: false, error: { fieldErrors: { nit: 'Ya hay una tienda con ese NIT.' } } });
     expect(created.ok).toBe(true);
     if (created.ok) {
       expect(created.data.role).toBe('seller');

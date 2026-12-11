@@ -291,3 +291,4 @@
 - Pendiente: la devolucion de P19A se reinicia al salir de postventa (mock en memoria).
 - Datos de ejemplo: ORD-0082 pasa a 3 productos ($ 289.700); se ajusto la cifra esperada en la prueba de P16.
 - P55 devoluciones objetadas (admin) con motivo obligatorio; entra desde P50. Falta el campo en el diccionario de datos y mostrar el motivo en P19A y P37.
+- Seis cambios de prioridad alta hechos: ocultar productos y variantes, personalización al comprar, cancelar antes del despacho, cuatro mecanismos de entrega, NIT y términos comerciales. Datos de prueba: cada rol tiene los suyos (ocultar o crear variantes en la tienda no cambia el catálogo del comprador).

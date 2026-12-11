@@ -191,6 +191,8 @@ export class MockBuyerCheckoutService {
       quantity: item.quantity,
       unitPriceCop: item.product.priceCop,
       thumbnail: item.product.media[0],
+      ...(item.variantLabel ? { variantLabel: item.variantLabel } : {}),
+      ...(item.personalization ? { personalization: item.personalization } : {}),
     }));
     const order = {
       id: `order-f6-${sequence}`,
@@ -235,6 +237,8 @@ function createPaymentFingerprint(quote: BuyerCheckoutQuote, request: BuyerPayme
       productId: item.productId,
       productName: item.product.name,
       quantity: item.quantity,
+      variantLabel: item.variantLabel,
+      personalization: item.personalization?.text,
       lineTotalCop: item.lineTotalCop,
       unitPriceCop: item.product.priceCop,
       includesIva: item.product.includesIva,

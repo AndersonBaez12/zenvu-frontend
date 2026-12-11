@@ -68,6 +68,10 @@ export interface SellerRegisterPayload extends BaseRegisterPayload {
   /** Cero PDFs requeridos durante el registro inicial */
   readonly requiredInitialPdfs: 0;
   readonly storeDraftName?: string;
+  /** RF-09: sin NIT y sin aceptar los términos comerciales no hay tienda. */
+  readonly nit: string;
+  readonly contactPhone: string;
+  readonly commercialTermsAccepted: boolean;
 }
 
 /** Unión discriminada: impide en tiempo de compilación mezclar buyer y seller */

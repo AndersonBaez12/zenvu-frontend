@@ -15,6 +15,7 @@ import type { CartItem } from '../../types/buyer';
 import type { P12ACartScreenProps } from '../../types/navigation';
 import { formatCop } from '../../utils/formatters';
 import { CartConfirmDialog } from './components/CartConfirmDialog';
+import { PersonalizationSheet } from './components/PersonalizationSheet';
 import { CartItemRow } from './components/CartItemRow';
 
 const WEB_STICKY_STYLE: ViewStyle = Platform.OS === 'web'
@@ -36,6 +37,7 @@ export function P12ACartScreen({
   onSelectDockTab,
   onUpdateCartItemQuantity,
   onRemoveCartItem,
+  onUpdatePersonalization,
   onRetry,
 }: P12ACartScreenProps): React.JSX.Element {
   const { colors, typography } = useTheme();
@@ -44,6 +46,7 @@ export function P12ACartScreen({
   const [couponCode, setCouponCode] = useState<string | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
+  const [editingText, setEditingText] = useState<CartItem | null>(null);
   const quoteResult = useMemo(
     () => createBuyerCheckoutQuote(cartSummary.items, couponCode),
     [cartSummary.items, couponCode],
@@ -75,7 +78,7 @@ export function P12ACartScreen({
 
   const confirmPendingAction = (): void => {
     if (confirmAction?.kind === 'clear') onClearCart();
-    if (confirmAction?.kind === 'remove') onRemoveCartItem?.(confirmAction.item.productId);
+    if (confirmAction?.kind === 'remove') onRemoveCartItem?.(confirmAction.item.lineId ?? confirmAction.item.productId);
     setConfirmAction(null);
   };
 
@@ -132,7 +135,8 @@ export function P12ACartScreen({
               <View style={styles.itemsColumn}>
                 {cartSummary.items.map((item) => (
                   <CartItemRow
-                    key={item.productId}
+                    key={item.lineId ?? item.productId}
+                    onEditText={onUpdatePersonalization ? setEditingText : undefined}
                     item={item}
                     onUpdateQuantity={onUpdateCartItemQuantity}
                     onRequestRemove={(target) => setConfirmAction({ kind: 'remove', item: target })}
@@ -228,6 +232,7 @@ export function P12ACartScreen({
           )}
         </View>
       </BuyerPageLayout>
+      <PersonalizationSheet item={editingText} onClose={() => setEditingText(null)} onSave={(lineId, next) => { onUpdatePersonalization?.(lineId, next); setEditingText(null); }} />
       <CartConfirmDialog
         visible={confirmAction !== null}
         title={confirmAction?.kind === 'clear' ? '¿Vaciar el carrito?' : '¿Quitar este producto?'}

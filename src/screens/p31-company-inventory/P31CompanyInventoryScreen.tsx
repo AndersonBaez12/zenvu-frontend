@@ -2,6 +2,8 @@ import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '../../components/icons/Icons';
 import { CompanyStatusBadge } from '../../components/company/CompanyStatusBadge';
+import { HideProductSheet } from '../../components/company/HideProductSheet';
+import { StatusPill, TextAction } from '../../components/ui/ListParts';
 import { Button } from '../../components/ui/Button';
 import { EmptyState, ErrorState, OfflineBanner, Skeleton } from '../../components/ui/States';
 import { SafeImage } from '../../components/ui/SafeImage';
@@ -11,7 +13,7 @@ import { getWebFocusRingStyle } from '../../theme/focus';
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII, SPACING } from '../../theme/tokens';
 import { TABULAR_NUMS_STYLE } from '../../theme/typography';
-import type { CompanyPreviewScreenId, CompanyProduct, CompanyProductStatus } from '../../types/company';
+import type { CompanyPreviewScreenId, CompanyProduct, CompanyProductStatus, CompanyResult } from '../../types/company';
 import type { UiAsyncState } from '../../types/ui';
 import { formatCop } from '../../utils/formatters';
 
@@ -21,6 +23,7 @@ export interface P31CompanyInventoryScreenProps {
   readonly onNavigate: (screen: CompanyPreviewScreenId) => void;
   readonly onEditProduct: (productId: string) => void;
   readonly onRetry: () => void;
+  readonly onSetActive?: (productId: string, isActive: boolean) => Promise<CompanyResult<CompanyProduct>>;
 }
 
 interface ShortcutItem {
@@ -40,9 +43,11 @@ export function P31CompanyInventoryScreen({
   onNavigate,
   onEditProduct,
   onRetry,
+  onSetActive,
 }: P31CompanyInventoryScreenProps): React.JSX.Element {
   const { colors, typography, components, isDark, isHighContrast } = useTheme();
   const responsive = useResponsive();
+  const [hiding, setHiding] = React.useState<CompanyProduct | null>(null);
   if (uiState === 'loading') {
     return (
       <View style={styles.loading}>
@@ -203,7 +208,19 @@ export function P31CompanyInventoryScreen({
               <Text style={[typography.micro, { color: colors.textSecondary }, TABULAR_NUMS_STYLE]}>
                 {formatCop(product.priceCop)}
               </Text>
-              <CompanyStatusBadge status={inventoryStatus(product.stock)} />
+              <View style={styles.badges}>
+                <CompanyStatusBadge status={inventoryStatus(product.stock)} />
+                <StatusPill label={product.isActive === false ? 'Oculto' : 'Visible'} tone={product.isActive === false ? 'muted' : 'ok'} />
+              </View>
+              {onSetActive ? (
+                <TextAction
+                  testID={`p31-visibility-${product.id}`}
+                  label={product.isActive === false ? 'Mostrar' : 'Ocultar'}
+                  accessibilityLabel={`${product.isActive === false ? 'Mostrar' : 'Ocultar'} ${product.name}`}
+                  disabled={uiState === 'offline'}
+                  onPress={() => (product.isActive === false ? void onSetActive(product.id, true) : setHiding(product))}
+                />
+              ) : null}
             </View>
             <Button
               testID={`p31-edit-${product.id}`}
@@ -216,6 +233,7 @@ export function P31CompanyInventoryScreen({
           </SurfaceCard>
         ))}
       </View>
+      <HideProductSheet product={hiding} onClose={() => setHiding(null)} onConfirm={async (productId) => onSetActive?.(productId, false)} />
     </View>
   );
 }
@@ -302,6 +320,7 @@ const styles = StyleSheet.create({
   summarySurface: { flex: 1, minWidth: 0 },
   summaryCard: { minHeight: 78, padding: 13, gap: 2 },
   listHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   productList: { gap: 10 },
   productRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
   productImage: { width: 64, height: 52, flexShrink: 0 },

@@ -25,6 +25,9 @@ export interface RegisterStepVerificationProps {
   readonly onOpenLegalModal: (topic: Ley1581ModalTopic) => void;
   readonly onEditStepOne: () => void;
   readonly onSubmit: () => void;
+  readonly commercialAccepted: boolean;
+  readonly commercialError: string | null;
+  readonly onToggleCommercial: (next: boolean) => void;
   /** Móvil: el resumen es la etiqueta grande y el CTA vive en la barra fija */
   readonly isMobile?: boolean;
 }
@@ -81,7 +84,7 @@ export function RegisterSummaryLabel({
       </Text>
       {isSeller ? (
         <Text style={[typography.micro, styles.centered, { color: colors.textSecondary }]}>
-          Tienda en borrador, sin documentos por ahora.
+          Tienda en revisión hasta que la aprobemos.
         </Text>
       ) : null}
       <Button
@@ -117,6 +120,9 @@ export function RegisterStepVerification({
   onEditStepOne,
   onSubmit,
   isMobile = false,
+  commercialAccepted,
+  commercialError,
+  onToggleCommercial,
 }: RegisterStepVerificationProps): React.JSX.Element {
   const { colors, components, typography, isHighContrast } = useTheme();
   const isSeller = role === 'seller';
@@ -217,6 +223,21 @@ export function RegisterStepVerification({
           />
 
           <View style={[styles.consentDivider, { backgroundColor: colors.divider }]} />
+
+          {isSeller ? (
+            <>
+              <AuthCheckbox
+                testID="p03b-consent-commercial"
+                checked={commercialAccepted}
+                onChange={onToggleCommercial}
+                label="Acepto los términos comerciales para vender en ZENVU."
+                error={commercialError}
+                disabled={isSubmitting}
+                required
+              />
+              <View style={[styles.consentDivider, { backgroundColor: colors.divider }]} />
+            </>
+          ) : null}
 
           <AuthCheckbox
             testID="p03b-consent-data"

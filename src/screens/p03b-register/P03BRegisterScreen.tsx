@@ -30,6 +30,9 @@ import {
   evaluatePasswordStrength,
   getLey1581ConsentFieldErrors,
   normalizeEmail,
+  normalizeNit,
+  validateContactPhone,
+  validateNit,
   validateCommercialName,
   validateEmail,
   validateFullName,
@@ -83,6 +86,10 @@ export function P03BRegisterScreen({
   const [step1Errors, setStep1Errors] = useState<RegisterStepPersonalErrors>({});
   const [termsError, setTermsError] = useState<string | null>(null);
   const [dataError, setDataError] = useState<string | null>(null);
+  const [nit, setNit] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [commercialAccepted, setCommercialAccepted] = useState(false);
+  const [commercialError, setCommercialError] = useState<string | null>(null);
   const [legalModalTopic, setLegalModalTopic] = useState<Ley1581ModalTopic | null>(null);
   const [localSubmitting, setLocalSubmitting] = useState<boolean>(false);
 
@@ -136,6 +143,8 @@ export function P03BRegisterScreen({
       fullName: validateFullName(fullName),
       storeDraftName: role === 'seller' ? validateCommercialName(storeDraftName) : null,
       email: validateEmail(email),
+      nit: role === 'seller' ? validateNit(nit) : null,
+      contactPhone: role === 'seller' ? validateContactPhone(contactPhone) : null,
       password: evaluatePasswordStrength(password).errorMessage,
       confirmPassword: validatePasswordConfirmation(password, confirmPassword),
     };
@@ -156,7 +165,9 @@ export function P03BRegisterScreen({
     const consentErrors = getLey1581ConsentFieldErrors(consents);
     setTermsError(consentErrors.termsAccepted);
     setDataError(consentErrors.personalDataAccepted);
-    if (consentErrors.termsAccepted || consentErrors.personalDataAccepted) return;
+    const missingCommercial = role === 'seller' && !commercialAccepted;
+    setCommercialError(missingCommercial ? 'Acepta los términos comerciales para abrir la tienda.' : null);
+    if (consentErrors.termsAccepted || consentErrors.personalDataAccepted || missingCommercial) return;
 
     const normalizedEmail = normalizeEmail(email);
     const base = {
@@ -174,6 +185,9 @@ export function P03BRegisterScreen({
             storeDraftName: storeDraftName.trim(),
             sellerOnboardingStatus: 'draft',
             requiredInitialPdfs: 0,
+            nit: normalizeNit(nit),
+            contactPhone: contactPhone.trim(),
+            commercialTermsAccepted: commercialAccepted,
           }
         : { ...base, role: 'buyer' };
 
@@ -209,7 +223,7 @@ export function P03BRegisterScreen({
   const fieldAlert =
     step === 1 && Object.values(step1Errors).some(Boolean)
       ? 'Revisa los campos marcados.'
-      : step === 2 && (termsError || dataError)
+      : step === 2 && (termsError || dataError || commercialError)
         ? 'Revisa las casillas marcadas.'
         : null;
   const barAlertMessage = fieldAlert ?? failureNotice?.message;
@@ -343,6 +357,16 @@ export function P03BRegisterScreen({
               onChangeRole={handleChangeRole}
               isMobile={isMobile}
               showRoleSelector
+              nit={nit}
+              contactPhone={contactPhone}
+              onChangeNit={(val) => {
+                setNit(val);
+                clearStep1FieldError('nit');
+              }}
+              onChangeContactPhone={(val) => {
+                setContactPhone(val);
+                clearStep1FieldError('contactPhone');
+              }}
               onChangeFullName={(val) => {
                 setFullName(val);
                 clearStep1FieldError('fullName');
@@ -374,6 +398,12 @@ export function P03BRegisterScreen({
               email={email}
               consents={consents}
               termsError={termsError}
+              commercialAccepted={commercialAccepted}
+              commercialError={commercialError}
+              onToggleCommercial={(next) => {
+                setCommercialAccepted(next);
+                if (next) setCommercialError(null);
+              }}
               dataError={dataError}
               isSubmitting={submitting}
               canSubmit={canSubmit}

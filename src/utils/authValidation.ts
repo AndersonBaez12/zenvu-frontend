@@ -280,6 +280,11 @@ export function validateRegisterPayload(
     ) {
       errors.role = AUTH_VALIDATION_MESSAGES.invalidSellerDraft;
     }
+    const nitError = validateNit(payload.nit);
+    if (nitError) errors.nit = nitError;
+    const phoneError = validateContactPhone(payload.contactPhone);
+    if (phoneError) errors.contactPhone = phoneError;
+    if (!payload.commercialTermsAccepted) errors.commercialTerms = 'Acepta los términos comerciales para abrir la tienda.';
   }
 
   const emailError = validateEmail(payload.email);
@@ -322,4 +327,17 @@ export function validateResetPasswordPayload(
   if (confirmError) errors.confirmPassword = confirmError;
 
   return errors;
+}
+
+/** NIT colombiano: 9 dígitos y, si viene, el de verificación. */
+export function normalizeNit(value: string): string {
+  return value.replace(/[.\s-]/g, '');
+}
+
+export function validateNit(value: string): string | null {
+  return /^\d{9,10}$/.test(normalizeNit(value)) ? null : 'Escribe el NIT, por ejemplo 901.555.204-1.';
+}
+
+export function validateContactPhone(value: string): string | null {
+  return /^\d{7,15}$/.test(value.replace(/[\s()+-]/g, '')) ? null : 'Escribe un teléfono de contacto.';
 }

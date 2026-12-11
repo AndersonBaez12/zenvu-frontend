@@ -19,9 +19,15 @@ export interface RegisterStepPersonalErrors {
   readonly email?: string | null;
   readonly password?: string | null;
   readonly confirmPassword?: string | null;
+  readonly nit?: string | null;
+  readonly contactPhone?: string | null;
 }
 
 export interface RegisterStepPersonalProps {
+  readonly nit: string;
+  readonly contactPhone: string;
+  readonly onChangeNit: (value: string) => void;
+  readonly onChangeContactPhone: (value: string) => void;
   readonly role: RegistrationRole;
   readonly fullName: string;
   readonly storeDraftName: string;
@@ -68,6 +74,10 @@ export function RegisterStepPersonal({
   onGoToLogin,
   isMobile = false,
   showRoleSelector = true,
+  nit,
+  contactPhone,
+  onChangeNit,
+  onChangeContactPhone,
 }: RegisterStepPersonalProps): React.JSX.Element {
   const { colors, typography, accessibility, isHighContrast } = useTheme();
   const responsive = useResponsive();
@@ -139,6 +149,37 @@ export function RegisterStepPersonal({
         >
           Empieza sin subir documentos; podrás completar los datos de tu tienda después.
         </Text>
+      ) : null}
+
+      {isSeller ? (
+        <>
+          <AuthTextField
+            testID="p03b-nit-input"
+            label="NIT"
+            value={nit}
+            onChangeText={onChangeNit}
+            placeholder="901.555.204-1"
+            leadingIcon="store"
+            error={errors.nit}
+            disabled={disabled}
+            compact={compactFields}
+            required
+          />
+          <AuthTextField
+            testID="p03b-phone-input"
+            label="Teléfono de contacto"
+            value={contactPhone}
+            onChangeText={onChangeContactPhone}
+            placeholder="300 555 0142"
+            leadingIcon="user"
+            error={errors.contactPhone}
+            disabled={disabled}
+            autoComplete="tel"
+            keyboardType="phone-pad"
+            compact={compactFields}
+            required
+          />
+        </>
       ) : null}
 
       <AuthTextField

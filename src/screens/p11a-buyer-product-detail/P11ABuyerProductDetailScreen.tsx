@@ -10,6 +10,7 @@ import { RADII } from '../../theme/tokens';
 import type { P11ABuyerProductDetailScreenProps } from '../../types/navigation';
 import { BuyerProductGallery } from './components/BuyerProductGallery';
 import { BuyerPurchasePanel } from './components/BuyerPurchasePanel';
+import { PurchaseOptions } from './components/PurchaseOptions';
 import { ReservationModal } from './components/ReservationModal';
 
 const WEB_STICKY_STYLE: StyleProp<ViewStyle> = Platform.OS === 'web'
@@ -35,6 +36,7 @@ export function P11ABuyerProductDetailScreen({
   onOpenReservations,
   onSelectDockTab,
   onRetry,
+  variants = [],
 }: P11ABuyerProductDetailScreenProps): React.JSX.Element {
   const { colors, typography } = useTheme();
   const responsive = useResponsive();
@@ -42,10 +44,23 @@ export function P11ABuyerProductDetailScreen({
   const [reservationOpen, setReservationOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string>();
   const isOffline = uiState === 'offline';
+  const [variantId, setVariantId] = useState<string>();
+  const [text, setText] = useState('');
+  const [fileName, setFileName] = useState<string>();
+  const variant = variants.find((item) => item.id === variantId) ?? variants.find((item) => item.stock > 0);
+  // El panel muestra el precio y las existencias de la variante elegida
+  const offered = product && variant
+    ? { ...product, priceCop: product.priceCop + variant.extraPriceCop, stockAvailable: variant.stock, ...(variant.extraPriceCop > 0 ? { originalPriceCop: undefined } : {}) }
+    : product;
+  const missingText = Boolean(product?.isPersonalized) && !text.trim();
 
   const handleAdd = async (): Promise<void> => {
     if (!product || isOffline) return;
-    const added = await onAddToCart(product.id, quantity);
+    const options = {
+      ...(variant ? { variantId: variant.id } : {}),
+      ...(product.isPersonalized ? { personalization: { text: text.trim(), ...(fileName ? { fileName } : {}) } } : {}),
+    };
+    const added = await (variant || product.isPersonalized ? onAddToCart(product.id, quantity, options) : onAddToCart(product.id, quantity));
     if (added) setSuccessMessage(`Añadiste ${quantity} ${quantity === 1 ? 'unidad' : 'unidades'} al carrito.`);
   };
 
@@ -57,6 +72,19 @@ export function P11ABuyerProductDetailScreen({
     }
     return created;
   };
+
+  const purchaseOptions = product && (variants.length > 0 || product.isPersonalized) ? (
+    <PurchaseOptions
+      variants={variants}
+      selected={variant}
+      onSelect={(next) => { setVariantId(next); setQuantity(1); }}
+      personalized={product.isPersonalized}
+      text={text}
+      onChangeText={setText}
+      fileName={fileName}
+      onChangeFile={setFileName}
+    />
+  ) : undefined;
 
   let body: React.ReactNode;
   if (uiState === 'loading') {
@@ -81,13 +109,13 @@ export function P11ABuyerProductDetailScreen({
               </SurfaceCard>
             </View>
             <View style={[styles.rightColumn, WEB_STICKY_STYLE]}>
-              <BuyerPurchasePanel product={product} quantity={quantity} onQuantityChange={setQuantity} onAddToCart={() => void handleAdd()} onReserve={() => setReservationOpen(true)} isSubmittingCart={isSubmittingCart} isSubmittingReservation={isSubmittingReservation} isOffline={isOffline} successMessage={successMessage} onOpenCart={onOpenCart} />
+              <BuyerPurchasePanel product={offered ?? product} options={purchaseOptions} missingText={missingText} quantity={quantity} onQuantityChange={setQuantity} onAddToCart={() => void handleAdd()} onReserve={() => setReservationOpen(true)} isSubmittingCart={isSubmittingCart} isSubmittingReservation={isSubmittingReservation} isOffline={isOffline} successMessage={successMessage} onOpenCart={onOpenCart} />
             </View>
           </View>
         ) : (
           <View testID="p11a-detail-layout" style={styles.mobileLayout}>
             <BuyerProductGallery product={product} isFavorite={isFavorite} onToggleFavorite={onToggleFavorite} />
-            <BuyerPurchasePanel product={product} quantity={quantity} onQuantityChange={setQuantity} onAddToCart={() => void handleAdd()} onReserve={() => setReservationOpen(true)} isSubmittingCart={isSubmittingCart} isSubmittingReservation={isSubmittingReservation} isOffline={isOffline} successMessage={successMessage} onOpenCart={onOpenCart} />
+            <BuyerPurchasePanel product={offered ?? product} options={purchaseOptions} missingText={missingText} quantity={quantity} onQuantityChange={setQuantity} onAddToCart={() => void handleAdd()} onReserve={() => setReservationOpen(true)} isSubmittingCart={isSubmittingCart} isSubmittingReservation={isSubmittingReservation} isOffline={isOffline} successMessage={successMessage} onOpenCart={onOpenCart} />
             <SurfaceCard borderRadius={RADII.hero} contentStyle={styles.descriptionCard}>
               <Text role="heading" aria-level={2} accessibilityRole="header" style={[typography.sectionTitle, { color: colors.textPrimary }]}>Descripción</Text>
               <Text style={[typography.bodyDense, styles.description, { color: colors.textSecondary }]}>{product.description}</Text>

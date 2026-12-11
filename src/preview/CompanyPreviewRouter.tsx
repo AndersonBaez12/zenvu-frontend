@@ -20,7 +20,7 @@ import { P36CompanyProfileScreen } from '../screens/p36-company-profile';
 import { P36AStoreActivationScreen } from '../screens/p36a-store-activation';
 import { P37CompanyReturnsScreen } from '../screens/p37-company-returns';
 import { P38CompanyTeamScreen } from '../screens/p38-company-team';
-import { MOCK_COMPANY_RECEIVED_RESERVATIONS, MOCK_COMPANY_RETURNS, MOCK_COMPANY_TEAM } from '../data/companyMock';
+import { MOCK_COMPANY_DRIVERS, MOCK_COMPANY_HUBS, MOCK_COMPANY_RECEIVED_RESERVATIONS, MOCK_COMPANY_RETURNS, MOCK_COMPANY_TEAM } from '../data/companyMock';
 import { MockCompanyService } from '../services/companyService';
 import type { CompanyDispatch, CompanyOffer, CompanyOfferDraft, CompanyStoreProfile, CompanyOrderSummary, CompanyPreviewScreenId, CompanyProduct, CompanyProductDraft, CompanyReservationRule, CompanyResult, StoreActivation } from '../types/company';
 import type { UiAsyncState } from '../types/ui';
@@ -78,6 +78,7 @@ export function CompanyPreviewRouter({ activeScreen, uiState, onSelectScreen, on
   const [received, setReceived] = useState(MOCK_COMPANY_RECEIVED_RESERVATIONS);
   const [returns, setReturns] = useState(MOCK_COMPANY_RETURNS);
   const [team, setTeam] = useState(MOCK_COMPANY_TEAM);
+  const [drivers, setDrivers] = useState(MOCK_COMPANY_DRIVERS);
   const [orders, setOrders] = useState(MOCK_COMPANY_ORDERS);
   const [selectedOrderId, setSelectedOrderId] = useState('company-order-3');
   const [drawerOrderId, setDrawerOrderId] = useState<string | null>(null);
@@ -139,6 +140,12 @@ export function CompanyPreviewRouter({ activeScreen, uiState, onSelectScreen, on
       setSelectedProductId(result.data.id);
       await refreshWorkspace();
     }
+    return result;
+  };
+
+  const setProductActive = async (productId: string, isActive: boolean): Promise<CompanyResult<CompanyProduct>> => {
+    const result = await service.setProductActive(tenantId, productId, isActive);
+    if (result.ok) setProducts((current) => replaceProduct(current, result.data));
     return result;
   };
 
@@ -213,9 +220,9 @@ export function CompanyPreviewRouter({ activeScreen, uiState, onSelectScreen, on
   if (activeScreen === 'p30-company-dashboard') {
     content = <P30CompanyDashboardScreen uiState={uiState} dashboard={dashboard} onOpenInventory={() => navigate('p31-company-inventory')} onViewAllOrders={() => navigate('p32-company-orders')} onOpenReservations={() => navigate('p33-company-reservations')} onOpenOffers={() => navigate('p34-promotions-coupons')} onRetry={onRetry} />;
   } else if (activeScreen === 'p31-company-inventory') {
-    content = <P31CompanyInventoryScreen uiState={uiState} products={products} onNavigate={navigate} onEditProduct={(productId) => { setSelectedProductId(productId); navigate('p31a-product-form'); }} onRetry={onRetry} />;
+    content = <P31CompanyInventoryScreen onSetActive={setProductActive} uiState={uiState} products={products} onNavigate={navigate} onEditProduct={(productId) => { setSelectedProductId(productId); navigate('p31a-product-form'); }} onRetry={onRetry} />;
   } else if (activeScreen === 'p31a-product-form') {
-    content = <P31AProductFormScreen uiState={uiState} products={products} selectedProduct={selectedProduct} onSelectProduct={setSelectedProductId} onCreateNew={() => setSelectedProductId(null)} onSave={saveProduct} onOpenReservationRules={(productId) => { setRuleProductId(productId); setRulesOrigin('p31a-product-form'); navigate('p33a-reservation-rules'); }} onRetry={onRetry} />;
+    content = <P31AProductFormScreen onSetActive={setProductActive} uiState={uiState} products={products} selectedProduct={selectedProduct} onSelectProduct={setSelectedProductId} onCreateNew={() => setSelectedProductId(null)} onSave={saveProduct} onOpenReservationRules={(productId) => { setRuleProductId(productId); setRulesOrigin('p31a-product-form'); navigate('p33a-reservation-rules'); }} onRetry={onRetry} />;
   } else if (activeScreen === 'p31b-product-media') {
     content = <P31BProductMediaScreen uiState={uiState} products={products} selectedProduct={selectedProduct} onSelectProduct={setSelectedProductId} onSaveMedia={saveMedia} onRetry={onRetry} />;
   } else if (activeScreen === 'p32-company-orders') {
@@ -251,7 +258,7 @@ export function CompanyPreviewRouter({ activeScreen, uiState, onSelectScreen, on
   } else if (activeScreen === 'p34b-new-coupon') {
     content = <P34BNewCouponScreen uiState={uiState} now={DEMO_NOW} onCreate={createOffer} onCreated={() => navigate('p34-promotions-coupons')} onRetry={onRetry} />;
   } else if (activeScreen === 'p35-order-dispatch') {
-    content = <P35OrderDispatchScreen uiState={uiState} order={orders.find((order) => order.tenantId === tenantId && order.id === selectedOrderId) ?? null} carriers={MOCK_COMPANY_CARRIERS} onDispatch={dispatchOrder} onDispatched={() => { setOrdersTab('Enviado'); setDrawerOrderId(null); navigate('p35a-tracking-guides'); }} onViewOrders={() => navigate('p32-company-orders')} onRetry={onRetry} />;
+    content = <P35OrderDispatchScreen uiState={uiState} order={orders.find((order) => order.tenantId === tenantId && order.id === selectedOrderId) ?? null} carriers={MOCK_COMPANY_CARRIERS} drivers={drivers.filter((item) => item.tenantId === tenantId)} hubs={MOCK_COMPANY_HUBS.filter((item) => item.tenantId === tenantId)} onAddDriver={(draft) => service.addDriver(tenantId, draft).then(keep((next) => setDrivers((current) => [...current, next])))} onDispatch={dispatchOrder} onDispatched={() => { setOrdersTab('Enviado'); setDrawerOrderId(null); navigate('p35a-tracking-guides'); }} onViewOrders={() => navigate('p32-company-orders')} onRetry={onRetry} />;
   } else if (activeScreen === 'p35a-tracking-guides') {
     content = <P35ATrackingGuidesScreen uiState={uiState} orders={orders.filter((order) => order.tenantId === tenantId)} onSaveGuide={saveGuide} onRetry={onRetry} />;
   } else if (activeScreen === 'p36-company-profile') {

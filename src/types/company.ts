@@ -21,6 +21,15 @@ export interface CompanyImage {
   readonly isPrimary: boolean;
 }
 
+export interface CompanyVariant {
+  readonly id: string;
+  readonly color: string;
+  readonly size: string;
+  readonly sku: string;
+  readonly stock: number;
+  readonly extraPriceCop: number;
+}
+
 export interface CompanyProduct {
   readonly id: string;
   readonly tenantId: string;
@@ -35,9 +44,14 @@ export interface CompanyProduct {
   readonly tiempoPreparacion: string;
   readonly images: readonly CompanyImage[];
   readonly updatedAtIso: string;
+  /** Un producto oculto no sale en el catálogo. Sin valor significa visible. */
+  readonly isActive?: boolean;
+  /** Con variantes, las existencias del producto son la suma de las suyas. */
+  readonly variants?: readonly CompanyVariant[];
 }
 
 export interface CompanyProductDraft {
+  readonly variants?: readonly CompanyVariant[];
   readonly name: string;
   readonly priceCop: number;
   readonly stock: number;
@@ -65,12 +79,38 @@ export interface CompanyOffer {
   readonly endsAtIso: string;
 }
 
-export type CompanyDispatchMethod = 'carrier' | 'courier' | 'own';
+/** Transportadora, repartidor propio, servicio externo o centro de acopio. */
+export type CompanyDispatchMethod = 'carrier' | 'own' | 'external' | 'hub';
+
+export interface CompanyDriver {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly name: string;
+  readonly phone: string;
+  readonly vehicle: string;
+  readonly plate: string;
+  readonly active: boolean;
+}
+
+export type CompanyDriverDraft = Pick<CompanyDriver, 'name' | 'phone' | 'vehicle' | 'plate'>;
+
+export interface CompanyHub {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly name: string;
+}
 
 export interface CompanyDispatch {
   readonly method: CompanyDispatchMethod;
   readonly carrier: string;
   readonly guide: string;
+  readonly driverId?: string;
+  readonly driverLabel?: string;
+  readonly externalName?: string;
+  readonly externalReference?: string;
+  /** Bodega de origen. Obligatoria solo cuando el mecanismo es el centro de acopio. */
+  readonly hubId?: string;
+  readonly hubName?: string;
 }
 
 export type CompanyOfferDraft =

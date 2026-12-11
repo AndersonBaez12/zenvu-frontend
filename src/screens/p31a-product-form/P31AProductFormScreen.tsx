@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { HideProductSheet } from '../../components/company/HideProductSheet';
 import { Icon } from '../../components/icons/Icons';
 import { Button } from '../../components/ui/Button';
 import { GlassTextField } from '../../components/ui/GlassTextField';
@@ -10,9 +11,10 @@ import { MOCK_COMPANY_CATEGORIES, MOCK_COMPANY_MEDIA_LIBRARY } from '../../data/
 import { useResponsive } from '../../hooks/useResponsive';
 import { useTheme } from '../../theme/ThemeContext';
 import { SPACING } from '../../theme/tokens';
-import type { CompanyImage, CompanyProduct, CompanyProductDraft, CompanyResult } from '../../types/company';
+import type { CompanyImage, CompanyProduct, CompanyProductDraft, CompanyResult, CompanyVariant } from '../../types/company';
 import type { UiAsyncState } from '../../types/ui';
 import { CategoryChoice, ProductChoice, ProductImageSection } from './components/ProductFormChoices';
+import { VariantsSection } from './components/VariantsSection';
 
 export interface P31AProductFormScreenProps {
   readonly uiState: UiAsyncState;
@@ -23,6 +25,7 @@ export interface P31AProductFormScreenProps {
   readonly onSave: (draft: CompanyProductDraft, productId?: string) => Promise<CompanyResult<CompanyProduct>>;
   readonly onRetry: () => void;
   readonly onOpenReservationRules?: (productId: string) => void;
+  readonly onSetActive?: (productId: string, isActive: boolean) => Promise<CompanyResult<CompanyProduct>>;
 }
 
 export function P31AProductFormScreen({
@@ -34,6 +37,7 @@ export function P31AProductFormScreen({
   onSave,
   onRetry,
   onOpenReservationRules,
+  onSetActive,
 }: P31AProductFormScreenProps): React.JSX.Element {
   const { colors, typography } = useTheme();
   const responsive = useResponsive();
@@ -46,9 +50,17 @@ export function P31AProductFormScreen({
   const [tiempoPreparacion, setTiempoPreparacion] = useState('');
   const [images, setImages] = useState<readonly CompanyImage[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [variants, setVariants] = useState<readonly CompanyVariant[]>([]);
+  const [hiding, setHiding] = useState<CompanyProduct | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  const loaded = useRef<CompanyProduct | null>(null);
+
   useEffect(() => {
+    const previous = loaded.current;
+    loaded.current = selectedProduct;
+    // Cambiar solo la visibilidad no debe borrar lo que se está editando
+    if (previous && previous.id === selectedProduct?.id && previous.isActive !== selectedProduct.isActive) return;
     setName(selectedProduct?.name ?? '');
     setPrice(selectedProduct ? String(selectedProduct.priceCop) : '');
     setStock(selectedProduct ? String(selectedProduct.stock) : '');
@@ -57,6 +69,7 @@ export function P31AProductFormScreen({
     setIsCustom(selectedProduct?.isCustom ?? false);
     setTiempoPreparacion(selectedProduct?.tiempoPreparacion ?? '');
     setImages(selectedProduct?.images ?? []);
+    setVariants(selectedProduct?.variants ?? []);
     setMessage(null);
   }, [selectedProduct]);
 
@@ -92,7 +105,12 @@ export function P31AProductFormScreen({
     || tiempoPreparacion !== selectedProduct.tiempoPreparacion
     || images.length !== savedImages.length
     || images.some((image, index) => image !== savedImages[index])
+    || variants !== (selectedProduct.variants ?? variants)
+    || (!selectedProduct.variants && variants.length > 0)
   );
+
+  const variantStock = variants.reduce((total, variant) => total + variant.stock, 0);
+  const stockText = variants.length > 0 ? String(variantStock) : stock;
 
   const addSampleImage = (): void => {
     const sample = MOCK_COMPANY_MEDIA_LIBRARY[0];
@@ -102,7 +120,7 @@ export function P31AProductFormScreen({
   };
 
   const handleSave = async (): Promise<void> => {
-    const normalizedStock = stock.trim();
+    const normalizedStock = stockText.trim();
     if (!/^\d+$/.test(normalizedStock)) {
       setMessage('Ingresa una cantidad entera de stock. Usa 0 si no hay unidades.');
       return;
@@ -120,6 +138,7 @@ export function P31AProductFormScreen({
         isCustom,
         tiempoPreparacion,
         images,
+        variants,
       };
       const result = await onSave(draft, selectedProduct?.id);
       const reservationTurnedOff = result.ok && selectedProduct?.reservationEnabled && !result.data.reservationEnabled;
@@ -213,11 +232,11 @@ export function P31AProductFormScreen({
           <GlassTextField
             testID="p31a-stock-input"
             label="Stock"
-            value={stock}
+            value={stockText}
             onChangeText={setStock}
             placeholder="12"
             keyboardType="numeric"
-            editable={!isSubmitting}
+            editable={!isSubmitting && variants.length === 0}
             leadingIcon={(focused) => (
               <Icon name="grid" size={16} color={focused ? colors.accentIcon : colors.textSecondary} />
             )}
@@ -225,7 +244,7 @@ export function P31AProductFormScreen({
           />
         </View>
         <Text style={[typography.micro, { color: colors.textSecondary }]}>
-          Ingresa 0 si no hay unidades disponibles.
+          {variants.length > 0 ? 'Las existencias se suman desde las variantes.' : 'Ingresa 0 si no hay unidades disponibles.'}
         </Text>
 
         <View style={styles.fieldGroup}>
@@ -255,6 +274,25 @@ export function P31AProductFormScreen({
             <Icon name="sliders" size={17} color={focused ? colors.accentIcon : colors.textSecondary} />
           )}
         />
+
+        <VariantsSection variants={variants} disabled={isSubmitting} onChange={setVariants} />
+
+        {selectedProduct && onSetActive ? (
+          <View testID="p31a-visibility" style={styles.fieldGroup}>
+            <Text style={[typography.micro, styles.fieldLabel, { color: colors.textPrimary }]}>Catálogo</Text>
+            <Text style={[typography.micro, { color: colors.textSecondary }]}>
+              {selectedProduct.isActive === false ? 'Oculto: los compradores no lo ven.' : 'Visible para los compradores.'}
+            </Text>
+            <Button
+              testID="p31a-visibility-toggle"
+              variant="secondary"
+              fullWidth
+              label={selectedProduct.isActive === false ? 'Mostrar en el catálogo' : 'Ocultar del catálogo'}
+              disabled={isSubmitting || uiState === 'offline'}
+              onPress={() => (selectedProduct.isActive === false ? void onSetActive(selectedProduct.id, true) : setHiding(selectedProduct))}
+            />
+          </View>
+        ) : null}
 
         <View testID="p31a-reservation" style={styles.fieldGroup}>
           <Text style={[typography.micro, styles.fieldLabel, { color: colors.textPrimary }]}>Reserva</Text>
@@ -329,12 +367,13 @@ export function P31AProductFormScreen({
           testID="p31a-save"
           label={selectedProduct ? 'Guardar cambios' : 'Publicar producto'}
           isSubmitting={isSubmitting}
-          disabled={isSubmitting || stock.trim() === ''}
+          disabled={isSubmitting || stockText.trim() === ''}
           onPress={() => void handleSave()}
           fullWidth
           style={styles.saveButton}
         />
       </SurfaceCard>
+      <HideProductSheet product={hiding} onClose={() => setHiding(null)} onConfirm={async (productId) => onSetActive?.(productId, false)} />
     </View>
   );
 }

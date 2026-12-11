@@ -5,6 +5,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import { RADII } from '../../../theme/tokens';
 import { TABULAR_NUMS_STYLE } from '../../../theme/typography';
 import type { BuyerOrderSummary, BuyerOrderTab } from '../../../types/buyer';
+import { REFUND_DAYS } from '../../../utils/returns';
 import { formatBogotaDate, formatCop } from '../../../utils/formatters';
 import { BuyerIcon } from '../../../components/buyer/BuyerIcons';
 import { OrderStatusBadge } from '../../../components/buyer/OrderStatusBadge';
@@ -20,16 +21,27 @@ export interface OrderDetailModalProps {
   readonly onSelectProduct: (productId: string) => void;
   /** Solo cuando el pedido entregado sigue dentro del plazo de retracto. */
   readonly onReturn?: () => void;
+  /** Solo mientras el pedido no se ha despachado. */
+  readonly onCancelOrder?: () => void;
   readonly testID?: string;
 }
 
-export function OrderDetailModal({ visible, order, activeTab, onClose, onSelectProduct, onReturn, testID = 'p12-order-detail-modal' }: OrderDetailModalProps): React.JSX.Element {
+export function OrderDetailModal({ visible, order, activeTab, onClose, onSelectProduct, onReturn, onCancelOrder, testID = 'p12-order-detail-modal' }: OrderDetailModalProps): React.JSX.Element {
   const { colors, typography, components } = useTheme();
   const responsive = useResponsive();
+  const [confirmingId, setConfirmingId] = React.useState<string | null>(null);
+  const confirming = Boolean(order && onCancelOrder && confirmingId === order.id);
+  const close = (): void => { setConfirmingId(null); onClose(); };
   const actionLabel = activeTab === 'history' || order?.status === 'delivered' || order?.status === 'cancelled' ? 'Comprar de nuevo' : 'Ver producto';
   return (
-    <AccessibleModal visible={visible && Boolean(order)} onClose={onClose} title="Detalle del pedido" subtitle={order?.orderCode} placement={responsive.isMobileLayout ? 'sheet' : 'center'} maxWidth={480} testID={testID}>
-      {order ? (
+    <AccessibleModal visible={visible && Boolean(order)} onClose={close} title={confirming ? '¿Cancelar este pedido?' : 'Detalle del pedido'} subtitle={order?.orderCode} placement={responsive.isMobileLayout ? 'sheet' : 'center'} maxWidth={480} testID={testID}>
+      {order && confirming ? (
+        <View testID="p12-cancel-confirm" style={styles.content}>
+          <Text style={[typography.bodyDense, { color: colors.textSecondary }]}>Te devolvemos {formatCop(order.totalCop)}, con el envío, a más tardar en {REFUND_DAYS} días. No se puede deshacer.</Text>
+          <Button testID="p12-cancel-keep" fullWidth label="Conservar el pedido" onPress={() => setConfirmingId(null)} />
+          <Button testID="p12-cancel-yes" variant="secondary" fullWidth label="Sí, cancelar pedido" onPress={() => { setConfirmingId(null); onCancelOrder?.(); }} textStyle={{ color: colors.statusDanger }} />
+        </View>
+      ) : order ? (
         <View style={styles.content}>
           <View style={styles.orderHeading}><Text style={[typography.bodyDense, { color: colors.textPrimary, fontWeight: '700' }, TABULAR_NUMS_STYLE]}>{order.orderCode}</Text><OrderStatusBadge status={order.status} /></View>
           <Text style={[typography.micro, { color: colors.textSecondary }, TABULAR_NUMS_STYLE]}>{formatBogotaDate(new Date(order.createdAtIso))} · {order.estimatedDeliveryText}</Text>
@@ -41,6 +53,11 @@ export function OrderDetailModal({ visible, order, activeTab, onClose, onSelectP
               <Text style={[typography.micro, { color: colors.textSecondary }]}>{order.sellerCity} · {order.sellerVerified ? 'Vendedor verificado' : 'Verificación pendiente'}</Text>
             </View>
           </View>
+          {order.items.filter((item) => item.variantLabel || item.personalization).map((item, index) => (
+            <Text key={`${item.productId}-${index}`} style={[typography.micro, { color: colors.textSecondary }]}>
+              {[item.variantLabel, item.personalization ? `Personalización: ${item.personalization.text}` : ''].filter(Boolean).join(' · ')}
+            </Text>
+          ))}
           <View style={[styles.amounts, { borderColor: colors.borderSubtle, backgroundColor: colors.bgSubtle, borderWidth: components.borderWidth }]}>
             <AmountRow label="Subtotal" value={formatCop(order.totalCop)} />
             <AmountRow label="IVA incluido" value="Incluido en el precio" />
@@ -60,8 +77,9 @@ export function OrderDetailModal({ visible, order, activeTab, onClose, onSelectP
           ) : null}
           {order.isPersonalizedOrder ? <Text style={[typography.micro, { color: colors.textSecondary }]}>{order.withdrawalPolicySummary}</Text> : null}
           {onReturn ? <Button testID="p12-return-order" variant="ghost" fullWidth label="Devolver un producto" onPress={() => { onClose(); onReturn(); }} textStyle={{ color: colors.accentText }} /> : null}
+          {onCancelOrder ? <Button testID="p12-cancel-order" variant="ghost" fullWidth label="Cancelar pedido" onPress={() => setConfirmingId(order.id)} textStyle={{ color: colors.statusDanger }} /> : null}
           <View style={styles.actions}>
-            <Button variant="secondary" label="Cerrar" onPress={onClose} style={styles.actionButton} />
+            <Button variant="secondary" label="Cerrar" onPress={close} style={styles.actionButton} />
             <Button label={actionLabel} onPress={() => { onClose(); onSelectProduct(order.primaryProductId); }} style={styles.actionButton} />
           </View>
         </View>

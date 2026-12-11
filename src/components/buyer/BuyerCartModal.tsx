@@ -56,7 +56,7 @@ export function BuyerCartModal({
         {summary.items.length === 0 ? (
           <Text style={[typography.bodyDense, { color: colors.textSecondary }]}>Aún no tienes productos en tu bolsa.</Text>
         ) : summary.items.map((item) => (
-          <View key={item.productId} style={[styles.item, { borderBottomColor: colors.divider }]}>
+          <View key={item.lineId ?? item.productId} style={[styles.item, { borderBottomColor: colors.divider }]}>
             <SafeImage
               source={item.product.media[0].source}
               alt={item.product.media[0].alt}
@@ -70,10 +70,13 @@ export function BuyerCartModal({
             />
             <View style={styles.itemCopy}>
               <Text style={[typography.bodyDense, { color: colors.textPrimary, fontWeight: '600' }]}>{item.product.name}</Text>
+              {item.variantLabel || item.personalization ? (
+                <Text style={[typography.micro, { color: colors.textSecondary }]}>{[item.variantLabel, item.personalization?.text].filter(Boolean).join(' · ')}</Text>
+              ) : null}
               <Text style={[typography.micro, { color: colors.priceTextOnSurface }, TABULAR_NUMS_STYLE]}>{formatCop(item.lineTotalCop)}</Text>
-              <QuantityStepper value={item.quantity} max={Math.min(item.product.stockAvailable, 10)} onChange={(value) => onUpdateQuantity(item.productId, value)} testID={`${testID}-quantity-${item.productId}`} />
+              <QuantityStepper value={item.quantity} max={Math.min(item.product.stockAvailable, 10)} onChange={(value) => onUpdateQuantity(item.lineId ?? item.productId, value)} testID={`${testID}-quantity-${item.productId}`} />
             </View>
-            <Button variant="icon" accessibilityLabel={`Quitar ${item.product.name} de la bolsa`} onPress={() => onRemoveItem(item.productId)} leadingIcon={<Icon name="close" size={17} color={colors.textSecondary} />} />
+            <Button variant="icon" accessibilityLabel={`Quitar ${item.product.name} de la bolsa`} onPress={() => onRemoveItem(item.lineId ?? item.productId)} leadingIcon={<Icon name="close" size={17} color={colors.textSecondary} />} />
           </View>
         ))}
         <View style={styles.totals}>

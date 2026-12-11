@@ -216,7 +216,7 @@ export function P12BCheckoutScreen({
                     Resumen confirmado
                   </Text>
                   {checkout.items.map((item) => (
-                    <CheckoutSummaryRow key={item.productId} label={`${item.quantity} × ${item.product.name}`} value={formatCop(item.lineTotalCop)} />
+                    <CheckoutSummaryRow key={item.lineId ?? item.productId} label={`${item.quantity} × ${item.product.name}${item.variantLabel ? ` (${item.variantLabel})` : ''}`} value={formatCop(item.lineTotalCop)} />
                   ))}
                   <CheckoutSummaryRow label="Productos" value={formatCop(checkout.subtotalCop)} />
                   {checkout.discountCop > 0 ? <CheckoutSummaryRow label={`Cupón ${checkout.couponCode}`} value={`− ${formatCop(checkout.discountCop)}`} /> : null}

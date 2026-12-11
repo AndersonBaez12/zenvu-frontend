@@ -52,7 +52,30 @@ export interface BuyerCatalogFilters extends Omit<CatalogFilters, 'sortBy'> {
   readonly collectionTab: BuyerCatalogTab;
 }
 
+export interface BuyerProductVariant {
+  readonly id: string;
+  readonly color: string;
+  readonly size: string;
+  readonly stock: number;
+  readonly extraPriceCop: number;
+}
+
+export interface BuyerPersonalization {
+  readonly text: string;
+  readonly fileName?: string;
+}
+
+export interface BuyerCartOptions {
+  readonly variantId?: string;
+  readonly personalization?: BuyerPersonalization;
+}
+
 export interface CartItem {
+  /** Distingue dos líneas del mismo producto. Sin valor, la línea es el producto. */
+  readonly lineId?: string;
+  readonly variantId?: string;
+  readonly variantLabel?: string;
+  readonly personalization?: BuyerPersonalization;
   readonly productId: string;
   readonly product: Product;
   readonly quantity: number;
@@ -138,6 +161,8 @@ export type BuyerOrderStatus = 'preparing' | 'in_transit' | 'delivered' | 'cance
 export type BuyerOrderTab = 'active' | 'history' | 'reservations';
 
 export interface BuyerOrderItemSummary {
+  readonly variantLabel?: string;
+  readonly personalization?: BuyerPersonalization;
   readonly productId: string;
   readonly productName: string;
   readonly quantity: number;

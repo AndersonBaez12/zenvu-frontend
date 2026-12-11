@@ -1,5 +1,5 @@
 import { MOCK_PRODUCTS } from './catalogMock';
-import type { CompanyCategoryId, CompanyDashboardData, CompanyImage, CompanyOffer, CompanyOrderSummary, CompanyStoreProfile, CompanyProduct, CompanyReservationRule, CompanySession, StoreActivation, CompanyMember, CompanyReservation, CompanyReturn } from '../types/company';
+import type { CompanyCategoryId, CompanyDashboardData, CompanyImage, CompanyOffer, CompanyOrderSummary, CompanyStoreProfile, CompanyProduct, CompanyReservationRule, CompanySession, StoreActivation, CompanyMember, CompanyReservation, CompanyReturn, CompanyVariant, CompanyDriver, CompanyHub } from '../types/company';
 
 export const MOCK_COMPANY_SESSION: CompanySession = {
   userId: 'demo-company-user',
@@ -38,6 +38,13 @@ function imageFor(index: number, isPrimary: boolean): CompanyImage {
 // Debe coincidir con las reglas activas de MOCK_COMPANY_RESERVATION_RULES
 const RESERVABLE_PRODUCT_IDS: ReadonlySet<string> = new Set(['prod-smartphone-nova', 'prod-tablet-studio', 'prod-smartwatch-minimal']);
 
+// Suman las 16 unidades del producto de muestra
+const SNEAKER_VARIANTS: readonly CompanyVariant[] = [
+  { id: 'variant-1', color: 'Blanco', size: '38', sku: 'SNK-BL-38', stock: 6, extraPriceCop: 0 },
+  { id: 'variant-2', color: 'Blanco', size: '39', sku: 'SNK-BL-39', stock: 6, extraPriceCop: 20_000 },
+  { id: 'variant-3', color: 'Negro', size: '40', sku: 'SNK-NG-40', stock: 4, extraPriceCop: 0 },
+];
+
 export const MOCK_COMPANY_PRODUCTS: readonly CompanyProduct[] = Array.from({ length: 24 }, (_, index) => {
   const sourceProduct = MOCK_PRODUCTS[index % MOCK_PRODUCTS.length];
   const categoryId = CATEGORY_IDS[index % CATEGORY_IDS.length] ?? 'accessories';
@@ -58,6 +65,8 @@ export const MOCK_COMPANY_PRODUCTS: readonly CompanyProduct[] = Array.from({ len
     tiempoPreparacion: index === 7 ? '5 a 7 días hábiles' : '',
     images,
     updatedAtIso: '2026-12-05T09:00:00-05:00',
+    ...(index === 3 ? { isActive: false } : {}),
+    ...(index === 4 ? { variants: SNEAKER_VARIANTS } : {}),
   };
 });
 
@@ -132,6 +141,15 @@ export const MOCK_COMPANY_STORE_PROFILE: CompanyStoreProfile = {
   description: 'Tecnología con garantía y envíos a toda Colombia.',
   email: 'ventas@techstore.example',
 };
+
+export const MOCK_COMPANY_DRIVERS: readonly CompanyDriver[] = [
+  { id: 'driver-1', tenantId: MOCK_COMPANY_SESSION.tenantId, name: 'Julián Pérez', phone: '301 222 3344', vehicle: 'Moto', plate: 'ABC12D', active: true },
+];
+
+export const MOCK_COMPANY_HUBS: readonly CompanyHub[] = [
+  { id: 'hub-1', tenantId: MOCK_COMPANY_SESSION.tenantId, name: 'Bodega Centro' },
+  { id: 'hub-2', tenantId: MOCK_COMPANY_SESSION.tenantId, name: 'Punto Norte' },
+];
 
 export const MOCK_COMPANY_CARRIERS: readonly string[] = ['Servientrega', 'Coordinadora', 'Interrapidísimo', 'Envía'];
 

@@ -6,8 +6,7 @@ import type {
   BuyerProfilePreview,
   BuyerReservationSummary,
   BuyerScoringSummary,
-  CartItem,
-} from '../types/buyer';
+  CartItem, BuyerProductVariant } from '../types/buyer';
 import type { Product } from '../types/domain';
 
 function getProduct(productId: string): Product {
@@ -90,6 +89,16 @@ export const MOCK_BUYER_SCORING: BuyerScoringSummary = {
 export const MOCK_BUYER_PAYMENT_RISK_CONTEXT: BuyerPaymentRiskContext = {
   isNewAccount: false,
   buyerScoring: MOCK_BUYER_SCORING.score,
+};
+
+// El precio adicional se suma al del producto
+export const MOCK_BUYER_VARIANTS: Readonly<Record<string, readonly BuyerProductVariant[]>> = {
+  'prod-sneakers-blancos': [
+    { id: 'sneaker-blanco-38', color: 'Blanco', size: '38', stock: 6, extraPriceCop: 0 },
+    { id: 'sneaker-blanco-39', color: 'Blanco', size: '39', stock: 4, extraPriceCop: 20_000 },
+    { id: 'sneaker-blanco-41', color: 'Blanco', size: '41', stock: 0, extraPriceCop: 0 },
+    { id: 'sneaker-negro-40', color: 'Negro', size: '40', stock: 3, extraPriceCop: 0 },
+  ],
 };
 
 export const MOCK_BUYER_CART_ITEMS: readonly CartItem[] = [

@@ -95,6 +95,9 @@ describe('P03BRegisterScreen (Registro progresivo aislado)', () => {
       'Zenvu2026!',
     );
 
+    fireEvent.changeText(view.getByTestId('p03b-nit-input'), '901.555.204-1');
+    fireEvent.changeText(view.getByTestId('p03b-phone-input'), '300 555 0142');
+
     fireEvent.press(view.getByTestId('p03b-step1-next'));
     expect(view.getByTestId('p03b-step2-container')).toBeTruthy();
 
@@ -128,6 +131,10 @@ describe('P03BRegisterScreen (Registro progresivo aislado)', () => {
     // Aceptar solo las 2 obligatorias (marketing sigue false) permite completar el registro
     fireEvent.press(view.getByTestId('p03b-consent-terms'));
     fireEvent.press(view.getByTestId('p03b-consent-data'));
+    // Sin los términos comerciales la tienda no se crea
+    fireEvent.press(view.getByTestId('p03b-submit-button'));
+    expect(onSubmitRegister).not.toHaveBeenCalled();
+    fireEvent.press(view.getByTestId('p03b-consent-commercial'));
     fireEvent.press(view.getByTestId('p03b-submit-button'));
 
     await waitFor(() => {
@@ -139,6 +146,9 @@ describe('P03BRegisterScreen (Registro progresivo aislado)', () => {
       storeDraftName: 'Estudio Norte S.A.S.',
       sellerOnboardingStatus: 'draft',
       requiredInitialPdfs: 0,
+      nit: '9015552041',
+      contactPhone: '300 555 0142',
+      commercialTermsAccepted: true,
       email: 'norte@zenvu.co',
       password: 'Zenvu2026!',
       confirmPassword: 'Zenvu2026!',

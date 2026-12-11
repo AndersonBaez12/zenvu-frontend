@@ -1,4 +1,5 @@
 import React from 'react';
+import { TextAction } from '../../../components/ui/ListParts';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../../components/ui/Button';
 import { SafeImage } from '../../../components/ui/SafeImage';
@@ -13,12 +14,14 @@ export interface CartItemRowProps {
   readonly item: CartItem;
   readonly onUpdateQuantity?: (productId: string, quantity: number) => void;
   readonly onRequestRemove: (item: CartItem) => void;
+  readonly onEditText?: (item: CartItem) => void;
 }
 
 export function CartItemRow({
   item,
   onUpdateQuantity,
   onRequestRemove,
+  onEditText,
 }: CartItemRowProps): React.JSX.Element {
   const { colors, typography, components, isDark, isHighContrast, reduceTransparency } = useTheme();
   const subtleBorder = isHighContrast
@@ -53,6 +56,13 @@ export function CartItemRow({
           <Text style={[typography.micro, { color: colors.textSecondary }]}>
             {item.product.seller.commercialName}
           </Text>
+          {item.variantLabel ? <Text style={[typography.micro, { color: colors.textSecondary }]}>{item.variantLabel}</Text> : null}
+          {item.personalization ? (
+            <>
+              <Text style={[typography.micro, { color: colors.textSecondary }]}>Personalización: {item.personalization.text}</Text>
+              {onEditText ? <TextAction testID={`p12a-edit-text-${item.lineId ?? item.productId}`} label="Cambiar texto" accessibilityLabel={`Cambiar la personalización de ${item.product.name}`} onPress={() => onEditText(item)} /> : null}
+            </>
+          ) : null}
           <Text
             style={[
               typography.bodyDense,
@@ -82,7 +92,7 @@ export function CartItemRow({
             label="−"
             accessibilityLabel={`Reducir ${item.product.name}`}
             disabled={item.quantity <= 1}
-            onPress={() => onUpdateQuantity?.(item.productId, item.quantity - 1)}
+            onPress={() => onUpdateQuantity?.(item.lineId ?? item.productId, item.quantity - 1)}
             style={styles.stepButton}
           />
           <Text
@@ -97,7 +107,7 @@ export function CartItemRow({
             label="+"
             accessibilityLabel={`Aumentar ${item.product.name}`}
             disabled={item.quantity >= Math.min(10, item.product.stockAvailable)}
-            onPress={() => onUpdateQuantity?.(item.productId, item.quantity + 1)}
+            onPress={() => onUpdateQuantity?.(item.lineId ?? item.productId, item.quantity + 1)}
             style={styles.stepButton}
           />
         </View>

@@ -95,6 +95,7 @@ export class MockAuthService implements AuthService {
   private readonly resetSessions = new Map<string, PendingResetEntry>();
   private readonly recoveryChallenges = new Map<string, RecoveryChallengeEntry>();
   private readonly ramAccounts = new Map<string, RegisteredAccountPreview>();
+  private readonly registeredNits = new Set<string>();
   private sequenceCounter = 0;
 
   private nextEphemeralId(prefix: string): string {
@@ -180,6 +181,14 @@ export class MockAuthService implements AuthService {
       payload.role === 'seller' && payload.storeDraftName?.trim()
         ? payload.storeDraftName.trim()
         : payload.fullName.trim();
+
+    if (payload.role === 'seller') {
+      const nit = payload.nit.slice(0, 9);
+      if (this.registeredNits.has(nit)) {
+        return authFail({ code: 'VALIDATION_ERROR', message: 'Ya hay una tienda con ese NIT.', fieldErrors: { nit: 'Ya hay una tienda con ese NIT.' }, statusCode: 409 });
+      }
+      this.registeredNits.add(nit);
+    }
 
     this.ramAccounts.set(normalizedEmail, { role: payload.role, displayName });
     return {

@@ -4,7 +4,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
-## [1.0.0] - 2026-12-DD
+## [1.0.0] - 2026-12-11
 ### Added
 - Autenticacion y registro de usuarios (comprador, empresa, administrador).
 - Flujo del comprador: catalogo, detalle de producto, compra, despacho y postventa.

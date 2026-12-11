@@ -4,6 +4,7 @@ import { AccessibleModal } from '../../components/ui/AccessibleModal';
 import { Button } from '../../components/ui/Button';
 import { ChoiceChips, PageHeading } from '../../components/ui/FormParts';
 import { CheckRow } from '../../components/ui/ListParts';
+import { ProgressFill } from '../../components/ui/Reveal';
 import { ErrorState, OfflineBanner, Skeleton } from '../../components/ui/States';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
 import { useResponsive } from '../../hooks/useResponsive';
@@ -146,7 +147,7 @@ export function P36AStoreActivationScreen({ uiState, activation, storeName, veri
           accessibilityValue={{ min: 0, max: 3, now: ready }}
           style={[styles.bar, { backgroundColor: colors.bgSubtle, borderColor: colors.divider }]}
         >
-          <View style={[styles.fill, { width: `${(ready / 3) * 100}%`, backgroundColor: colors.accentBg }]} />
+          <ProgressFill percent={(ready / 3) * 100} style={[styles.fill, { backgroundColor: colors.accentBg }]} />
         </View>
       </View>
 

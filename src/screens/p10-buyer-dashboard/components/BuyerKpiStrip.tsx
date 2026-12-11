@@ -1,12 +1,14 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getWebFocusRingStyle } from '../../../theme/focus';
+import { getPressFeedbackStyle, MOTION_SCALE } from '../../../theme/motion';
 import { useTheme } from '../../../theme/ThemeContext';
 import { RADII } from '../../../theme/tokens';
 import { TABULAR_NUMS_STYLE } from '../../../theme/typography';
 import type { BuyerDashboardKpis, BuyerOrderTab } from '../../../types/buyer';
 import { BuyerIcon, type BuyerIconName } from '../../../components/buyer/BuyerIcons';
 import { Icon } from '../../../components/icons/Icons';
+import { CountUp } from '../../../components/ui/CountUp';
 import { SurfaceCard } from '../../../components/ui/SurfaceCard';
 
 export interface BuyerKpiStripProps {
@@ -19,8 +21,9 @@ export interface BuyerKpiStripProps {
 }
 
 export function BuyerKpiStrip({ kpis, onOpenOrdersTab, onOpenCatalog, compact = false, singleColumn = false, testID = 'p10-kpi-strip' }: BuyerKpiStripProps): React.JSX.Element {
-  const { colors, typography } = useTheme();
+  const { colors, typography, reduceMotion } = useTheme();
   const [focusedTile, setFocusedTile] = React.useState<string | null>(null);
+  const [hoveredTile, setHoveredTile] = React.useState<string | null>(null);
   const tiles: readonly { label: string; value: number; icon: BuyerIconName | 'heart'; action?: () => void; detail?: string; tone: 'accent' | 'warning' }[] = [
     { label: 'En camino', value: kpis.inTransitCount, icon: 'truck', action: () => onOpenOrdersTab('active'), tone: 'accent' },
     { label: 'Favoritos', value: kpis.favoritesCount, icon: 'heart', action: onOpenCatalog, tone: 'accent' },
@@ -35,7 +38,7 @@ export function BuyerKpiStrip({ kpis, onOpenOrdersTab, onOpenCatalog, compact = 
             {compact ? null : <View style={[styles.iconWrap, { backgroundColor: item.tone === 'warning' ? colors.statusWarningBg : colors.bgAccentSoft }]}>
               {item.icon === 'heart' ? <Icon name="heart-filled" size={18} color={colors.accentIcon} /> : <BuyerIcon name={item.icon} size={18} color={item.tone === 'warning' ? colors.statusWarning : colors.accentIcon} />}
             </View>}
-            <Text style={[typography.sectionTitle, styles.value, { color: colors.textPrimary }, TABULAR_NUMS_STYLE]}>{item.value}</Text>
+            <CountUp value={item.value} style={[typography.sectionTitle, styles.value, { color: colors.textPrimary }, TABULAR_NUMS_STYLE]} />
             <Text style={[typography.micro, styles.label, { color: colors.textSecondary }]}>{compact && item.label === 'Notificaciones' ? 'Avisos' : item.label}</Text>
             {item.detail ? <Text style={[typography.micro, styles.label, { color: colors.textSecondary }]}>{item.detail}</Text> : null}
           </SurfaceCard>
@@ -49,7 +52,9 @@ export function BuyerKpiStrip({ kpis, onOpenOrdersTab, onOpenCatalog, compact = 
             onPress={item.action}
             onFocus={() => setFocusedTile(item.label)}
             onBlur={() => setFocusedTile((current) => current === item.label ? null : current)}
-            style={({ pressed }) => [styles.tilePressable, compact ? styles.compactPressable : null, pressed ? styles.pressed : null, getWebFocusRingStyle(focusedTile === item.label, colors.focusRing)]}
+            onHoverIn={Platform.OS === 'web' ? () => setHoveredTile(item.label) : undefined}
+            onHoverOut={Platform.OS === 'web' ? () => setHoveredTile(null) : undefined}
+            style={({ pressed }) => [styles.tilePressable, compact ? styles.compactPressable : null, getPressFeedbackStyle(pressed, reduceMotion, MOTION_SCALE.cardPress, hoveredTile === item.label), getWebFocusRingStyle(focusedTile === item.label, colors.focusRing)]}
           >
             {tile}
           </Pressable>

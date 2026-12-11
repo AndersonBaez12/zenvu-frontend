@@ -3,11 +3,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BuyerAfterSalesFrame, BuyerAfterSalesStatePanel } from '../../components/buyer';
 import { Icon } from '../../components/icons/Icons';
 import { Button } from '../../components/ui/Button';
+import { ExitRow } from '../../components/ui/Effects';
 import { ListCard, TextAction } from '../../components/ui/ListParts';
 import { SafeImage } from '../../components/ui/SafeImage';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
 import type { ArchivedBuyerFavorite } from '../../data/buyerAfterSalesMock';
 import { MOCK_BUYER_ARCHIVED_FAVORITES } from '../../data/buyerAfterSalesMock';
+import { useExitList } from '../../hooks/useExitList';
 import { useResponsive } from '../../hooks/useResponsive';
 import { getFloatingContactShadowStyle } from '../../theme/shadows';
 import { useTheme } from '../../theme/ThemeContext';
@@ -79,6 +81,7 @@ export function P13FavoritesScreen({
     [favoriteProductIds, products],
   );
 
+  const exitList = useExitList();
   const removeFavorite = (id: string): void => {
     setLastRemoved(cards.find((item) => item.id === id) ?? null);
     onToggleFavorite(id);
@@ -160,11 +163,10 @@ export function P13FavoritesScreen({
                   ? item.image.darkSource
                   : item.image?.source;
               return (
+                <ExitRow key={item.id} exiting={exitList.isExiting(item.id)} style={{ width: columns === 1 ? '100%' : cardWidth }}>
                 <SurfaceCard
-                  key={item.id}
                   testID={`p13-favorite-${item.id}`}
                   borderRadius={RADII.card}
-                  style={{ width: columns === 1 ? '100%' : cardWidth }}
                   contentStyle={styles.card}
                 >
                   {item.image && imageSource ? (
@@ -186,7 +188,7 @@ export function P13FavoritesScreen({
                     testID={`p13-toggle-${item.id}`}
                     accessibilityRole="button"
                     accessibilityLabel={`Quitar ${item.name} de favoritos`}
-                    onPress={() => removeFavorite(item.id)}
+                    onPress={() => exitList.exit(item.id, () => removeFavorite(item.id))}
                     style={[styles.heart, { backgroundColor: colors.bgSurface, borderColor: subtleBorder, borderWidth: components.borderWidth }]}
                   >
                     <Icon name="heart-filled" size={18} color={colors.accentIcon} />
@@ -201,6 +203,7 @@ export function P13FavoritesScreen({
                     {formatCop(item.priceCop)}
                   </Text>
                 </SurfaceCard>
+                </ExitRow>
               );
             })}
           </View>

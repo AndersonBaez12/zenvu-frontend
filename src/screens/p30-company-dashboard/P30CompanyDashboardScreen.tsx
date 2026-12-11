@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '../../components/icons/Icons';
 import { Button } from '../../components/ui/Button';
+import { CountUp } from '../../components/ui/CountUp';
 import { EmptyState, ErrorState, OfflineBanner, Skeleton } from '../../components/ui/States';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
 import { useResponsive } from '../../hooks/useResponsive';
@@ -127,9 +128,7 @@ export function P30CompanyDashboardScreen({
             <View style={[styles.iconWrap, { backgroundColor: colors.bgAccentSoft }]}>
               <Icon name={item.icon} size={17} color={colors.accentIcon} />
             </View>
-            <Text style={[typography.sectionTitle, styles.kpiValue, { color: colors.textPrimary }, TABULAR_NUMS_STYLE]}>
-              {item.value}
-            </Text>
+            <CountUp value={item.value} style={[typography.sectionTitle, styles.kpiValue, { color: colors.textPrimary }, TABULAR_NUMS_STYLE]} />
             <Text style={[typography.micro, styles.kpiLabel, { color: colors.textSecondary }]}>
               {item.label}
             </Text>

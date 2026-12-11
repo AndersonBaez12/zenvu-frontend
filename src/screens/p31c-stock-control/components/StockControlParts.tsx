@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CompanyStatusBadge } from '../../../components/company/CompanyStatusBadge';
+import { FlashOnChange } from '../../../components/ui/Effects';
 import { SafeImage } from '../../../components/ui/SafeImage';
 import { getWebFocusRingStyle } from '../../../theme/focus';
 import { useTheme } from '../../../theme/ThemeContext';
@@ -73,6 +74,7 @@ export function StockProductRow({
         </Text>
         <CompanyStatusBadge status={resolveStatus(product.stock)} />
       </View>
+      <FlashOnChange value={product.stock} borderRadius={RADII.md} />
     </Pressable>
   );
 }

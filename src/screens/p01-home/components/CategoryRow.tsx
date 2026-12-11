@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Animated,
   Platform,
   Pressable,
   ScrollView,
@@ -9,7 +8,6 @@ import {
   View,
 } from 'react-native';
 import { Icon, SurfaceCard } from '../../../components';
-import { useCardEntrance } from '../../../hooks/useCardEntrance';
 import { useResponsive } from '../../../hooks/useResponsive';
 import { getWebFocusRingStyle } from '../../../theme/focus';
 import {
@@ -47,7 +45,6 @@ interface CategoryTileProps {
 
 function CategoryTile({
   category,
-  index,
   selectedCategoryId,
   onSelectCategory,
   testID,
@@ -66,7 +63,6 @@ function CategoryTile({
     reduceMotion,
   } = useTheme();
   const [hovered, setHovered] = useState<boolean>(false);
-  const entrance = useCardEntrance(index, reduceMotion);
   const isSelected = selectedCategoryId === category.id;
   const isHovered = hovered && !reduceMotion;
   const keyId = `cat-${category.id}`;
@@ -87,14 +83,10 @@ function CategoryTile({
   );
 
   return (
-    <Animated.View
+    <View
       style={[
         useHorizontalScroll ? styles.tileScrollSlot : styles.tileFlexSlot,
         isScaledScroll ? styles.tileScrollSlotScaled : null,
-        {
-          opacity: entrance.opacity,
-          transform: [{ translateY: entrance.translateY }],
-        },
         getWebFocusRingStyle(focusedKey === keyId, colors.focusRing),
       ]}
     >
@@ -204,7 +196,7 @@ function CategoryTile({
           </Pressable>
         </SurfaceCard>
       </View>
-    </Animated.View>
+    </View>
   );
 }
 

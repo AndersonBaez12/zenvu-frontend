@@ -11,6 +11,7 @@ import { BuyerIcon, type BuyerIconName } from '../../components/buyer/BuyerIcons
 import { Icon } from '../../components/icons/Icons';
 import { AccessibleModal } from '../../components/ui/AccessibleModal';
 import { Button } from '../../components/ui/Button';
+import { ProgressFill } from '../../components/ui/Reveal';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
 import { MOCK_BUYER_PQRS_REFERENCE } from '../../data/buyerAfterSalesMock';
 import { getWebFocusRingStyle } from '../../theme/focus';
@@ -176,7 +177,7 @@ export function P18ProfileScreen({
                   accessibilityValue={{ min: 0, max: 5, now: scoring.score }}
                   style={[styles.scoreTrack, { backgroundColor: colors.bgSubtle }]}
                 >
-                  <View style={[styles.scoreFill, { backgroundColor: colors.accentBg, width: `${Math.min(100, Math.max(0, (scoring.score / 5) * 100))}%` }]} />
+                  <ProgressFill percent={(scoring.score / 5) * 100} style={[styles.scoreFill, { backgroundColor: colors.accentBg }]} />
                 </View>
 
                 <View style={[styles.kpis, accessibility.fontScaleMultiplier >= 1.5 ? styles.kpisWrap : null]}>

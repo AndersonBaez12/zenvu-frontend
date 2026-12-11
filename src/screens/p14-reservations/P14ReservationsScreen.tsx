@@ -5,6 +5,7 @@ import { Icon } from '../../components/icons/Icons';
 import { AccessibleModal } from '../../components/ui/AccessibleModal';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
+import { ProgressFill } from '../../components/ui/Reveal';
 import { SafeImage } from '../../components/ui/SafeImage';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
 import { useTheme } from '../../theme/ThemeContext';
@@ -110,7 +111,7 @@ export function P14ReservationsScreen({
                         accessibilityValue={{ min: 0, max: reservation.totalCop, now: paidCop }}
                         style={[styles.progressTrack, { backgroundColor: colors.bgSubtle }]}
                       >
-                        <View style={[styles.progressFill, { backgroundColor: colors.accentBg, width: `${progress}%` }]} />
+                        <ProgressFill percent={progress} style={[styles.progressFill, { backgroundColor: colors.accentBg }]} />
                       </View>
                       <View style={styles.payRow}>
                         <View style={styles.productCopy}>

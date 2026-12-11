@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { AuthHeading, Button, Icon } from '../../../components';
+import { AuthHeading, Button } from '../../../components';
+import { BurstOnMount, DrawCheck } from '../../../components/ui/Effects';
 import { useTheme } from '../../../theme/ThemeContext';
 import { RADII, SPACING } from '../../../theme/tokens';
 import type { RegistrationRole } from '../../../types/auth';
@@ -39,7 +40,8 @@ export function RegisterStepComplete({
             },
           ]}
         >
-          <Icon name="check" size={26} color={colors.statusSuccess} />
+          <DrawCheck size={28} color={colors.statusSuccess} />
+          <BurstOnMount kind="sparks" color={colors.statusSuccess} />
         </View>
       )}
 

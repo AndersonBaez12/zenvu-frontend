@@ -3,9 +3,12 @@ import type { ViewStyle } from 'react-native';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { BuyerIcon, BuyerPageLayout } from '../../components/buyer';
 import { Button } from '../../components/ui/Button';
+import { DrawCheck, ExitRow } from '../../components/ui/Effects';
 import { GlassTextField } from '../../components/ui/GlassTextField';
+import { PopIn } from '../../components/ui/Reveal';
 import { EmptyState } from '../../components/ui/States';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
+import { useExitList } from '../../hooks/useExitList';
 import { useResponsive } from '../../hooks/useResponsive';
 import { createBuyerCheckoutQuote } from '../../services/buyerCheckoutService';
 import { useTheme } from '../../theme/ThemeContext';
@@ -66,6 +69,8 @@ export function P12ACartScreen({
         ? 'El IVA se calcula y añade al subtotal de productos.'
         : 'El IVA está incluido en algunos precios y se añade en otros.';
 
+  const exitList = useExitList();
+
   const applyCoupon = (): void => {
     const result = createBuyerCheckoutQuote(cartSummary.items, couponDraft);
     if (result.ok) {
@@ -78,7 +83,11 @@ export function P12ACartScreen({
 
   const confirmPendingAction = (): void => {
     if (confirmAction?.kind === 'clear') onClearCart();
-    if (confirmAction?.kind === 'remove') onRemoveCartItem?.(confirmAction.item.lineId ?? confirmAction.item.productId);
+    if (confirmAction?.kind === 'remove') {
+      const removeId = confirmAction.item.lineId ?? confirmAction.item.productId;
+      // La fila sale deslizando y plegándose; el borrado real corre al terminar (de inmediato con reduce-motion).
+      exitList.exit(removeId, () => onRemoveCartItem?.(removeId));
+    }
     setConfirmAction(null);
   };
 
@@ -134,13 +143,14 @@ export function P12ACartScreen({
             <View style={[styles.columns, responsive.width >= 1024 ? styles.desktopColumns : null]}>
               <View style={styles.itemsColumn}>
                 {cartSummary.items.map((item) => (
-                  <CartItemRow
-                    key={item.lineId ?? item.productId}
-                    onEditText={onUpdatePersonalization ? setEditingText : undefined}
-                    item={item}
-                    onUpdateQuantity={onUpdateCartItemQuantity}
-                    onRequestRemove={(target) => setConfirmAction({ kind: 'remove', item: target })}
-                  />
+                  <ExitRow key={item.lineId ?? item.productId} exiting={exitList.isExiting(item.lineId ?? item.productId)}>
+                    <CartItemRow
+                      onEditText={onUpdatePersonalization ? setEditingText : undefined}
+                      item={item}
+                      onUpdateQuantity={onUpdateCartItemQuantity}
+                      onRequestRemove={(target) => setConfirmAction({ kind: 'remove', item: target })}
+                    />
+                  </ExitRow>
                 ))}
 
                 <Button
@@ -182,9 +192,14 @@ export function P12ACartScreen({
                   </View>
                   {couponError ? <Text nativeID="p12a-coupon-error" role="alert" style={[typography.micro, { color: colors.statusDanger }]}>{couponError}</Text> : null}
                   {couponCode ? (
-                    <Text testID="p12a-coupon-applied" style={[typography.micro, { color: colors.statusSuccess }]}>
-                      Cupón {couponCode} aplicado · 5 % de descuento
-                    </Text>
+                    <View style={styles.couponApplied}>
+                      <PopIn burst>
+                        <DrawCheck size={16} color={colors.statusSuccess} />
+                      </PopIn>
+                      <Text testID="p12a-coupon-applied" style={[typography.micro, { color: colors.statusSuccess }]}>
+                        Cupón {couponCode} aplicado · 5 % de descuento
+                      </Text>
+                    </View>
                   ) : (
                     <Text style={[typography.micro, { color: colors.textSecondary }]}>
                       Prueba el cupón ZENVU-PROMO-26 · 5 % sobre productos.
@@ -272,6 +287,7 @@ const styles = StyleSheet.create({
   summaryColumn: { width: '100%', maxWidth: 520, alignSelf: 'stretch' },
   desktopSummaryColumn: { width: '42%', flexShrink: 0 },
   summaryCard: { gap: SPACING[3], padding: SPACING[4] },
+  couponApplied: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   couponRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   couponFieldWrap: { flex: 1, minWidth: 160 },
   applyButton: { minWidth: 96, minHeight: 48 },

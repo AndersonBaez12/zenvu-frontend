@@ -5,6 +5,7 @@ import { CompanyStatusBadge } from '../../components/company/CompanyStatusBadge'
 import { HideProductSheet } from '../../components/company/HideProductSheet';
 import { StatusPill, TextAction } from '../../components/ui/ListParts';
 import { Button } from '../../components/ui/Button';
+import { FlashOnChange } from '../../components/ui/Effects';
 import { EmptyState, ErrorState, OfflineBanner, Skeleton } from '../../components/ui/States';
 import { SafeImage } from '../../components/ui/SafeImage';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
@@ -232,6 +233,7 @@ export function P31CompanyInventoryScreen({
                 />
               ) : null}
             </View>
+            <FlashOnChange value={`${product.stock}|${product.isActive}`} borderRadius={RADII.card} />
           </SurfaceCard>
         ))}
       </View>

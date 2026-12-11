@@ -3,6 +3,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { BuyerPageLayout } from '../../components/buyer';
 import { Icon } from '../../components/icons/Icons';
 import { Button } from '../../components/ui/Button';
+import { DrawCheck } from '../../components/ui/Effects';
+import { PopIn } from '../../components/ui/Reveal';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
 import { useTheme } from '../../theme/ThemeContext';
 import { SPACING } from '../../theme/tokens';
@@ -201,7 +203,7 @@ export function P12CPaymentScreen({
                   </View>
                   {stepUpKycApproved ? (
                     <View style={styles.verifiedRow}>
-                      <Icon name="check" size={15} color={colors.statusSuccess} />
+                      <PopIn burst><DrawCheck size={17} color={colors.statusSuccess} /></PopIn>
                       <Text testID="p12c-kyc-complete" style={[typography.micro, { color: colors.statusSuccess, fontWeight: '600' }]}>
                         Verificación completada
                       </Text>
@@ -229,7 +231,7 @@ export function P12CPaymentScreen({
               </View>
               {threeDSAuthenticated ? (
                 <View style={styles.verifiedRow}>
-                  <Icon name="check" size={15} color={colors.statusSuccess} />
+                  <PopIn burst><DrawCheck size={17} color={colors.statusSuccess} /></PopIn>
                   <Text testID="p12c-3ds-complete" style={[typography.micro, { color: colors.statusSuccess, fontWeight: '600' }]}>
                     Validación con tu banco completada
                   </Text>

@@ -5,6 +5,7 @@ import { BuyerAfterSalesFrame, BuyerAfterSalesStatePanel } from '../../component
 import { BuyerIcon } from '../../components/buyer/BuyerIcons';
 import { Icon } from '../../components/icons/Icons';
 import { Button } from '../../components/ui/Button';
+import { DrawLine, Pulse } from '../../components/ui/Effects';
 import { EmptyState } from '../../components/ui/States';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
 import { useTheme } from '../../theme/ThemeContext';
@@ -191,17 +192,17 @@ function TimelineRow({
           {isComplete ? (
             <Icon name="check" size={15} color={colors.accentOnBg} strokeWidth={2.4} />
           ) : isCurrent ? (
-            <View style={[styles.currentDot, { backgroundColor: colors.accentIcon }]} />
+            <Pulse><View style={[styles.currentDot, { backgroundColor: colors.accentIcon }]} /></Pulse>
           ) : (
             <View style={[styles.upcomingRing, { borderColor: colors.textSecondary }]} />
           )}
         </View>
         {!isLast ? (
-          <View
-            style={[
-              styles.connector,
-              { backgroundColor: isComplete ? colors.accentIcon : colors.divider },
-            ]}
+          <DrawLine
+            done={isComplete}
+            doneColor={colors.accentIcon}
+            idleColor={colors.divider}
+            style={styles.connector}
           />
         ) : null}
       </View>

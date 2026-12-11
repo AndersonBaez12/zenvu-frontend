@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ListCard, StatusPill, TextAction } from '../../../components/ui/ListParts';
+import { ProgressFill } from '../../../components/ui/Reveal';
 import { EmptyState } from '../../../components/ui/States';
 import { useTheme } from '../../../theme/ThemeContext';
 import { RADII } from '../../../theme/tokens';
@@ -31,7 +32,7 @@ export function ReceivedReservations({ reservations, offline, onCancel }: {
               <>
                 <Text style={[typography.micro, { color: colors.textPrimary }]}>Abonado {formatCop(item.paidCop)} de {formatCop(item.totalCop)}</Text>
                 <View accessibilityRole="progressbar" accessibilityLabel={`Abonado de ${item.code}`} accessibilityValue={{ min: 0, max: 100, now: percent }} style={[styles.bar, { backgroundColor: colors.bgSubtle, borderColor: colors.divider }]}>
-                  <View style={[styles.fill, { width: `${percent}%`, backgroundColor: colors.accentBg }]} />
+                  <ProgressFill percent={percent} style={[styles.fill, { backgroundColor: colors.accentBg }]} />
                 </View>
                 <View style={styles.head}>
                   <Text style={[typography.micro, styles.due, { color: colors.textSecondary }]}>Vence el {formatBogotaDate(new Date(item.dueAtIso))}</Text>

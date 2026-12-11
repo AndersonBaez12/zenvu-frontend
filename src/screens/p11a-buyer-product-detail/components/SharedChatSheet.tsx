@@ -3,6 +3,8 @@ import { Platform, ScrollView, StyleSheet, Text } from 'react-native';
 import { AccessibleModal } from '../../../components/ui/AccessibleModal';
 import { Button } from '../../../components/ui/Button';
 import { ChatThread } from '../../../components/ui/ChatThread';
+import { DrawCheck } from '../../../components/ui/Effects';
+import { PopIn } from '../../../components/ui/Reveal';
 import { SwitchSettingRow } from '../../../components/ui/SwitchSettingRow';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { SharedChat } from '../../../types/chat';
@@ -28,7 +30,7 @@ export function SharedChatSheet({ visible, productName, chat, onSend, onToggleLi
       {chat ? (
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
           <Text selectable testID="p11a-shared-link" style={[typography.bodyDense, { color: chat.linkEnabled ? colors.textPrimary : colors.textSecondary }]}>{chat.link}</Text>
-          {Platform.OS === 'web' && chat.linkEnabled ? <Button testID="p11a-copy-link" variant="secondary" fullWidth label={copied ? 'Enlace copiado' : 'Copiar enlace'} onPress={copy} /> : null}
+          {Platform.OS === 'web' && chat.linkEnabled ? <Button testID="p11a-copy-link" variant="secondary" fullWidth label={copied ? 'Enlace copiado' : 'Copiar enlace'} leadingIcon={copied ? <PopIn><DrawCheck size={18} color={colors.textPrimary} /></PopIn> : undefined} onPress={copy} /> : null}
           <SwitchSettingRow title="Enlace activo" description={chat.linkEnabled ? 'Quien lo tenga puede entrar al chat.' : 'Nadie puede entrar. La conversación se conserva.'} value={chat.linkEnabled} onValueChange={onToggleLink} switchTestID="p11a-link-enabled" accessibilityLabel="Enlace activo" />
           {chat.messages.length === 0 ? <Text style={[typography.micro, { color: colors.textSecondary }]}>Comparte el enlace. Los mensajes aparecen aquí.</Text> : null}
           <ChatThread testID="p11a-chat" messages={chat.messages} disabled={!chat.linkEnabled} onSend={onSend} />

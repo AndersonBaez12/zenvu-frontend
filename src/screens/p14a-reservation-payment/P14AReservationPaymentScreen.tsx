@@ -3,6 +3,8 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BuyerAfterSalesFrame, BuyerAfterSalesStatePanel, BuyerIcon } from '../../components/buyer';
 import { Icon } from '../../components/icons/Icons';
 import { Button } from '../../components/ui/Button';
+import { DrawCheck } from '../../components/ui/Effects';
+import { PopIn } from '../../components/ui/Reveal';
 import { GlassTextField } from '../../components/ui/GlassTextField';
 import { EmptyState } from '../../components/ui/States';
 import { SurfaceCard } from '../../components/ui/SurfaceCard';
@@ -225,7 +227,7 @@ export function P14AReservationPaymentScreen({
               </View>
               {threeDS ? (
                 <View style={styles.verifiedRow}>
-                  <Icon name="check" size={15} color={colors.statusSuccess} />
+                  <PopIn burst><DrawCheck size={17} color={colors.statusSuccess} /></PopIn>
                   <Text testID="p14a-3ds-complete" style={[typography.micro, { color: colors.statusSuccess, fontWeight: '600' }]}>
                     3DS confirmado
                   </Text>

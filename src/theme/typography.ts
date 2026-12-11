@@ -1,13 +1,17 @@
-import type { TextStyle } from 'react-native';
+import { Platform, type TextStyle } from 'react-native';
 import type { FontScaleMultiplier } from '../types/ui';
 
+// En web el texto se pinta antes de que lleguen las fuentes: sin respaldo saldría en Times
+const withFallback = (name: string): string =>
+  Platform.OS === 'web' ? `${name}, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` : name;
+
 export const FONT_FAMILIES = {
-  headingSemiBold: 'PlusJakartaSans_600SemiBold',
-  headingBold: 'PlusJakartaSans_700Bold',
-  bodyRegular: 'Inter_400Regular',
-  bodyMedium: 'Inter_500Medium',
-  bodySemiBold: 'Inter_600SemiBold',
-  bodyBold: 'Inter_700Bold',
+  headingSemiBold: withFallback('PlusJakartaSans_600SemiBold'),
+  headingBold: withFallback('PlusJakartaSans_700Bold'),
+  bodyRegular: withFallback('Inter_400Regular'),
+  bodyMedium: withFallback('Inter_500Medium'),
+  bodySemiBold: withFallback('Inter_600SemiBold'),
+  bodyBold: withFallback('Inter_700Bold'),
 } as const;
 
 export const TABULAR_NUMS_STYLE: TextStyle = {
@@ -50,9 +54,45 @@ export interface TypographyScale {
   readonly badge: TextStyle;
 }
 
+export interface TypographyModes {
+  readonly readingMode?: boolean;
+  readonly boldText?: boolean;
+}
+
+// Texto corrido y títulos; el logotipo y los precios no cambian de espaciado
+const READING_BODY: readonly (keyof TypographyScale)[] = ['body', 'bodyDense', 'micro', 'cardTitle', 'badge'];
+const READING_TITLES: readonly (keyof TypographyScale)[] = ['heroTitle', 'pageTitle', 'sectionTitle'];
+
+const HEAVIER_FAMILY: Partial<Record<string, { readonly fontFamily: string; readonly fontWeight: TextStyle['fontWeight'] }>> = {
+  [FONT_FAMILIES.bodyRegular]: { fontFamily: FONT_FAMILIES.bodySemiBold, fontWeight: '600' },
+  [FONT_FAMILIES.bodyMedium]: { fontFamily: FONT_FAMILIES.bodySemiBold, fontWeight: '600' },
+  [FONT_FAMILIES.bodySemiBold]: { fontFamily: FONT_FAMILIES.bodyBold, fontWeight: '700' },
+};
+
+function withSpacing(style: TextStyle, lineRatio: number, letterRatio: number): TextStyle {
+  const size = style.fontSize ?? 14;
+  // `wordSpacing` solo existe en la web
+  const words = Platform.OS === 'web' ? ({ wordSpacing: Math.round(size * 0.12 * 10) / 10 } as TextStyle) : null;
+  return { ...style, lineHeight: Math.round(size * lineRatio), letterSpacing: Math.round(size * letterRatio * 10) / 10, ...words };
+}
+
+function applyModes(scale: TypographyScale, { readingMode, boldText }: TypographyModes): TypographyScale {
+  if (!readingMode && !boldText) return scale;
+  const next: Record<string, TextStyle> = { ...scale };
+  for (const key of Object.keys(next) as (keyof TypographyScale)[]) {
+    let style = scale[key];
+    if (boldText && key !== 'wordmark' && key !== 'tagline') style = { ...style, ...HEAVIER_FAMILY[style.fontFamily ?? ''] };
+    if (readingMode && READING_BODY.includes(key)) style = withSpacing(style, 1.75, 0.04);
+    if (readingMode && READING_TITLES.includes(key)) style = withSpacing(style, 1.35, 0.01);
+    if (readingMode && key === 'input') style = { ...style, letterSpacing: 0.6 };
+    next[key] = style;
+  }
+  return next as unknown as TypographyScale;
+}
+
 export function createTypographyScale(
   multiplier: FontScaleMultiplier,
-  options?: { readonly isCompact?: boolean; readonly isDesktop?: boolean },
+  options?: { readonly isCompact?: boolean; readonly isDesktop?: boolean } & TypographyModes,
 ): TypographyScale {
   const isCompact = options?.isCompact ?? false;
   const isDesktop = options?.isDesktop ?? false;
@@ -68,8 +108,8 @@ export function createTypographyScale(
   const heroTitleSize = scaleFont(isDesktop ? 28 : isCompact ? 20 : 22, multiplier, {
     minSize: 20,
   });
-  const pageTitleSize = scaleFont(isDesktop ? 28 : 22, multiplier, {
-    minSize: 22,
+  const pageTitleSize = scaleFont(28, multiplier, {
+    minSize: 28,
   });
   const sectionTitleSize = scaleFont(isDesktop ? 18 : 17, multiplier, {
     minSize: 17,
@@ -87,7 +127,7 @@ export function createTypographyScale(
   const priceStrikeSize = scaleFont(12, multiplier, { minSize: 12 });
   const microSize = scaleFont(12, multiplier, { minSize: 12 });
 
-  return {
+  const scale: TypographyScale = {
     wordmark: {
       fontFamily: FONT_FAMILIES.headingBold,
       fontSize: wordmarkSize,
@@ -185,4 +225,9 @@ export function createTypographyScale(
       ...TABULAR_NUMS_STYLE,
     },
   };
+
+  for (const key of Object.keys(scale) as (keyof TypographyScale)[]) {
+    if (key !== 'wordmark' && key !== 'tagline') (scale as unknown as Record<string, TextStyle>)[key] = { ...scale[key], ...TABULAR_NUMS_STYLE };
+  }
+  return applyModes(scale, options ?? {});
 }

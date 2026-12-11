@@ -706,3 +706,17 @@ sequenceDiagram
    - *Mitigación:* Usar `role="banner"`, `role="navigation"`, `role="main"`, `role="heading"` + `aria-level`, `role="dialog"` + `aria-modal`, `aria-live`, y estilos de foco dedicados en web (`outlineWidth: 2`, `outlineStyle: 'solid'`, `outlineOffset: 2`) validados directamente en `zenvu-qa.spec.ts`.
 5. **Efecto cristal (`backdropFilter` / `expo-blur`) en Android/Web y modo `reducedTransparency`:** `BlurView` puede degradar rendimiento en Android o fallar contraste en navegadores sin soporte.
    - *Mitigación:* Encapsular toda superficie traslúcida en `SurfaceCard.tsx` con degradación determinista a colores sólidos oficiales (`#242522` / `#EFECE9` / `#222320` / `#F0EDE9`) cuando `reducedTransparency || highContrast` o en dispositivos sin soporte.
+
+---
+
+## 9. Módulos posteriores a P02A (estado al 2026-12-10)
+
+Las secciones 1 a 8 describen P01, P02 y P02A. Lo añadido después:
+
+- **Enrutado de vista previa** (`src/preview/`): `AuthPreviewRouter`, `BuyerPreviewRouter` y `CompanyPreviewRouter`. `?screen=<id>`, `PreviewSwitcher` y las cuentas de prueba solo existen con `__DEV__`.
+- **Empresa** (`src/screens/p30*` a `p34*`): las pantallas no se importan entre sí; el router las compone (P32A se inserta como `detail` de P32). Compartido en `src/components/company/`.
+- **Aislamiento:** `eslint.config.mts` impide que el código de empresa importe el de comprador o acceso.
+- **Datos:** `MockCompanyService` guarda productos, pedidos y reglas en memoria, filtra por `tenantId` y calcula las cifras del panel. Las ventas del mes de la tienda principal son un dato de muestra.
+
+### Pendiente para el backend
+Contraseña y código de verificación, límite de reintentos por cuenta e IP, rol, tenant derivado del token con RLS, transiciones de pedido y stock, importes, confirmación 3DS/KYC de la pasarela e idempotencia de pagos. Hoy el inicio de sesión de demostración acepta cualquier contraseña de 8 o más caracteres.

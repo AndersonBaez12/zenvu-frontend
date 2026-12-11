@@ -32,6 +32,7 @@ export function CatalogOverlays({
 }: CatalogOverlaysProps): React.JSX.Element {
   const { colors, typography } = useTheme();
   const responsive = useResponsive();
+  const innerSurfaceColor = colors.bgModalRow;
   const placement = responsive.isDesktopHeader ? 'center' : 'sheet';
   const visible = activeOverlay !== 'none';
   const iosTransitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -119,6 +120,7 @@ export function CatalogOverlays({
             label="Abrir filtros avanzados"
             testID="p02-menu-filters"
             onPress={handleTransitionToFilters}
+            style={{ backgroundColor: innerSurfaceColor }}
           />
           <Button
             variant="secondary"
@@ -129,6 +131,7 @@ export function CatalogOverlays({
               onResetFilters();
               onClose();
             }}
+            style={{ backgroundColor: innerSurfaceColor }}
           />
         </View>
       ) : activeOverlay === 'assistant' ? (

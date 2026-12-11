@@ -54,6 +54,7 @@ export function CatalogSortModal({
   const responsive = useResponsive();
   const [focusedOption, setFocusedOption] =
     useState<CatalogSortOption | null>(null);
+  const innerSurfaceColor = colors.bgModalRow;
 
   return (
     <AccessibleModal
@@ -90,7 +91,7 @@ export function CatalogSortModal({
                     ? isHighContrast
                       ? colors.accentBg
                       : colors.bgAccentSoft
-                    : colors.bgSubtle,
+                    : innerSurfaceColor,
                   borderColor: isChecked
                     ? isHighContrast
                       ? colors.borderInteractive

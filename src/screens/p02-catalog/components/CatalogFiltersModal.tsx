@@ -47,6 +47,7 @@ export function CatalogFiltersModal({
 }: CatalogFiltersModalProps): React.JSX.Element {
   const { colors, components } = useTheme();
   const responsive = useResponsive();
+  const innerSurfaceColor = colors.bgModalRow;
 
   const [draft, setDraft] = useState<CatalogFilters>(filters);
   const [minText, setMinText] = useState<string>('');
@@ -135,7 +136,7 @@ export function CatalogFiltersModal({
         style={[
           styles.switchGroup,
           {
-            backgroundColor: colors.bgSubtle,
+            backgroundColor: innerSurfaceColor,
             borderColor: colors.borderSubtle,
             borderWidth: components.borderWidth,
           },
@@ -169,7 +170,7 @@ export function CatalogFiltersModal({
 
         <SwitchSettingRow
           title="Solo vendedores verificados"
-          description="Comercios validados bajo Plan Escudo ZENVU"
+          description="Tiendas verificadas por ZENVU"
           value={draft.onlyVerifiedSellers}
           onValueChange={(value) =>
             setDraft((prev) => ({ ...prev, onlyVerifiedSellers: value }))
@@ -185,7 +186,7 @@ export function CatalogFiltersModal({
           label="Limpiar filtros"
           testID="p02-filters-clear"
           onPress={handleReset}
-          style={styles.footerButton}
+          style={[styles.footerButton, { backgroundColor: innerSurfaceColor }]}
         />
         <Button
           variant="primary"

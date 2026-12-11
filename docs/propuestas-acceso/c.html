@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZENVU, propuesta C: el escritorio de alguien</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Hallmark 2.0.0 | custom | job: sign in | signature: el catálogo visto desde arriba sobre la mesa de alguien */
+/* critique: la interfaz son objetos de la mesa (etiquetas, ficha, notas); el texto siempre va sobre papel o mesa lisa */
+/* waive: marcos de teléfono pedidos por el encargo; tercera familia (Caveat) solo para dos notas a mano */
+:root {
+  --f-title: "Plus Jakarta Sans", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, sans-serif;
+  --f-hand: "Caveat", cursive;
+  --page: #EFECE9;
+  --page-ink: #1B1B19;
+  --lime: #9CC722;
+  --on-lime: #141510;
+  --none: transparent;
+}
+.claro {
+  --desk: #DDD9D6;
+  --paper: #F4F2EF;
+  --paper-2: #FFFFFF;
+  --note: #E3EAC8;
+  --ink: #1B1B19;
+  --ink-2: #575551;
+  --edge: #757370;
+  --rule: rgba(27, 27, 25, .10);
+  --link: #496309;
+  --danger: #991B1B;
+  --focus: #5C7B0E;
+  --tape: rgba(244, 242, 239, .78);
+  --lamp: rgba(255, 255, 255, .75);
+  --lamp-0: rgba(255, 255, 255, 0);
+  --shade: rgba(27, 27, 25, .30);
+  --shade-0: rgba(27, 27, 25, 0);
+  --lift: 0 10px 22px rgba(27, 27, 25, .14), 0 1px 3px rgba(27, 27, 25, .10);
+}
+.oscuro {
+  --desk: #161615;
+  --paper: #242522;
+  --paper-2: #2E302C;
+  --note: #333C1D;
+  --ink: #F4F4F2;
+  --ink-2: #A6A7A2;
+  --edge: #666862;
+  --rule: rgba(255, 255, 255, .12);
+  --link: #B1DD2C;
+  --danger: #F87171;
+  --focus: #B1DD2C;
+  --tape: rgba(166, 167, 162, .34);
+  --lamp: rgba(166, 167, 162, .42);
+  --lamp-0: rgba(166, 167, 162, 0);
+  --shade: rgba(0, 0, 0, .70);
+  --shade-0: rgba(0, 0, 0, 0);
+  --lift: 0 12px 26px rgba(0, 0, 0, .50);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow-x: clip; background: var(--page); color: var(--page-ink); font-family: var(--f-body); }
+.mesas { display: flex; gap: 32px; padding: 32px; overflow-x: auto; justify-content: safe center; }
+figure { flex: none; width: 390px; }
+figcaption { font-size: 14px; padding-top: 12px; text-align: center; }
+
+.tel { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 36px; background: var(--desk); color: var(--ink); }
+.abs { position: absolute; }
+a, button { color: inherit; font: inherit; text-decoration: none; border: 0; background: var(--none); cursor: pointer; -webkit-tap-highlight-color: var(--none); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* mesa: luz y sombras de apoyo (RadialGradient en react-native-svg) */
+.luz { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, var(--lamp), var(--lamp-0)); pointer-events: none; }
+.sombra { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, var(--shade), var(--shade-0)); pointer-events: none; }
+.obj { position: absolute; display: block; pointer-events: none; user-select: none; }
+
+/* cabecera */
+.redondo { position: absolute; top: 14px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); box-shadow: var(--lift); z-index: 5; }
+.redondo svg { width: 20px; height: 20px; }
+.marca { position: absolute; left: 70px; top: 17px; z-index: 5; }
+.marca-fila { display: flex; align-items: center; gap: 8px; font: 700 16px/1.15 var(--f-title); letter-spacing: .2em; }
+.marca-fila svg { width: 22px; height: 22px; color: var(--lime); }
+.marca small { display: block; font-size: 12px; line-height: 1.3; letter-spacing: .06em; color: var(--ink-2); margin-top: 2px; }
+
+.cinta { position: absolute; width: 78px; height: 24px; background: var(--tape); z-index: 4; }
+
+/* ficha del titular */
+.titular { left: 20px; top: 322px; width: 296px; padding: 24px 22px 20px; background: var(--paper); border-radius: 4px; box-shadow: var(--lift); transform: rotate(-2deg); z-index: 3; }
+.titular h1 { font: 700 32px/1.12 var(--f-title); letter-spacing: -.8px; min-width: 0; overflow-wrap: break-word; }
+.titular p { font-size: 15px; line-height: 1.5; color: var(--ink-2); margin-top: 8px; }
+
+.cinta-ficha { width: 72px; height: 20px; fill: var(--note); opacity: .9; z-index: 4; pointer-events: none; }
+
+/* etiquetas colgantes: acciones principales */
+.etiqueta { position: absolute; left: 20px; width: 350px; height: 70px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-left: 54px; z-index: 3; }
+.etiqueta > svg { position: absolute; left: 0; top: 0; width: 350px; height: 78px; overflow: visible; z-index: -1; }
+.etiqueta strong { font: 700 20px/1.2 var(--f-title); letter-spacing: -.4px; }
+.etiqueta span { font-size: 13px; line-height: 1.4; }
+.e-entrar { top: 488px; color: var(--on-lime); rotate: -1.2deg; }
+.e-crear { top: 572px; color: var(--ink); rotate: .9deg; }
+.e-crear span { color: var(--ink-2); }
+.t-sombra { fill: var(--shade); opacity: .28; }
+.t-lima { fill: var(--lime); }
+.t-papel { fill: var(--paper-2); }
+.t-ojal { fill: var(--desk); }
+.t-hilo { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-linecap: round; }
+
+.nota { position: absolute; background: var(--note); box-shadow: var(--lift); border-radius: 3px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; z-index: 3; }
+.mano { font: 600 21px/1 var(--f-hand); color: var(--ink); }
+.nota strong { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.n-clave { left: 20px; top: 666px; width: 148px; height: 96px; padding: 12px 14px; gap: 8px; rotate: -2.4deg; }
+
+.cuadernillo { position: absolute; left: 182px; top: 662px; width: 188px; height: 102px; background: var(--paper); border-radius: 4px 12px 12px 4px; border-left: 8px solid var(--ink); box-shadow: var(--lift); padding: 12px; rotate: 1.8deg; z-index: 3; display: block; }
+.cuadernillo strong { display: block; font: 700 16px/1.2 var(--f-title); width: 90px; }
+.cuadernillo span { display: block; font-size: 12px; line-height: 1.35; color: var(--ink-2); margin-top: 6px; width: 80px; }
+.cuadernillo img { position: absolute; right: -34px; top: 8px; width: 112px; height: 84px; rotate: 14deg; }
+
+.terminos { position: absolute; left: 20px; top: 784px; min-height: 44px; display: flex; align-items: center; font-size: 13px; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; z-index: 3; }
+
+/* ficha de ingreso */
+.ficha { left: 18px; top: 174px; width: 354px; height: 366px; padding: 20px 22px 18px; background: var(--paper); border-radius: 6px; box-shadow: var(--lift); z-index: 3; }
+.ficha h1 { font: 700 28px/34px var(--f-title); letter-spacing: -.7px; }
+.aviso { font-size: 13px; line-height: 20px; height: 20px; margin-top: 2px; color: var(--ink-2); white-space: nowrap; }
+.aviso.mal { color: var(--danger); font-weight: 600; }
+label.campo-rot { display: block; font-size: 13px; font-weight: 600; line-height: 18px; margin-top: 12px; }
+.renglon { display: flex; align-items: center; height: 48px; border-bottom: 1.5px solid var(--edge); }
+.renglon input { flex: 1; min-width: 0; height: 46px; border: 0; background: var(--none); color: var(--ink); font: 400 17px var(--f-body); text-overflow: ellipsis; }
+.renglon input::placeholder { color: var(--ink-2); }
+.renglon.mal { border-color: var(--danger); }
+.ver { width: 44px; height: 44px; display: grid; place-items: center; flex: none; margin-right: -10px; }
+.ver svg { width: 20px; height: 20px; }
+.fila { display: flex; justify-content: space-between; align-items: center; height: 44px; margin-top: 4px; }
+.recordar { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; cursor: pointer; }
+.recordar input { width: 22px; height: 22px; accent-color: var(--lime); }
+.olvido { min-height: 44px; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--link); }
+.entrar { width: 100%; height: 54px; margin-top: 6px; border-radius: 9999px; background: var(--lime); color: var(--on-lime); font: 700 17px var(--f-title); }
+.entrar[aria-busy="true"] { opacity: .7; cursor: progress; }
+
+.con { left: 20px; top: 552px; font-size: 13px; color: var(--ink-2); }
+.redes { left: 20px; top: 576px; width: 350px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; z-index: 3; }
+.redes button { height: 52px; background: var(--paper-2); border-radius: 12px; box-shadow: var(--lift); display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 600; }
+.redes button:nth-child(1) { rotate: -1.4deg; }
+.redes button:nth-child(3) { rotate: 1.4deg; }
+.redes svg { width: 16px; height: 16px; flex: none; }
+.n-nueva { left: 20px; top: 652px; width: 216px; height: 80px; padding: 12px 18px; gap: 6px; rotate: -1.8deg; }
+.prueba { position: absolute; left: 22px; top: 766px; height: 44px; padding: 0 22px; background: var(--paper); border-left: 2px dashed var(--edge); border-right: 2px dashed var(--edge); font-size: 13px; font-weight: 600; rotate: 1.2deg; z-index: 3; }
+
+/* movimiento: los objetos se posan una vez; solo translate, scale y opacity */
+@media (prefers-reduced-motion: no-preference) {
+  .posa { animation: posa 420ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: var(--d, 0ms); }
+  .toca { transition: scale 140ms cubic-bezier(.22, 1, .36, 1), opacity 140ms ease-out; }
+  .toca:active { scale: .975; }
+}
+.toca:active { opacity: .9; }
+@keyframes posa { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="z" viewBox="0 0 32 32" fill="currentColor">
+    <path d="M9.6 3.8H28L20.4 10.6H9Q5.8 10.6 4.2 14V9.4C4.2 5.9 6.4 3.8 9.6 3.8Z"/>
+    <path d="M27 7Q17.2 17.2 5 25Q14.8 14.8 27 7Z"/>
+    <path d="M22.4 28.2H4L11.6 21.4H23Q26.2 21.4 27.8 18V22.6C27.8 26.1 25.6 28.2 22.4 28.2Z"/>
+  </symbol>
+  <symbol id="atras" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></symbol>
+  <symbol id="acc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.6"/><path d="M4.5 8.5 12 10l7.5-1.5M12 10v5l-3.5 6M12 15l3.5 6"/></symbol>
+  <symbol id="ojo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M19.4 6.6A9 9 0 1 0 21 12h-9"/></symbol>
+  <symbol id="ap" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.8c0-2.4 2-3.5 2.1-3.6-1.1-1.7-2.9-1.9-3.500-1.9-1.5-.2-2.9.9-3.700.9s-1.9-.9-3.200-.8c-1.6 0-3.1.9-4 2.4-1.7 2.900-.4 7.300 1.2 9.700.8 1.200 1.8 2.500 3 2.400 1.2 0 1.700-.8 3.100-.8s1.900.8 3.200.8 2.200-1.200 3-2.300c.9-1.400 1.300-2.700 1.300-2.800-.1 0-2.500-1-2.500-4ZM14 5.700c.7-.8 1.100-1.900 1-3-1 0-2.100.7-2.800 1.500-.6.700-1.200 1.800-1 2.900 1 .1 2.100-.6 2.800-1.400Z"/></symbol>
+  <symbol id="fb" viewBox="0 0 24 24" fill="currentColor"><path d="M14 22v-8h2.800l.4-3.300H14V8.600c0-1 .3-1.600 1.700-1.6h1.700V4.100C17 4.100 16 4 14.900 4c-2.500 0-4.200 1.500-4.200 4.300v2.400H8V14h2.700v8H14Z"/></symbol>
+</svg>
+
+<main class="mesas">
+
+<!-- 1. Puerta de acceso, claro -->
+<figure>
+  <section class="tel claro" aria-label="Puerta de acceso">
+    <div class="luz" style="left:60px;top:20px;width:420px;height:420px"></div>
+
+    <button class="redondo toca" style="left:14px" aria-label="Volver"><svg><use href="#atras"/></svg></button>
+    <div class="marca"><div class="marca-fila"><svg><use href="#z"/></svg>ZENVU</div><small>Crafted for few</small></div>
+    <button class="redondo toca" style="left:278px" aria-label="Cambiar a modo oscuro"><svg><use href="#sol"/></svg></button>
+    <button class="redondo toca" style="left:332px" aria-label="Opciones de accesibilidad"><svg><use href="#acc"/></svg></button>
+
+    <div class="posa" style="--d:40ms">
+      <div class="sombra" style="left:164px;top:262px;width:240px;height:110px"></div>
+      <img class="obj" src="../../assets/products/audifonos-pro-x-stage.webp" alt="Audífonos de diadema" style="left:60px;top:70px;width:430px;height:322px;rotate:8deg">
+    </div>
+    <div class="posa" style="--d:100ms">
+      <div class="sombra" style="left:18px;top:214px;width:130px;height:70px"></div>
+      <img class="obj" src="../../assets/products/smartwatch-minimal.webp" alt="Reloj inteligente" style="left:-64px;top:80px;width:272px;height:204px;rotate:-15deg">
+    </div>
+
+    <div class="posa" style="--d:160ms">
+      <img class="obj" src="../../assets/products/smartphone-nova.webp" alt="Teléfono" style="left:228px;top:304px;width:272px;height:204px;rotate:17deg;z-index:2">
+      <div class="abs titular">
+        <h1>Pasa y mira<br>con calma</h1>
+        <p>Compra tecnología o administra<br>tu tienda.</p>
+      </div>
+      <span class="cinta" style="left:128px;top:306px;rotate:-5deg" aria-hidden="true"></span>
+    </div>
+
+    <a class="etiqueta e-entrar toca" href="#">
+      <svg viewBox="0 0 350 78" aria-hidden="true">
+        <path class="t-sombra" d="M24 5H338Q350 5 350 17V63Q350 75 338 75H24L2 53V27Z"/>
+        <path class="t-lima" d="M24 0H338Q350 0 350 12V58Q350 70 338 70H24L0 46V24Z"/>
+        <circle class="t-ojal" cx="26" cy="35" r="6"/>
+        <path class="t-hilo" d="M26 35C8 28 -6 40 -22 24"/>
+      </svg>
+      <strong>Iniciar sesión</strong><span>Con tu correo y contraseña</span>
+    </a>
+    <a class="etiqueta e-crear toca" href="#">
+      <svg viewBox="0 0 350 78" aria-hidden="true">
+        <path class="t-sombra" d="M24 5H338Q350 5 350 17V63Q350 75 338 75H24L2 53V27Z"/>
+        <path class="t-papel" d="M24 0H338Q350 0 350 12V58Q350 70 338 70H24L0 46V24Z"/>
+        <circle class="t-ojal" cx="26" cy="35" r="6"/>
+        <path class="t-hilo" d="M26 35C10 44 -4 30 -22 48"/>
+      </svg>
+      <strong>Crear cuenta</strong><span>Para comprar o para vender</span>
+    </a>
+
+    <a class="nota n-clave toca" href="#">
+      <span class="mano">¿Se te olvidó?</span><strong>Recuperar clave</strong>
+    </a>
+    <span class="cinta" style="left:58px;top:654px;width:62px;rotate:3deg" aria-hidden="true"></span>
+
+    <a class="cuadernillo toca" href="#">
+      <strong>Explorar catálogo</strong><span>Sin iniciar sesión</span>
+      <img src="../../assets/products/tablet-studio.webp" alt="">
+    </a>
+
+    <div class="luz" style="left:180px;top:720px;width:290px;height:200px"></div>
+    <img class="obj posa" src="../../assets/products/control-gaming-stage.webp" alt="Control de videojuegos" style="--d:220ms;left:204px;top:766px;width:230px;height:172px;rotate:-12deg;z-index:2">
+    <a class="terminos" href="#">Términos y privacidad</a>
+  </section>
+  <figcaption>1. Puerta de acceso</figcaption>
+</figure>
+
+<!-- 2. Iniciar sesión -->
+<figure>
+  <section class="tel claro" aria-label="Iniciar sesión">
+    <div class="luz" style="left:-60px;top:10px;width:400px;height:330px"></div>
+
+    <button class="redondo toca" style="left:14px" aria-label="Volver"><svg><use href="#atras"/></svg></button>
+    <div class="marca"><div class="marca-fila"><svg><use href="#z"/></svg>ZENVU</div><small>Crafted for few</small></div>
+    <button class="redondo toca" style="left:278px" aria-label="Cambiar a modo oscuro"><svg><use href="#sol"/></svg></button>
+    <button class="redondo toca" style="left:332px" aria-label="Opciones de accesibilidad"><svg><use href="#acc"/></svg></button>
+
+    <div class="posa" style="--d:40ms">
+      <div class="sombra" style="left:20px;top:140px;width:170px;height:46px"></div>
+      <img class="obj" src="../../assets/products/smartwatch-minimal.webp" alt="Reloj inteligente" style="left:-14px;top:49px;width:208px;height:156px;rotate:82deg">
+    </div>
+    <img class="obj posa" src="../../assets/products/audifonos-pro-x-stage.webp" alt="Audífonos de diadema" style="--d:100ms;left:166px;top:62px;width:262px;height:196px;rotate:-10deg">
+
+    <form class="abs ficha posa" style="--d:150ms" id="ingreso" novalidate>
+      <h1>Iniciar sesión</h1>
+      <p class="aviso" id="aviso" role="status">Tu cuenta de comprador o de tienda.</p>
+      <label class="campo-rot" for="correo">Correo</label>
+      <div class="renglon"><input id="correo" type="email" autocomplete="email" placeholder="nombre@correo.com"></div>
+      <label class="campo-rot" for="clave">Contraseña</label>
+      <div class="renglon">
+        <input id="clave" type="password" autocomplete="current-password" placeholder="Tu contraseña">
+        <button class="ver toca" type="button" id="ver" aria-label="Mostrar contraseña" aria-pressed="false"><svg><use href="#ojo"/></svg></button>
+      </div>
+      <div class="fila">
+        <label class="recordar"><input type="checkbox">Recordarme</label>
+        <a class="olvido" href="#">¿Olvidaste tu clave?</a>
+      </div>
+      <button class="entrar toca" type="submit" id="entrar">Entrar</button>
+    </form>
+    <!-- cinta sobre el borde superior de la ficha, con puntas rasgadas; termina antes del texto (y=194) -->
+    <svg class="abs cinta-ficha" viewBox="0 0 72 20" style="left:44px;top:164px;rotate:-4deg" aria-hidden="true"><path d="M2 0H70L68 4L72 8L68 12L71 16L69 20H3L0 16L4 12L0 8L3 4Z"/></svg>
+    <svg class="abs cinta-ficha" viewBox="0 0 72 20" style="left:274px;top:164px;rotate:4deg" aria-hidden="true"><path d="M2 0H70L68 4L72 8L68 12L71 16L69 20H3L0 16L4 12L0 8L3 4Z"/></svg>
+
+    <p class="abs con">O entra con</p>
+    <div class="abs redes">
+      <button class="toca" type="button"><svg><use href="#g"/></svg>Google</button>
+      <button class="toca" type="button"><svg><use href="#ap"/></svg>Apple</button>
+      <button class="toca" type="button"><svg><use href="#fb"/></svg>Facebook</button>
+    </div>
+
+    <a class="nota n-nueva toca" href="#">
+      <span class="mano">¿Primera vez por aquí?</span><strong>Crear cuenta</strong>
+    </a>
+    <span class="cinta" style="left:90px;top:641px;width:62px;rotate:-4deg" aria-hidden="true"></span>
+
+    <button class="prueba toca" type="button">Cuentas de prueba</button>
+
+    <div class="sombra" style="left:236px;top:786px;width:200px;height:80px"></div>
+    <img class="obj posa" src="../../assets/products/control-gaming-stage.webp" alt="Control de videojuegos" style="--d:220ms;left:224px;top:682px;width:236px;height:177px;rotate:-18deg">
+  </section>
+  <figcaption>2. Iniciar sesión</figcaption>
+</figure>
+
+<!-- 3. Puerta de acceso, oscuro -->
+<figure>
+  <section class="tel oscuro" aria-label="Puerta de acceso en modo oscuro">
+    <div class="luz" style="left:40px;top:20px;width:430px;height:430px"></div>
+    <div class="luz" style="left:-70px;top:60px;width:290px;height:290px"></div>
+
+    <button class="redondo toca" style="left:14px" aria-label="Volver"><svg><use href="#atras"/></svg></button>
+    <div class="marca"><div class="marca-fila"><svg><use href="#z"/></svg>ZENVU</div><small>Crafted for few</small></div>
+    <button class="redondo toca" style="left:278px" aria-label="Cambiar a modo claro"><svg><use href="#luna"/></svg></button>
+    <button class="redondo toca" style="left:332px" aria-label="Opciones de accesibilidad"><svg><use href="#acc"/></svg></button>
+
+    <div class="posa" style="--d:40ms">
+      <div class="sombra" style="left:164px;top:262px;width:240px;height:110px"></div>
+      <img class="obj" src="../../assets/products/audifonos-pro-x-stage.webp" alt="Audífonos de diadema" style="left:60px;top:70px;width:430px;height:322px;rotate:8deg">
+    </div>
+    <div class="posa" style="--d:100ms">
+      <div class="sombra" style="left:18px;top:214px;width:130px;height:70px"></div>
+      <img class="obj" src="../../assets/products/smartwatch-minimal.webp" alt="Reloj inteligente" style="left:-64px;top:80px;width:272px;height:204px;rotate:-15deg">
+    </div>
+
+    <div class="posa" style="--d:160ms">
+      <img class="obj" src="../../assets/products/smartphone-nova.webp" alt="Teléfono" style="left:228px;top:304px;width:272px;height:204px;rotate:17deg;z-index:2">
+      <div class="abs titular">
+        <h1>Pasa y mira<br>con calma</h1>
+        <p>Compra tecnología o administra<br>tu tienda.</p>
+      </div>
+      <span class="cinta" style="left:128px;top:306px;rotate:-5deg" aria-hidden="true"></span>
+    </div>
+
+    <a class="etiqueta e-entrar toca" href="#">
+      <svg viewBox="0 0 350 78" aria-hidden="true">
+        <path class="t-sombra" d="M24 5H338Q350 5 350 17V63Q350 75 338 75H24L2 53V27Z"/>
+        <path class="t-lima" d="M24 0H338Q350 0 350 12V58Q350 70 338 70H24L0 46V24Z"/>
+        <circle class="t-ojal" cx="26" cy="35" r="6"/>
+        <path class="t-hilo" d="M26 35C8 28 -6 40 -22 24"/>
+      </svg>
+      <strong>Iniciar sesión</strong><span>Con tu correo y contraseña</span>
+    </a>
+    <a class="etiqueta e-crear toca" href="#">
+      <svg viewBox="0 0 350 78" aria-hidden="true">
+        <path class="t-sombra" d="M24 5H338Q350 5 350 17V63Q350 75 338 75H24L2 53V27Z"/>
+        <path class="t-papel" d="M24 0H338Q350 0 350 12V58Q350 70 338 70H24L0 46V24Z"/>
+        <circle class="t-ojal" cx="26" cy="35" r="6"/>
+        <path class="t-hilo" d="M26 35C10 44 -4 30 -22 48"/>
+      </svg>
+      <strong>Crear cuenta</strong><span>Para comprar o para vender</span>
+    </a>
+
+    <a class="nota n-clave toca" href="#">
+      <span class="mano">¿Se te olvidó?</span><strong>Recuperar clave</strong>
+    </a>
+    <span class="cinta" style="left:58px;top:654px;width:62px;rotate:3deg" aria-hidden="true"></span>
+
+    <a class="cuadernillo toca" href="#">
+      <strong>Explorar catálogo</strong><span>Sin iniciar sesión</span>
+      <img src="../../assets/products/tablet-studio.webp" alt="">
+    </a>
+
+    <div class="luz" style="left:160px;top:710px;width:320px;height:230px"></div>
+    <img class="obj posa" src="../../assets/products/control-gaming-stage.webp" alt="Control de videojuegos" style="--d:220ms;left:204px;top:766px;width:230px;height:172px;rotate:-12deg;z-index:2">
+    <a class="terminos" href="#">Términos y privacidad</a>
+  </section>
+  <figcaption>3. Puerta de acceso en oscuro</figcaption>
+</figure>
+
+</main>
+
+<script>
+  // Estados de la ficha: vacío (inicial), error, carga y correo largo (se recorta con puntos).
+  const $ = (id) => document.getElementById(id);
+  document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  $('ver').addEventListener('click', () => {
+    const show = $('clave').type === 'password';
+    $('clave').type = show ? 'text' : 'password';
+    $('ver').setAttribute('aria-pressed', String(show));
+    $('ver').setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+  });
+  $('ingreso').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const badMail = !/^\S+@\S+\.\S+$/.test($('correo').value.trim());
+    const badPass = !$('clave').value;
+    $('correo').parentElement.classList.toggle('mal', badMail);
+    $('clave').parentElement.classList.toggle('mal', badPass);
+    $('aviso').classList.toggle('mal', badMail || badPass);
+    if (badMail || badPass) {
+      $('aviso').textContent = 'Escribe un correo válido y tu contraseña.';
+      return;
+    }
+    $('aviso').textContent = 'Revisando tus datos…';
+    $('entrar').textContent = 'Entrando…';
+    $('entrar').setAttribute('aria-busy', 'true');
+    $('entrar').disabled = true;
+    setTimeout(() => {
+      $('aviso').textContent = 'Tu cuenta de comprador o de tienda.';
+      $('entrar').textContent = 'Entrar';
+      $('entrar').removeAttribute('aria-busy');
+      $('entrar').disabled = false;
+    }, 1600);
+  });
+</script>
+</body>
+</html>

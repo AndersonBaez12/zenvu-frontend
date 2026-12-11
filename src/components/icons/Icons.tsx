@@ -38,7 +38,9 @@ export type IconName =
   | 'chevron-left'
   | 'chevron-right'
   | 'lock'
-  | 'sort';
+  | 'sort'
+  | 'edit'
+  | 'trash';
 
 export interface IconProps {
   readonly name: IconName;
@@ -375,6 +377,20 @@ export function Icon({
         <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
           <Rect x="5" y="5" width="14" height="14" rx="3.5" stroke={color} strokeWidth={strokeWidth} />
           <Path d="M9 12 L11.2 14.2 L15.5 9.8" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+
+    case 'edit':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+          <Path d="M5 19 L6 15 L16 5 L19 8 L9 18 Z M14 7 L17 10" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+
+    case 'trash':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+          <Path d="M5 7 H19 M10 7 V5 H14 V7 M7 7 L8 19 H16 L17 7" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
 

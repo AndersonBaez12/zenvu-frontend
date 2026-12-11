@@ -158,8 +158,7 @@ export const MOCK_PRODUCTS: readonly Product[] = [
       verified: true,
       verificationLabel: 'Vendedor verificado',
       maxDeliveryCalendarDays: 8,
-      deliveryPromiseText:
-        'Hasta 5 días hábiles (máximo 8 días calendario; tope legal 30 días)',
+      deliveryPromiseText: 'Entrega en 3 a 5 días hábiles',
       withdrawalPolicy: STANDARD_WITHDRAWAL_POLICY,
     },
     specs: [
@@ -219,8 +218,7 @@ export const MOCK_PRODUCTS: readonly Product[] = [
       verified: true,
       verificationLabel: 'Vendedor verificado',
       maxDeliveryCalendarDays: 7,
-      deliveryPromiseText:
-        'Hasta 4 días hábiles (máximo 7 días calendario; tope legal 30 días)',
+      deliveryPromiseText: 'Entrega en 3 a 4 días hábiles',
       withdrawalPolicy: STANDARD_WITHDRAWAL_POLICY,
     },
     specs: [
@@ -269,8 +267,7 @@ export const MOCK_PRODUCTS: readonly Product[] = [
       verified: true,
       verificationLabel: 'Vendedor verificado',
       maxDeliveryCalendarDays: 9,
-      deliveryPromiseText:
-        'Hasta 6 días hábiles (máximo 9 días calendario; tope legal 30 días)',
+      deliveryPromiseText: 'Entrega en 4 a 6 días hábiles',
       withdrawalPolicy: STANDARD_WITHDRAWAL_POLICY,
     },
     specs: [
@@ -320,8 +317,7 @@ export const MOCK_PRODUCTS: readonly Product[] = [
       verified: true,
       verificationLabel: 'Vendedor verificado',
       maxDeliveryCalendarDays: 8,
-      deliveryPromiseText:
-        'Hasta 5 días hábiles (máximo 8 días calendario; tope legal 30 días)',
+      deliveryPromiseText: 'Entrega en 3 a 5 días hábiles',
       withdrawalPolicy: STANDARD_WITHDRAWAL_POLICY,
     },
     specs: [
@@ -370,8 +366,7 @@ export const MOCK_PRODUCTS: readonly Product[] = [
       verified: true,
       verificationLabel: 'Vendedor verificado',
       maxDeliveryCalendarDays: 15,
-      deliveryPromiseText:
-        'Preparación de 5 a 7 días hábiles + envío (máximo 15 días calendario; tope legal 30 días)',
+      deliveryPromiseText: 'Se prepara en 5 a 7 días hábiles antes del envío',
       withdrawalPolicy: PERSONALIZED_WITHDRAWAL_POLICY,
     },
     specs: [
@@ -420,8 +415,7 @@ export const MOCK_PRODUCTS: readonly Product[] = [
       verified: true,
       verificationLabel: 'Vendedor verificado',
       maxDeliveryCalendarDays: 8,
-      deliveryPromiseText:
-        'Hasta 5 días hábiles (máximo 8 días calendario; tope legal 30 días)',
+      deliveryPromiseText: 'Entrega en 3 a 5 días hábiles',
       withdrawalPolicy: STANDARD_WITHDRAWAL_POLICY,
     },
     specs: [
@@ -468,8 +462,7 @@ export const MOCK_PRODUCTS: readonly Product[] = [
       verified: true,
       verificationLabel: 'Vendedor verificado',
       maxDeliveryCalendarDays: 9,
-      deliveryPromiseText:
-        'Hasta 6 días hábiles (máximo 9 días calendario; tope legal 30 días)',
+      deliveryPromiseText: 'Entrega en 4 a 6 días hábiles',
       withdrawalPolicy: STANDARD_WITHDRAWAL_POLICY,
     },
     specs: [
@@ -516,8 +509,7 @@ export const MOCK_PRODUCTS: readonly Product[] = [
       verified: true,
       verificationLabel: 'Vendedor verificado',
       maxDeliveryCalendarDays: 8,
-      deliveryPromiseText:
-        'Hasta 5 días hábiles (máximo 8 días calendario; tope legal 30 días)',
+      deliveryPromiseText: 'Entrega en 3 a 5 días hábiles',
       withdrawalPolicy: STANDARD_WITHDRAWAL_POLICY,
     },
     specs: [

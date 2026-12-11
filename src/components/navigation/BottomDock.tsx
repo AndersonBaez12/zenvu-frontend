@@ -76,25 +76,21 @@ export function BottomDock({
     responsive.isCompact && accessibility.fontScaleMultiplier >= 1.3;
   const useGlass = !reduceTransparency && !isHighContrast;
 
-  const dockCapsuleBg = useGlass
-    ? isDark
-      ? 'rgba(34, 34, 32, 0.46)'
-      : 'rgba(246, 245, 241, 0.48)'
-    : colors.bgDock;
+  const dockCapsuleBg = colors.bgDock;
   const dockCapsuleBorder = useGlass
     ? isDark
-      ? 'rgba(255, 255, 255, 0.18)'
-      : 'rgba(255, 255, 255, 0.88)'
+      ? 'rgba(255, 255, 255, 0.22)'
+      : colors.borderSubtle
     : colors.borderSubtle;
 
   const webDockGlassStyle: WebGlassCapsuleStyle =
     Platform.OS === 'web' && useGlass
       ? {
-          backdropFilter: 'blur(24px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+          backdropFilter: `blur(${components.blurDockPx}px) saturate(180%)`,
+          WebkitBackdropFilter: `blur(${components.blurDockPx}px) saturate(180%)`,
           boxShadow: isDark
-            ? 'inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 12px 30px rgba(0, 0, 0, 0.35)'
-            : 'inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 26px rgba(0, 0, 0, 0.08)',
+            ? 'inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 12px 30px rgba(0, 0, 0, 0.36)'
+            : 'inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 26px rgba(27, 27, 25, 0.09)',
         }
       : {};
 
@@ -133,9 +129,23 @@ export function BottomDock({
       >
         {Platform.OS !== 'web' && useGlass ? (
           <BlurView
-            intensity={65}
+            intensity={components.blurDockIntensity}
             tint={isDark ? 'dark' : 'light'}
             style={StyleSheet.absoluteFill}
+          />
+        ) : null}
+
+        {Platform.OS !== 'web' && useGlass ? (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.dockSheen,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(255, 255, 255, 0.26)'
+                  : 'rgba(255, 255, 255, 0.72)',
+              },
+            ]}
           />
         ) : null}
 
@@ -158,7 +168,7 @@ export function BottomDock({
             compactLabel="Catálogo"
             isActive={activeTab === 'categories'}
             isCompact={responsive.isCompact}
-            collapseActiveLabel={collapseActiveLabel}
+            collapseActiveLabel={collapseActiveLabel || responsive.width < 360}
             testID={testID}
             dockMotion={dockMotion}
             onSelect={onSelectTab}
@@ -244,6 +254,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 4,
+  },
+  dockSheen: {
+    position: 'absolute',
+    top: 0,
+    left: 20,
+    right: 20,
+    height: 1,
+    borderRadius: RADII.pill,
   },
   dockCapsuleCompact: { paddingHorizontal: 6, gap: 2 },
   sideGroup: {

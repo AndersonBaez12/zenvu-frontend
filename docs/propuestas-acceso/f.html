@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>ZENVU — acceso tipográfico</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><style>
+ *{box-sizing:border-box;margin:0;padding:0}
+ body{background:#757370;padding:32px;display:flex;gap:32px;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+ /* Colores de src/theme/tokens.ts */
+ .phone{flex:none;width:390px;height:844px;overflow:hidden;display:flex;flex-direction:column;padding:0 28px 20px;background:var(--bg);color:var(--ink);
+  --bg:#E5E2DC;--ink:#1B1B19;--soft:#575551;--line:rgba(27,27,25,.12);--strong:#757370;--lime:#9CC22A;--onlime:#141510;--accent:#4F660E;--surface:rgba(255,255,255,.70)}
+ .phone.dark{--bg:#191917;--ink:#F4F4F2;--soft:#A6A7A2;--line:rgba(255,255,255,.14);--strong:#7A7C76;--accent:#A8D030;--surface:rgba(40,41,38,.78)}
+ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ header{height:72px;flex:none;display:flex;align-items:center;justify-content:space-between;margin:0 -12px}
+ .ico{width:44px;height:44px;display:grid;place-items:center}
+ .right{display:flex}
+ .sign{display:flex;align-items:center;gap:10px;margin-top:20px}
+ .sign svg{width:28px;height:28px}
+ .sign span{font:700 15px 'Plus Jakarta Sans';letter-spacing:.34em}
+ .sign em{margin-left:auto;font-style:normal;font-size:12px;color:var(--soft)}
+ h1{font:600 64px/66px 'Plus Jakarta Sans';letter-spacing:-.055em;margin-top:48px}
+ h1 i{font-style:normal;color:var(--lime)}
+ h1.mid{font-size:60px;line-height:62px;margin-top:28px}
+ .lead{margin-top:20px;font-size:18px;line-height:27px;color:var(--soft);letter-spacing:-.01em}
+ .push{flex:1}
+ .btn{height:56px;border-radius:9999px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:16px;font-weight:600;flex:none}
+ .primary{background:var(--lime);color:var(--onlime)}
+ .row{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font:600 20px 'Plus Jakarta Sans';letter-spacing:-.02em;padding:0 4px}
+ .row:first-of-type{margin-top:8px}
+ .foot{height:52px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;font-size:13px;color:var(--soft);padding:0 4px 8px}
+ .foot span:first-child{color:var(--accent);font-weight:600}
+ .line{position:relative;border-bottom:1px solid var(--strong);padding-bottom:12px;margin-bottom:20px}
+ .line small{display:block;font-size:12px;font-weight:600;margin-bottom:8px}
+ .line b{font-weight:400;font-size:20px;letter-spacing:-.015em;color:var(--soft)}
+ .line svg{position:absolute;right:0;bottom:14px}
+ .opts{display:flex;justify-content:space-between;align-items:center;height:36px;margin-bottom:20px;font-size:14px}
+ .check{display:flex;gap:10px;align-items:center}
+ .check u{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--strong)}
+ .opts strong{color:var(--accent);font-size:13px;font-weight:600}
+ .or{margin:22px 0 6px;font-size:12px;color:var(--soft);text-align:center}
+ .social{display:flex;justify-content:space-between;padding:0 8px}
+ .social .btn{height:44px;padding:0;gap:8px;font-size:14px;background:none;border:0;justify-content:center}
+ .social svg{width:17px;height:17px;fill:currentColor}
+</style></head><body><svg width="0" height="0" style="position:absolute">
+  <symbol id="z" viewBox="24 52 416 416"><g fill="#9CC22A"><path d="M118 72H408L300 162H122C95 162 74 180 62 207L66 134C71 97 90 72 118 72Z"/><path d="M378 124L350 174L192 320L76 405L138 336L300 184Z"/><path d="M60 448L168 352H346C372 352 393 338 406 314L401 386C396 423 372 448 336 448Z"/></g></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="a11y" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><path d="M5 9l7 1 7-1M12 10v5M12 15l-3 6M12 15l3 6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+<section class="phone"><header><span class="ico"><svg class="i"><use href="#back"/></svg></span><span class="right"><span class="ico"><svg class="i"><use href="#sun"/></svg></span><span class="ico"><svg class="i"><use href="#a11y"/></svg></span></span></header>
+ <div class="sign"><svg><use href="#z"/></svg><span>ZENVU</span><em>Crafted for few</em></div>
+ <h1>Tecnología<br>que va<br>contigo<i>.</i></h1>
+ <p class="lead">Compra piezas seleccionadas<br>o administra tu tienda.</p>
+ <div class="push"></div>
+ <div class="btn primary">Iniciar sesión <svg class="i"><use href="#arrow"/></svg></div>
+ <div class="row"><span>Crear cuenta</span><svg class="i"><use href="#arrow"/></svg></div>
+ <div class="row"><span>Explorar catálogo</span><svg class="i"><use href="#arrow"/></svg></div>
+ <div class="foot"><span>Recuperar clave</span><span>Términos y privacidad</span></div></section><section class="phone"><header><span class="ico"><svg class="i"><use href="#back"/></svg></span><span class="right"><span class="ico"><svg class="i"><use href="#sun"/></svg></span><span class="ico"><svg class="i"><use href="#a11y"/></svg></span></span></header>
+ <h1 class="mid">Iniciar<br>sesión<i>.</i></h1>
+ <p class="lead">Qué bueno verte otra vez.</p>
+ <div class="push"></div>
+ <div class="line"><small>Correo</small><b>nombre@correo.com</b></div>
+ <div class="line"><small>Contraseña</small><b>Tu contraseña</b><svg class="i"><use href="#eye"/></svg></div>
+ <div class="opts"><span class="check"><u></u>Recordarme</span><strong>¿Olvidaste tu clave?</strong></div>
+ <div class="btn primary">Entrar <svg class="i"><use href="#arrow"/></svg></div>
+ <p class="or">O entra con</p><div class="social"><div class="btn secondary"><svg viewBox="0 0 24 24"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3zM12 22c2.7 0 5-.9 6.6-2.5L15.4 17c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22zM6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9zM12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.8A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.7 9.4 6 12 6z"/></svg>Google</div><div class="btn secondary"><svg viewBox="0 0 24 24"><path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5a4.3 4.3 0 0 0-3.4-1.8c-1.4-.2-2.8.9-3.5.9s-1.8-.9-3-.8a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3.1.7 2-1.1 2.8-2.3c.9-1.3 1.3-2.6 1.3-2.6s-2.6-1-2.6-3.8zM14.1 5.8c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2-.5 2.7-1.3z"/></svg>Apple</div><div class="btn secondary"><svg viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.5-3.4h-3.2V8.4c0-1 .4-1.8 1.9-1.8h1.4V3.7c-.7-.1-1.5-.2-2.3-.2-2.4 0-4 1.5-4 4.1v3H7.8V14h2.7v8z"/></svg>Facebook</div></div>
+ 
+ 
+ <div class="foot"><span>Crear cuenta</span><span>Cuentas de prueba</span></div></section><section class="phone dark"><header><span class="ico"><svg class="i"><use href="#back"/></svg></span><span class="right"><span class="ico"><svg class="i"><use href="#moon"/></svg></span><span class="ico"><svg class="i"><use href="#a11y"/></svg></span></span></header>
+ <div class="sign"><svg><use href="#z"/></svg><span>ZENVU</span><em>Crafted for few</em></div>
+ <h1>Tecnología<br>que va<br>contigo<i>.</i></h1>
+ <p class="lead">Compra piezas seleccionadas<br>o administra tu tienda.</p>
+ <div class="push"></div>
+ <div class="btn primary">Iniciar sesión <svg class="i"><use href="#arrow"/></svg></div>
+ <div class="row"><span>Crear cuenta</span><svg class="i"><use href="#arrow"/></svg></div>
+ <div class="row"><span>Explorar catálogo</span><svg class="i"><use href="#arrow"/></svg></div>
+ <div class="foot"><span>Recuperar clave</span><span>Términos y privacidad</span></div></section></body></html>

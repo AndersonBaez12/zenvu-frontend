@@ -4,9 +4,14 @@ import React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { RADII } from '../../theme/tokens';
+import { RADII, SURFACE_GLASS_DARK } from '../../theme/tokens';
 
-export type SurfaceVariant = 'surface' | 'dock' | 'subtle' | 'accentSoft';
+export type SurfaceVariant =
+  | 'surface'
+  | 'dock'
+  | 'subtle'
+  | 'accentSoft'
+  | 'modal';
 
 export type SurfaceElevation =
   | 'none'
@@ -53,13 +58,15 @@ export function SurfaceCard({
   const { colors, components, isDark } = useTheme();
 
   const backgroundColor =
-    variant === 'dock'
-      ? colors.bgDock
-      : variant === 'subtle'
-        ? colors.bgSubtle
-        : variant === 'accentSoft'
-          ? colors.bgAccentSoft
-          : colors.bgSurface;
+    variant === 'modal'
+      ? colors.bgModal
+      : variant === 'dock'
+        ? colors.bgDock
+        : variant === 'subtle'
+          ? colors.bgSubtle
+          : variant === 'accentSoft'
+            ? colors.bgAccentSoft
+            : colors.bgSurface;
 
   const shouldBlur =
     components.useBlur && (variant === 'surface' || variant === 'dock');
@@ -111,8 +118,7 @@ export function SurfaceCard({
               WebkitBackdropFilter: `blur(${blurPx}px) saturate(140%)`,
               ...(isDark
                 ? {
-                    backgroundImage:
-                      'linear-gradient(180deg, rgba(54, 54, 50, 0.68) 0%, rgba(34, 34, 32, 0.66) 100%)',
+                    backgroundImage: `linear-gradient(180deg, ${SURFACE_GLASS_DARK.start} 0%, ${SURFACE_GLASS_DARK.end} 100%)`,
                   }
                 : {}),
               boxShadow:

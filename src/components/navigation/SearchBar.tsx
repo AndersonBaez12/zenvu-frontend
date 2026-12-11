@@ -95,6 +95,8 @@ export function SearchBar({
               ? colors.focusRing
               : colors.borderSubtle,
           },
+          // Contorno real: también se ve en el modo de colores forzados de Windows
+          getWebFocusRingStyle(isInputFocused, colors.focusRing),
         ]}
         contentStyle={[styles.row, { minHeight: height - 2 }]}
       >

@@ -47,6 +47,8 @@ interface StoredAccessibilityPayload {
   readonly fontScaleMultiplier: FontScaleMultiplier;
   readonly reducedTransparency: boolean;
   readonly reducedMotion: boolean;
+  readonly readingMode: boolean;
+  readonly boldText: boolean;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -71,13 +73,17 @@ export function parseStoredAccessibility(
       fontScaleMultiplier,
       reducedTransparency,
       reducedMotion,
+      readingMode = false,
+      boldText = false,
     } = parsed;
 
     if (
       typeof highContrast !== 'boolean' ||
       !isFontScaleMultiplier(fontScaleMultiplier) ||
       typeof reducedTransparency !== 'boolean' ||
-      typeof reducedMotion !== 'boolean'
+      typeof reducedMotion !== 'boolean' ||
+      typeof readingMode !== 'boolean' ||
+      typeof boldText !== 'boolean'
     ) {
       return null;
     }
@@ -87,6 +93,8 @@ export function parseStoredAccessibility(
       fontScaleMultiplier,
       reducedTransparency,
       reducedMotion,
+      readingMode,
+      boldText,
     };
   } catch {
     return null;
@@ -231,6 +239,8 @@ export async function saveAccessibilitySettings(
     fontScaleMultiplier: settings.fontScaleMultiplier,
     reducedTransparency: settings.reducedTransparency,
     reducedMotion: settings.reducedMotion,
+    readingMode: settings.readingMode,
+    boldText: settings.boldText,
   };
   return writeAllowedStorageItem(
     STORAGE_KEYS.accessibility,

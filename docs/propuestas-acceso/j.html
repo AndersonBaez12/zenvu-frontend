@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ZENVU — acceso sobrio con contenido</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Colores y radios de src/theme/tokens.ts */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #757370; min-height: 100vh; display: grid; place-items: center; padding: 24px; font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; border: 0; background: none; }
+  button { cursor: pointer; }
+  .phone { --bg:#E5E2DC; --ink:#1B1B19; --soft:#575551; --line:rgba(27,27,25,.12); --lime:#9CC22A; --onlime:#141510; --accent:#4F660E; --surface:rgba(255,255,255,.70); --border:rgba(255,255,255,.88);
+    width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--ink); transition: background .3s, color .3s; }
+  .phone.dark { --bg:#191917; --ink:#F4F4F2; --soft:#A6A7A2; --line:rgba(255,255,255,.14); --accent:#A8D030; --surface:rgba(40,41,38,.78); --border:rgba(255,255,255,.13); }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  header { position: absolute; z-index: 2; left: 16px; right: 16px; top: 16px; display: flex; justify-content: space-between; }
+  header button { width: 44px; height: 44px; display: grid; place-items: center; }
+  #back { opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .login #back { opacity: 1; pointer-events: auto; }
+
+  .brand { position: absolute; left: 0; right: 0; top: 250px; text-align: center; transition: top .6s cubic-bezier(.4,0,.1,1); }
+  .brand svg { width: 52px; height: 52px; fill: var(--ink); transition: width .6s, height .6s; }
+  .brand b { display: block; margin-top: 28px; font: 500 15px 'Plus Jakarta Sans'; letter-spacing: .52em; padding-left: .52em; transition: opacity .3s; }
+  .login .brand { top: 92px; }
+  .login .brand svg { width: 30px; height: 30px; }
+  .login .brand b { opacity: 0; }
+
+  .view { position: absolute; left: 32px; right: 32px; bottom: 28px; transition: opacity .35s, transform .55s cubic-bezier(.4,0,.1,1); text-align: center; }
+  .claim { font: 500 17px/26px 'Plus Jakarta Sans'; color: var(--soft); margin-bottom: 150px; }
+  .primary { width: 100%; height: 52px; border-radius: 9999px; background: var(--lime); color: var(--onlime); font-size: 15px; font-weight: 500; }
+  .quiet { width: 100%; height: 52px; font-size: 15px; font-weight: 500; margin-top: 4px; }
+  .small { display: flex; justify-content: center; gap: 28px; margin-top: 20px; }
+  .small button { height: 44px; font-size: 13px; color: var(--soft); }
+  .login .start { opacity: 0; transform: translateY(16px); pointer-events: none; }
+
+  .access { top: 174px; bottom: 28px; opacity: 0; transform: translateY(20px); pointer-events: none; display: flex; flex-direction: column; }
+  .login .access { opacity: 1; transform: none; pointer-events: auto; transition-delay: .15s; }
+  h1 { font: 500 26px 'Plus Jakarta Sans'; letter-spacing: -.4px; margin-bottom: 36px; }
+  .group { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; text-align: left; }
+  .row { display: flex; align-items: center; height: 58px; padding: 0 20px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row input { flex: 1; min-width: 0; height: 100%; font-size: 16px; outline: none; }
+  .row input::placeholder { color: var(--soft); }
+  .row button { width: 44px; height: 44px; margin-right: -12px; display: grid; place-items: center; color: var(--soft); }
+  .forgot { align-self: flex-end; height: 44px; font-size: 13px; color: var(--soft); margin: 4px 4px 16px 0; }
+  #enter { transition: opacity .3s; }
+  #enter:disabled { opacity: .4; cursor: default; }
+  .push { flex: 1; }
+  .social { display: flex; justify-content: center; gap: 20px; }
+  .social button { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; }
+  .social svg { width: 18px; height: 18px; fill: currentColor; }
+  .create { height: 44px; font-size: 14px; color: var(--soft); margin-top: 20px; }
+  .create em { font-style: normal; font-weight: 600; color: var(--accent); margin-left: 6px; }
+
+  /* j: marca arriba, contenido real y menos vacío */
+  header { align-items: center; }
+  header button { border-radius: 50%; background: var(--surface); border: 1px solid var(--border); }
+  #back { opacity: 1; pointer-events: auto; }
+  .brand, .login .brand { top: 27px; display: flex; gap: 10px; justify-content: center; align-items: center; height: 22px; }
+  .brand svg, .login .brand svg { width: 20px; height: 20px; }
+  .brand b, .login .brand b { margin: 0; opacity: 1; font-size: 13px; letter-spacing: .4em; padding: 0; }
+  .view { left: 24px; right: 24px; top: 92px; bottom: 20px; text-align: left; display: flex; flex-direction: column; }
+  h1 { font: 500 32px/38px 'Plus Jakarta Sans'; letter-spacing: -.8px; margin: 0; }
+  .lead { margin: 10px 0 0; font-size: 15px; line-height: 22px; color: var(--soft); }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; margin: 32px 0 12px; border: 1px solid var(--line); border-radius: 9999px; }
+  .tabs button { height: 40px; border-radius: 9999px; font-size: 14px; font-weight: 500; color: var(--soft); transition: background .25s, color .25s; }
+  .tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); }
+  .item { display: flex; align-items: center; gap: 16px; height: 86px; padding: 0 20px; }
+  .item + .item { border-top: 1px solid var(--line); }
+  .item > svg { color: var(--accent); flex: none; }
+  .item p { flex: 1; font-size: 15px; font-weight: 500; }
+  .item small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--soft); }
+  .list[hidden] { display: none; }
+  .push { flex: 1; min-height: 12px; }
+  .quiet { border: 1px solid var(--line); border-radius: 9999px; margin-top: 8px; text-align: center; }
+  .primary { flex: none; }
+  .quiet { flex: none; }
+  .small { justify-content: space-between; margin-top: 8px; padding: 0 8px; }
+  .access { top: 92px; bottom: 20px; }
+  .access .group { margin-top: 28px; }
+  .row { height: 66px; gap: 14px; padding: 0 18px; }
+  .row > svg { color: var(--soft); flex: none; }
+  .row span { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; }
+  .row span input { display: block; width: 100%; height: 24px; font-weight: 400; }
+  .opts { display: flex; justify-content: space-between; align-items: center; margin: 8px 4px 12px; }
+  .opts button { height: 44px; font-size: 13px; }
+  .check { display: flex; align-items: center; gap: 10px; }
+  .check i { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--soft); }
+  .check[aria-pressed="true"] i { background: var(--lime); border-color: var(--lime); }
+  .forgot2 { color: var(--accent); font-weight: 600; }
+  .or { display: flex; align-items: center; gap: 12px; margin: 24px 0 14px; font-size: 12px; color: var(--soft); }
+  .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .social { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .social button { width: auto; height: 52px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 500; }
+  .create { margin: 0; text-align: center; flex: none; }
+  .demo { height: 36px; font-size: 12px; color: var(--soft); flex: none; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="phone" id="app">
+  <header>
+    <button id="back" aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.500 6.500"/></svg></button>
+    <button id="theme" aria-label="Cambiar tema"><svg class="i" viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg></button>
+  </header>
+
+  <div class="brand">
+    <svg viewBox="24 52 416 416" aria-hidden="true"><path d="M118 72H408L300 162H122C95 162 74 180 62 207L66 134C71 97 90 72 118 72Z"/><path d="M378 124L350 174L192 320L76 405L138 336L300 184Z"/><path d="M60 448L168 352H346C372 352 393 338 406 314L401 386C396 423 372 448 336 448Z"/></svg>
+    <b>ZENVU</b>
+  </div>
+
+  <section class="view start">
+    <h1>Tecnología<br>que va contigo</h1>
+    <p class="lead">Compra piezas seleccionadas o administra tu tienda.</p>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="buy">Comprar</button><button role="tab" aria-selected="false" data-t="sell">Mi tienda</button></div>
+    <div class="group list" id="buy"><div class="item"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.500 20 8v8l-8 4.500L4 16V8zM4 8l8 4.500L20 8M12 12.500v8"/></svg><p>Pedidos<small>Sigue cada compra paso a paso</small></p></div><div class="item"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.500L7 20z"/></svg><p>Reservas<small>Aparta un producto con un abono</small></p></div><div class="item"><svg class="i" viewBox="0 0 24 24"><path d="M12 19.500C6 15.500 3.500 12.500 3.500 9.300a4.300 4.300 0 0 1 8.500-1 4.300 4.300 0 0 1 8.500 1c0 3.200-2.500 6.200-8.500 10.200z"/></svg><p>Favoritos<small>Guarda lo que quieres volver a ver</small></p></div></div>
+    <div class="group list" id="sell" hidden><div class="item"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.500v7M8.500 12h7"/></svg><p>Productos<small>Registra y publica tu catálogo</small></p></div><div class="item"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.500 20 8v8l-8 4.500L4 16V8zM4 8l8 4.500L20 8M12 12.500v8"/></svg><p>Inventario<small>Controla el stock disponible</small></p></div><div class="item"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.500"/><path d="M5 18l5-5 4 4 2-2 3 3"/></svg><p>Multimedia<small>Organiza las fotos de cada producto</small></p></div></div>
+    <div class="push"></div>
+    <button class="primary" id="open">Iniciar sesión</button>
+    <button class="quiet">Crear cuenta</button>
+    <div class="small"><button>Explorar catálogo</button><button>Términos y privacidad</button></div>
+  </section>
+
+  <section class="view access">
+    <h1>Iniciar sesión</h1>
+    <p class="lead">Usa tu correo y contraseña para entrar.</p>
+    <div class="group">
+      <label class="row"><svg class="i" viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="3"/><path d="m4.500 7.500 7.500 5.500 7.500-5.500"/></svg><span>Correo<input id="u-mail" type="email" placeholder="nombre@correo.com" autocomplete="off"></span></label>
+      <label class="row"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="9.500" rx="3"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></svg><span>Contraseña<input id="u-pass" type="password" placeholder="Tu contraseña" autocomplete="off"></span><button type="button" id="eye" aria-label="Mostrar contraseña"><svg class="i" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+    </div>
+    <div class="opts"><button type="button" class="check" id="remember" aria-pressed="false"><i></i>Recordarme</button><button class="forgot2">¿Olvidaste tu clave?</button></div>
+    <button class="primary" id="enter" disabled>Entrar</button>
+    <p class="or">O entra con</p>
+    <div class="social">
+      <button aria-label="Entrar con Google"><svg viewBox="0 0 24 24"><path d="M12.200 10.200v3.900h5.500c-.250 1.400-1.700 4.100-5.500 4.100a6.200 6.200 0 1 1 0-12.400c1.900 0 3.200.800 3.900 1.500l2.700-2.600C17.100 3.100 14.900 2.100 12.200 2.100a9.900 9.900 0 1 0 0 19.800c5.700 0 9.500-4 9.500-9.700 0-.650-.070-1.150-.160-2z"/></svg>Google</button>
+      <button aria-label="Entrar con Apple"><svg viewBox="0 0 24 24"><path d="M16.400 12.700c0-2.400 2-3.500 2.100-3.600-1.100-1.700-2.900-1.900-3.500-1.900-1.500-.200-2.900.900-3.600.900s-1.900-.9-3.100-.800C6.700 7.300 5.200 8.200 4.400 9.600c-1.700 2.900-.4 7.200 1.200 9.600.800 1.200 1.700 2.500 3 2.400 1.200 0 1.700-.8 3.100-.8s1.900.8 3.200.8 2.100-1.200 2.900-2.300c.9-1.300 1.300-2.600 1.300-2.700 0 0-2.700-1-2.700-3.900zM14 5.600c.7-.8 1.100-1.900 1-3-.9 0-2.100.6-2.800 1.400-.6.700-1.100 1.800-1 2.900 1.100.1 2.100-.5 2.800-1.300z"/></svg>Apple</button>
+      <button aria-label="Entrar con Facebook"><svg viewBox="0 0 24 24"><path d="M13.500 21v-8h2.700l.4-3.100h-3.100V7.900c0-.9.250-1.500 1.600-1.500h1.700V3.600c-.3 0-1.300-.100-2.500-.100-2.400 0-4.1 1.500-4.1 4.200v2.2H7.500V13h2.700v8z"/></svg>Facebook</button>
+    </div>
+    <div class="push"></div>
+    <button class="create">¿Aún no tienes cuenta?<em>Crear cuenta</em></button>
+    <button class="demo">Cuentas de prueba ›</button>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id), app = $('app'), mail = $('u-mail'), pass = $('u-pass');
+$('open').addEventListener('click', () => app.classList.add('login'));
+$('back').addEventListener('click', () => app.classList.remove('login'));
+$('theme').addEventListener('click', () => app.classList.toggle('dark'));
+$('eye').addEventListener('click', () => { pass.type = pass.type === 'password' ? 'text' : 'password'; });
+document.querySelectorAll('[data-t]').forEach((t) => t.addEventListener('click', () => {
+  document.querySelectorAll('[data-t]').forEach((o) => o.setAttribute('aria-selected', o === t));
+  ['buy', 'sell'].forEach((id) => { $(id).hidden = id !== t.dataset.t; });
+}));
+$('remember').addEventListener('click', (e) => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+const check = () => { $('enter').disabled = !(/^\S+@\S+\.\S+$/.test(mail.value) && pass.value.length > 0); };
+mail.addEventListener('input', check); pass.addEventListener('input', check);
+</script>
+</body>
+</html>

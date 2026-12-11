@@ -9,48 +9,25 @@ import { useTheme } from '../theme/ThemeContext';
 import { RADII, SPACING, TOUCH_TARGETS } from '../theme/tokens';
 import type { PreviewScreenId } from '../types/navigation';
 import type { UiAsyncState } from '../types/ui';
+import {
+  DEMO_PRODUCTS,
+  isAuthScreenId,
+  isBuyerScreenId,
+  PHASE3_PREVIEW_SCREENS,
+  PHASE4_PREVIEW_SCREENS,
+  PHASE5_PREVIEW_SCREENS,
+  PHASE6_PREVIEW_SCREENS,
+  PHASE7_PREVIEW_SCREENS,
+  PHASE8_PREVIEW_SCREENS,
+  ADMIN_PREVIEW_SCREENS,
+  PREVIEW_SCREEN_OPTIONS,
+  STATE_OPTIONS,
+  isCompanyScreenId,
+  isAdminScreenId,
+} from './previewConfig';
+import { PreviewScreenOptionsSection } from './PreviewScreenOptionsSection';
 
-export const PREVIEW_SCREEN_OPTIONS: readonly {
-  readonly id: PreviewScreenId;
-  readonly shortLabel: string;
-  readonly label: string;
-  readonly pageTitle: string;
-}[] = [
-  {
-    id: 'p01-home',
-    shortLabel: 'P01',
-    label: 'P01 · Inicio',
-    pageTitle: 'ZENVU — Inicio',
-  },
-  {
-    id: 'p02-catalog',
-    shortLabel: 'P02',
-    label: 'P02 · Catálogo público',
-    pageTitle: 'ZENVU — Catálogo público',
-  },
-  {
-    id: 'p02a-product-detail',
-    shortLabel: 'P02A',
-    label: 'P02A · Detalle de producto',
-    pageTitle: 'ZENVU — Detalle de producto',
-  },
-];
-
-const STATE_OPTIONS: readonly {
-  readonly id: UiAsyncState;
-  readonly label: string;
-}[] = [
-  { id: 'ideal', label: 'Ideal' },
-  { id: 'loading', label: 'Carga' },
-  { id: 'empty', label: 'Vacío' },
-  { id: 'error', label: 'Error' },
-  { id: 'offline', label: 'Sin conexión' },
-];
-
-const DEMO_PRODUCTS = [
-  { id: 'prod-laptop-z15', label: 'Laptop Gaming Z15 (Retracto 5 días)' },
-  { id: 'prod-sneakers-blancos', label: 'Sneakers taller (Personalizado Art. 47)' },
-] as const;
+export { PREVIEW_SCREEN_OPTIONS } from './previewConfig';
 
 const WEB_FIXED_FAB_STYLE: StyleProp<ViewStyle> =
   Platform.OS === 'web'
@@ -67,9 +44,9 @@ export interface PreviewSwitcherProps {
 }
 
 /**
- * Trigger flotante discreto + modal accesible para previsualizar en 1 clic
- * P01 / P02 / P02A, los 5 estados UI y producto estándar vs personalizado
- * sin añadir altura al flujo vertical (`100dvh` intacto en P01 escritorio).
+ * Trigger flotante discreto + modal accesible agrupado en Público · Fase 3 (P01–P02A)
+ * y Autenticación · Fase 4 (P03–P04B).
+ * Invariante Fase 3: el trigger permanece oculto cuando `activeScreen === 'p01-home'`.
  */
 export function PreviewSwitcher({
   activeScreen,
@@ -89,15 +66,26 @@ export function PreviewSwitcher({
     PREVIEW_SCREEN_OPTIONS.find((s) => s.id === activeScreen)?.shortLabel ??
     'P01';
   const isMobilePlacement = !responsive.isDesktopHeader;
-  const triggerPositionStyle: ViewStyle = isMobilePlacement
-    ? {
-        top: Math.max(14, insets.top + 12),
-        left: responsive.isCompact ? 58 : 64,
-      }
-    : {
-        bottom: 10,
-        right: 12,
-      };
+  const isAuthScreen = isAuthScreenId(activeScreen);
+  const isCompanyScreen = isCompanyScreenId(activeScreen);
+  const isBuyerDetail =
+    isBuyerScreenId(activeScreen) &&
+    activeScreen === 'p11a-buyer-product-detail';
+  const isCompanyDetail = activeScreen === 'p37-company-returns' || activeScreen === 'p38-company-team' || activeScreen === 'p32a-order-status' || activeScreen === 'p33-company-reservations' || activeScreen === 'p33a-reservation-rules' || activeScreen === 'p34-promotions-coupons' || activeScreen === 'p34a-new-promotion' || activeScreen === 'p34b-new-coupon' || activeScreen === 'p35-order-dispatch' || activeScreen === 'p35a-tracking-guides' || activeScreen === 'p36-company-profile' || activeScreen === 'p36a-store-activation';
+  const isAdminScreen = isAdminScreenId(activeScreen);
+  const companyMobileModalHeight = (isCompanyScreen || isAdminScreen) && isMobilePlacement
+    ? Math.floor(responsive.height * 0.82)
+    : undefined;
+  const triggerPositionStyle: ViewStyle =
+    isMobilePlacement && !isAuthScreen && !isBuyerDetail && !isCompanyDetail && !isAdminScreen
+      ? {
+          top: Math.max(14, insets.top + 12),
+          left: responsive.isCompact ? 58 : 64,
+        }
+      : {
+          bottom: Math.max(12, insets.bottom + 12),
+          right: 12,
+        };
 
   const renderPill = (
     keyId: string,
@@ -151,51 +139,56 @@ export function PreviewSwitcher({
 
   return (
     <>
-      <Pressable
-        testID="preview-switcher-trigger"
-        accessibilityRole="button"
-        accessibilityLabel="Abrir selector de vista y estados de previsualización"
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        onPress={() => setOpen(true)}
-        onFocus={() => setFocusedKey('fab')}
-        onBlur={() => setFocusedKey(null)}
-        style={[
-          styles.floatingTrigger,
-          isMobilePlacement ? styles.floatingTriggerMobile : null,
-          WEB_FIXED_FAB_STYLE,
-          triggerPositionStyle,
-          {
-            backgroundColor: colors.bgSurface,
-            borderColor: colors.borderSubtle,
-            borderWidth: Math.max(1, components.borderWidth),
-          },
-          getWebFocusRingStyle(focusedKey === 'fab', colors.focusRing),
-        ]}
-      >
-        <Icon name="sliders" size={14} color={colors.accentIcon} />
-        {!responsive.isCompact ? (
-          <Text
-            style={[
-              typography.micro,
-              {
-                color: colors.textPrimary,
-                fontWeight: '600',
-                fontSize: isMobilePlacement ? 11 : 12,
-              },
-            ]}
-          >
-            {isMobilePlacement ? activeScreenShort : `Vista: ${activeScreenShort}`}
-          </Text>
-        ) : null}
-      </Pressable>
+      {activeScreen !== 'p01-home' ? (
+        <Pressable
+          testID="preview-switcher-trigger"
+          accessibilityRole="button"
+          accessibilityLabel="Abrir selector de vista y estados de previsualización"
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          onPress={() => setOpen(true)}
+          onFocus={() => setFocusedKey('fab')}
+          onBlur={() => setFocusedKey(null)}
+          style={[
+            styles.floatingTrigger,
+            isMobilePlacement ? styles.floatingTriggerMobile : null,
+            WEB_FIXED_FAB_STYLE,
+            triggerPositionStyle,
+            {
+              backgroundColor: colors.bgSurface,
+              borderColor: colors.borderSubtle,
+              borderWidth: Math.max(1, components.borderWidth),
+            },
+            getWebFocusRingStyle(focusedKey === 'fab', colors.focusRing),
+          ]}
+        >
+          <Icon name="sliders" size={14} color={colors.accentIcon} />
+          {!responsive.isCompact ? (
+            <Text
+              style={[
+                typography.micro,
+                {
+                  color: colors.textPrimary,
+                  fontWeight: '600',
+                  fontSize: isMobilePlacement ? 11 : 12,
+                },
+              ]}
+            >
+              {isMobilePlacement
+                ? activeScreenShort
+                : `Vista: ${activeScreenShort}`}
+            </Text>
+          ) : null}
+        </Pressable>
+      ) : null}
 
       <AccessibleModal
         visible={open}
         onClose={() => setOpen(false)}
         title="Previsualización aislada ZENVU"
-        subtitle="Alterna pantallas, productos y los 5 estados UI"
+          subtitle="Alterna pantallas de Fase 3 a Fase 8 y los 5 estados UI"
         placement={responsive.isDesktopHeader ? 'center' : 'sheet'}
         testID="preview-switcher-modal"
+        contentStyle={companyMobileModalHeight ? { height: companyMobileModalHeight, maxHeight: companyMobileModalHeight } : undefined}
       >
         <View style={styles.modalSection}>
           <Text
@@ -204,10 +197,35 @@ export function PreviewSwitcher({
               { color: colors.textPrimary, fontWeight: '600' },
             ]}
           >
-            Pantalla pública
+            Público · Fase 3
           </Text>
           <View style={styles.pillRow}>
-            {PREVIEW_SCREEN_OPTIONS.map((screen) =>
+            {PHASE3_PREVIEW_SCREENS.map((screen) =>
+              renderPill(
+                screen.id,
+                `preview-screen-${screen.id}`,
+                screen.label,
+                activeScreen === screen.id,
+                () => {
+                  onSelectScreen(screen.id);
+                  setOpen(false);
+                },
+              ),
+            )}
+          </View>
+        </View>
+
+        <View style={styles.modalSection}>
+          <Text
+            style={[
+              typography.bodyDense,
+              { color: colors.textPrimary, fontWeight: '600' },
+            ]}
+          >
+            Autenticación · Fase 4
+          </Text>
+          <View style={styles.pillRow}>
+            {PHASE4_PREVIEW_SCREENS.map((screen) =>
               renderPill(
                 screen.id,
                 `preview-screen-${screen.id}`,
@@ -243,6 +261,82 @@ export function PreviewSwitcher({
             )}
           </View>
         </View>
+
+        <View style={styles.modalSection}>
+          <Text
+            style={[
+              typography.bodyDense,
+              { color: colors.textPrimary, fontWeight: '600' },
+            ]}
+          >
+            Comprador · Fase 5
+          </Text>
+          <View style={styles.pillRow}>
+            {PHASE5_PREVIEW_SCREENS.map((screen) =>
+              renderPill(
+                screen.id,
+                `preview-screen-${screen.id}`,
+                screen.label,
+                activeScreen === screen.id,
+                () => {
+                  onSelectScreen(screen.id);
+                  setOpen(false);
+                },
+              ),
+            )}
+          </View>
+        </View>
+
+        <View style={styles.modalSection}>
+          <Text style={[typography.bodyDense, { color: colors.textPrimary, fontWeight: '600' }]}>Comprador · Fase 6</Text>
+          <View style={styles.pillRow}>
+            {PHASE6_PREVIEW_SCREENS.map((screen) =>
+              renderPill(
+                screen.id,
+                `preview-screen-${screen.id}`,
+                screen.label,
+                activeScreen === screen.id,
+                () => { onSelectScreen(screen.id); setOpen(false); },
+              ),
+            )}
+          </View>
+        </View>
+
+        <PreviewScreenOptionsSection
+          title="Comprador · Fase 7"
+          screens={PHASE7_PREVIEW_SCREENS}
+          renderOption={(screen) => renderPill(
+            screen.id,
+            `preview-screen-${screen.id}`,
+            screen.label,
+            activeScreen === screen.id,
+            () => { onSelectScreen(screen.id); setOpen(false); },
+          )}
+        />
+
+        <PreviewScreenOptionsSection
+          title="Administrador"
+          screens={ADMIN_PREVIEW_SCREENS}
+          renderOption={(screen) => renderPill(
+            screen.id,
+            `preview-screen-${screen.id}`,
+            screen.label,
+            activeScreen === screen.id,
+            () => { onSelectScreen(screen.id); setOpen(false); },
+          )}
+        />
+
+        <PreviewScreenOptionsSection
+          title="Empresa · Fase 8"
+          screens={PHASE8_PREVIEW_SCREENS}
+          renderOption={(screen) => renderPill(
+            screen.id,
+            `preview-screen-${screen.id}`,
+            screen.label,
+            activeScreen === screen.id,
+            () => { onSelectScreen(screen.id); setOpen(false); },
+          )}
+        />
 
         <View style={styles.modalSection}>
           <Text
@@ -292,14 +386,8 @@ const styles = StyleSheet.create({
     gap: 4,
     opacity: 0.88,
   },
-  modalSection: {
-    gap: SPACING[2],
-  },
-  pillRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: SPACING[2],
-  },
+  modalSection: { gap: SPACING[2] },
+  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING[2] },
   modalPill: {
     minHeight: TOUCH_TARGETS.min,
     borderRadius: RADII.pill,

@@ -52,12 +52,20 @@ describe('Persistencia allowlist cerrada (OWASP ASVS / Ley 1581)', () => {
       fontScaleMultiplier: 1.5 as const,
       reducedTransparency: true,
       reducedMotion: true,
+      readingMode: true,
+      boldText: true,
     };
     expect(await saveAccessibilitySettings(customSettings)).toBe(true);
     expect(await loadStoredAccessibilitySettings()).toEqual(customSettings);
     expect(await loadAccessibilitySettings()).toEqual(customSettings);
 
     expect(parseStoredAccessibility('{invalid-json')).toBeNull();
+    // Preferencias guardadas antes de los modos nuevos se conservan
+    expect(
+      parseStoredAccessibility(
+        JSON.stringify({ version: 1, highContrast: true, fontScaleMultiplier: 1.3, reducedTransparency: false, reducedMotion: false }),
+      ),
+    ).toMatchObject({ highContrast: true, fontScaleMultiplier: 1.3, readingMode: false, boldText: false });
     expect(parseStoredAccessibility(JSON.stringify({ version: 2 }))).toBeNull();
     expect(
       parseStoredAccessibility(

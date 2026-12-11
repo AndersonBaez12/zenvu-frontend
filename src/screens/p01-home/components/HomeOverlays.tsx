@@ -55,6 +55,7 @@ export function HomeOverlays({
   const { colors, components, typography, isHighContrast } = useTheme();
   const responsive = useResponsive();
   const [focusedId, setFocusedId] = useState<string | null>(null);
+  const innerSurfaceColor = colors.bgModalRow;
 
   const visible = activeOverlay !== 'none';
   const sheetPlacement = responsive.isDesktopHeader ? 'center' : 'sheet';
@@ -129,6 +130,7 @@ export function HomeOverlays({
                 onClose();
                 onViewAllCategories();
               }}
+              style={{ backgroundColor: innerSurfaceColor }}
             />
           </View>
 
@@ -167,7 +169,7 @@ export function HomeOverlays({
                           ? isHighContrast
                             ? colors.accentBg
                             : colors.bgAccentSoft
-                          : colors.bgSubtle,
+                          : innerSurfaceColor,
                         borderColor: selected
                           ? colors.accentIcon
                           : colors.borderSubtle,
@@ -225,8 +227,7 @@ export function HomeOverlays({
       ) : activeOverlay === 'assistant' ? (
         <>
           <Text style={[typography.bodyDense, { color: colors.textSecondary }]}>
-            Descubre productos verificados con precios transparentes en COP y
-            garantía en Colombia bajo Ley 1480 de 2011 y Ley 2439 de 2024.
+            Productos con respaldo directo y vendedores verificados.
           </Text>
           <View style={styles.menuList}>
             <Button
@@ -248,6 +249,7 @@ export function HomeOverlays({
               label="Abrir filtros rápidos"
               testID="p01-assistant-filters"
               onPress={onOpenFiltersModal}
+              style={{ backgroundColor: innerSurfaceColor }}
             />
           </View>
         </>

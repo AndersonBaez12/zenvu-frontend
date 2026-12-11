@@ -14,7 +14,7 @@ import {
 import { type ModalPlacement, useModalMotion } from '../../hooks/useModalMotion';
 import { getWebTransformOriginStyle } from '../../theme/motion';
 import { useTheme } from '../../theme/ThemeContext';
-import { RADII, SPACING } from '../../theme/tokens';
+import { MODAL_SCRIM, RADII, SPACING } from '../../theme/tokens';
 import { Icon } from '../icons/Icons';
 import { Button } from './Button';
 import { useWebModalFocusTrap } from './modalFocusTrap';
@@ -84,7 +84,7 @@ export function AccessibleModal({
           style={[
             StyleSheet.absoluteFill,
             {
-              backgroundColor: colors.backdropScrim,
+              backgroundColor: MODAL_SCRIM,
               opacity: motion.backdropOpacity,
             },
           ]}
@@ -123,9 +123,10 @@ export function AccessibleModal({
           ]}
         >
           <SurfaceCard
-            variant="surface"
+            variant="modal"
             borderRadius={dialogRadius}
-            elevation="dock"
+            elevation="card"
+            style={styles.card}
             contentStyle={[styles.cardContent, contentStyle]}
           >
             <View
@@ -196,7 +197,10 @@ const styles = StyleSheet.create({
   },
   dialogWrapper: { maxHeight: '88%', zIndex: 2 },
   sheetWrapper: { width: '100%', maxWidth: 560 },
-  cardContent: { maxHeight: '100%' },
+  // Ambas capas de la tarjeta deben encogerse hasta el `maxHeight` del diálogo para
+  // que el `ScrollView` tenga un alto acotado y desplace el contenido largo.
+  card: { flexShrink: 1 },
+  cardContent: { maxHeight: '100%', flexShrink: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

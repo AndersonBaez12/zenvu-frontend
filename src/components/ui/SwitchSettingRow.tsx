@@ -1,8 +1,15 @@
 import React from 'react';
-import type { PressableProps } from 'react-native';
+import type { PressableProps, SwitchProps } from 'react-native';
 import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { RADII, SPACING, TOUCH_TARGETS } from '../../theme/tokens';
+import { PRIMITIVE_COLORS, RADII, SPACING, TOUCH_TARGETS } from '../../theme/tokens';
+
+interface WebSwitchProps extends SwitchProps {
+  readonly activeThumbColor?: string;
+  readonly activeTrackColor?: string;
+}
+
+const TypedSwitch: React.ComponentType<WebSwitchProps> = Switch;
 
 export interface SwitchSettingRowProps {
   readonly title: string;
@@ -34,8 +41,19 @@ export function SwitchSettingRow({
   const thumbColor = value
     ? colors.accentOnBg
     : isDark
-      ? '#F4F4F2'
-      : '#FFFFFF';
+      ? colors.textPrimary
+      : PRIMITIVE_COLORS.stone[0];
+
+  const webSwitchProps: Pick<
+    WebSwitchProps,
+    'activeThumbColor' | 'activeTrackColor'
+  > =
+    Platform.OS === 'web'
+      ? {
+          activeThumbColor: colors.accentOnBg,
+          activeTrackColor: colors.accentBg,
+        }
+      : {};
 
   const webLabelProps: Partial<PressableProps> =
     Platform.OS === 'web'
@@ -70,7 +88,7 @@ export function SwitchSettingRow({
       </Pressable>
 
       <View style={styles.switchControlWrap}>
-        <Switch
+        <TypedSwitch
           testID={switchTestID}
           accessibilityLabel={accessibilityLabel}
           accessibilityState={{ checked: value, disabled }}
@@ -78,10 +96,12 @@ export function SwitchSettingRow({
           disabled={disabled}
           onValueChange={disabled ? undefined : onValueChange}
           trackColor={{
-            false: colors.borderInteractive,
+            false: colors.divider,
             true: colors.accentBg,
           }}
+          ios_backgroundColor={colors.divider}
           thumbColor={thumbColor}
+          {...webSwitchProps}
         />
       </View>
     </View>

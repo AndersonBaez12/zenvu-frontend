@@ -15,6 +15,7 @@ export const MOTION_DURATION = {
   normal: 220,
   modal: 220,
   modalExit: 160,
+  authCover: 240,
   hero: 260,
   heroCopyDelay: 20,
   staggerStep: 35,
@@ -82,6 +83,8 @@ export const MOTION_OFFSET = {
   topRightExitY: -4,
   sheetEnterY: 24,
   sheetExitY: 20,
+  authCoverEnterY: 10,
+  authSheetEnterY: 18,
 } as const;
 
 export type WebTransitionProperty =

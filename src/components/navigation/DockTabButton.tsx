@@ -10,12 +10,11 @@ import {
 } from '../../theme/motion';
 import { useTheme } from '../../theme/ThemeContext';
 import { RADII, TOUCH_TARGETS } from '../../theme/tokens';
-import type { DockTabId } from '../../types/navigation';
 import { Icon } from '../icons/Icons';
 
-export interface DockTabButtonProps {
-  readonly tabId: Exclude<DockTabId, 'zenvu'>;
-  readonly iconName: 'home' | 'grid' | 'bag-filled' | 'profile';
+export interface DockTabButtonProps<T extends string = string> {
+  readonly tabId: T;
+  readonly iconName: 'home' | 'grid' | 'bag-filled' | 'package' | 'profile' | 'shield';
   readonly label: string;
   readonly compactLabel?: string;
   readonly isActive: boolean;
@@ -24,14 +23,14 @@ export interface DockTabButtonProps {
   readonly bagCount?: number;
   readonly testID: string;
   readonly dockMotion: DockMotionValues;
-  readonly onSelect: (tab: Exclude<DockTabId, 'zenvu'>) => void;
+  readonly onSelect: (tab: T) => void;
 }
 
 /**
  * Pestaña estándar del `GlassBottomDock` con ícono relleno `20px`, píldora de vidrio teñido
  * (`rgba(156,194,42,0.22/0.26)`) y badge numérico posicionado sin pisar el asa de bolsa.
  */
-export function DockTabButton({
+export function DockTabButton<T extends string>({
   tabId,
   iconName,
   label,
@@ -43,7 +42,7 @@ export function DockTabButton({
   testID,
   dockMotion,
   onSelect,
-}: DockTabButtonProps): React.JSX.Element {
+}: DockTabButtonProps<T>): React.JSX.Element {
   const { colors, components, isDark, isHighContrast, reduceMotion } =
     useTheme();
   const [isFocused, setIsFocused] = useState<boolean>(false);
@@ -224,8 +223,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bagBadgeText: {
-    fontSize: 11,
-    lineHeight: 13,
+    fontSize: 12,
+    lineHeight: 14,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },

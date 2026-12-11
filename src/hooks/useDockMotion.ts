@@ -8,7 +8,6 @@ import {
   MOTION_SPRING,
   NATIVE_DRIVER,
 } from '../theme/motion';
-import type { DockTabId } from '../types/navigation';
 
 export interface DockMotionValues {
   readonly pillOpacity: Animated.Value;
@@ -27,7 +26,7 @@ export interface DockMotionValues {
  * - Micro-pop `1 -> 1.22 -> 1` (`180ms`) en `bagBadge` cuando cambia `bagCount`.
  */
 export function useDockMotion(
-  activeTab: DockTabId,
+  activeTab: string,
   bagCount: number,
   reduceMotion: boolean,
 ): DockMotionValues {
@@ -37,7 +36,7 @@ export function useDockMotion(
   const centerScale = useRef(new Animated.Value(1)).current;
   const bagBadgeScale = useRef(new Animated.Value(1)).current;
 
-  const prevTabRef = useRef<DockTabId>(activeTab);
+  const prevTabRef = useRef<string>(activeTab);
   const prevBagCountRef = useRef<number>(bagCount);
   const centerAnimRef = useRef<Animated.CompositeAnimation | null>(null);
 

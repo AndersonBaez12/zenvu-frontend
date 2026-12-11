@@ -492,3 +492,29 @@ Antes de aprobar cualquiera de las 3 pantallas (`P01`, `P02`, `P02A`), se debe v
 - [ ] **Cumplimiento legal Ley 1480/2011 y Ley 2439/2024 visible en P02A**: precio COP transparente, vendedor verificado y ciudad, plazo máximo de entrega, derecho de retracto 5 días hábiles y aviso de invitado honesto.
 - [ ] **5 estados UI verificables** (Ideal, Carga/Skeleton, Vacío, Error con `Reintentar`, OfflineBanner) + prueba al **200%** de texto.
 - [ ] **SafeImage obligatorio** con `width`/`height` explícitos, encuadre limpio sin cajas grises disonantes y presupuesto de activos `<= 1.20 MB`.
+
+---
+
+## 10. Acceso y empresa (lo construido hasta el 2026-12-10)
+
+Estas pantallas reutilizan los tokens, la tipografía y las superficies de las secciones anteriores. No añaden colores ni fuentes.
+
+### 10.1 Acceso móvil (P03, P03A, P03B, P04, P04B)
+- Saludo con `AuthGreeting`. Sin rueda ni círculo central.
+- Bocetos aprobados en `docs/propuestas-acceso/`.
+
+### 10.2 Empresa, móvil (`< 768px`)
+- Cabecera igual a la del comprador: logo centrado, tema y accesibilidad; flecha "Volver" en las pantallas de detalle.
+- Barra inferior de cristal igual a la principal (`CompanyBottomDock`): Panel, Inventario, Z, Envíos, Perfil.
+- Pedidos como tarjetas (`CompanyOrderCard`), ordenados del más antiguo al más nuevo.
+- Bocetos en `docs/propuestas-pedidos/`.
+
+### 10.3 Empresa, escritorio (`>= 768px`)
+- Menú lateral con las secciones de la tienda; las pantallas de detalle marcan su sección y muestran "Volver".
+- P32 usa `CompanyOrderTable`, 10 pedidos por página.
+- Desde 1200 px el pedido elegido se abre en un panel lateral: recibe el foco, Escape lo cierra y el foco vuelve a la fila.
+
+### 10.4 Reglas de negocio visibles
+- Un pedido solo avanza. "Enviado" y "Entregado" piden confirmación.
+- La reserva se enciende solo en las condiciones de reserva (P33A). Si el precio baja hasta el abono o menos, se desactiva con aviso.
+- P34 es de solo lectura y no muestra ofertas vencidas.

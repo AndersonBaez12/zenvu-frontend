@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>ZENVU — una nota</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#757370;min-height:100vh;display:grid;place-items:center;padding:24px;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}
+/* colores de src/theme/tokens.ts */
+.phone{--bg:#E5E2DC;--ink:#1B1B19;--soft:#575551;--line:rgba(27,27,25,.22);--lime:#9CC22A;--accent:#4F660E;--surface:rgba(255,255,255,.70);--border:rgba(255,255,255,.88);
+ width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);transition:background .3s,color .3s}
+.phone.dark{--bg:#191917;--ink:#F4F4F2;--soft:#A6A7A2;--line:rgba(255,255,255,.24);--accent:#A8D030;--surface:rgba(40,41,38,.78);--border:rgba(255,255,255,.13)}
+header{position:absolute;left:16px;right:16px;top:14px;height:48px;display:flex;justify-content:space-between;align-items:center}
+.round{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center}
+.round svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.brand{text-align:center}.brand div{display:flex;gap:9px;align-items:center;justify-content:center;font:700 15px 'Plus Jakarta Sans';letter-spacing:.3em}
+.brand svg{width:20px;height:20px;fill:var(--lime)}.brand small{display:block;margin-top:2px;font-size:11px;letter-spacing:.16em;color:var(--soft)}
+.v{position:absolute;left:32px;right:32px;top:118px;bottom:24px;display:flex;flex-direction:column;transition:opacity .35s,transform .5s}
+.in{opacity:0;transform:translateY(18px);pointer-events:none}
+.login .in{opacity:1;transform:none;pointer-events:auto}.login .out{opacity:0;transform:translateY(-18px);pointer-events:none}
+h1{font:600 15px 'Plus Jakarta Sans';color:var(--soft);margin-bottom:18px}
+.note{font:500 34px/52px 'Plus Jakarta Sans';letter-spacing:-.9px}
+.mark{position:relative;white-space:nowrap}
+.stroke{position:absolute;left:-3px;width:calc(100% + 8px);bottom:-5px;height:11px;fill:var(--lime);clip-path:inset(0 100% 0 0);animation:draw .8s .5s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes draw{to{clip-path:inset(0)}}
+.aside{margin-top:30px;font-size:15px;line-height:24px;color:var(--soft);max-width:270px}
+.push{flex:1}
+.primary{height:54px;flex:none;border-radius:9999px;background:var(--lime);color:#141510;font-size:16px;font-weight:600;transition:opacity .25s}
+.primary:disabled{opacity:.4}
+.links{display:flex;justify-content:space-between;margin-top:10px}.links button{height:44px;font-size:14px;font-weight:600;padding:0 6px}
+.terms{height:32px;font-size:12px;color:var(--soft)}
+.say{font:500 28px/36px 'Plus Jakarta Sans';letter-spacing:-.6px}
+.blank{display:block;position:relative;margin:2px 0 22px}
+.blank input{width:100%;height:52px;font:500 24px 'Plus Jakarta Sans';letter-spacing:-.3px;outline:none}
+.blank input::placeholder{color:var(--soft);opacity:.75}
+.blank svg{position:absolute;left:0;width:100%;bottom:-3px;height:9px;fill:var(--line)}
+.blank .ink{fill:var(--lime);clip-path:inset(0 100% 0 0);transition:clip-path .4s cubic-bezier(.3,.8,.3,1)}
+.blank input:focus~.base{fill:var(--ink)}
+.eye{position:absolute;right:-6px;top:4px;height:44px;padding:0 6px;font-size:13px;font-weight:600;color:var(--soft)}
+.opts{display:flex;justify-content:space-between;align-items:center;margin:-8px 0 20px;font-size:14px}
+.opts button{height:44px}.check{display:flex;gap:10px;align-items:center}
+.check i{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--soft)}.check[aria-pressed=true] i{background:var(--lime);border-color:var(--lime)}
+.opts .f{color:var(--accent);font-weight:600;font-size:13px}
+.or{margin-top:22px;font-size:15px;line-height:30px;color:var(--soft);text-align:center}
+.or button{color:var(--ink);font-weight:600;font-size:15px;height:44px;border-bottom:1px solid var(--line);margin:0 3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><symbol id="s" viewBox="0 0 100 11" preserveAspectRatio="none"><path d="M.5 8.2C14 5.4 31 3.6 52 3.1c17-.4 33 .1 47.2 1.6.9.1.8 1.5-.2 1.5-15-.6-31-.5-47 .3C33 7.4 16 8.8 1.4 10.4.1 10.5-.5 8.4.5 8.2Z"/></symbol></svg>
+<main class="phone" id="app">
+ <header>
+  <button class="round" id="back" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <div class="brand"><div><svg viewBox="24 52 416 416"><path d="M118 72H408L300 162H122C95 162 74 180 62 207L66 134C71 97 90 72 118 72Z"/><path d="M378 124L350 174L192 320L76 405L138 336L300 184Z"/><path d="M60 448L168 352H346C372 352 393 338 406 314L401 386C396 423 372 448 336 448Z"/></svg>ZENVU</div><small>Crafted for few</small></div>
+  <button class="round" id="theme" aria-label="Cambiar tema"><svg viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg></button>
+ </header>
+
+ <section class="v out">
+  <p class="note">Hola.<br>Aquí la tecnología se escoge con calma y <span class="mark">va contigo<svg class="stroke"><use href="#s"/></svg></span>.</p>
+  <p class="aside">Entra para comprar o para atender tu tienda.</p>
+  <div class="push"></div>
+  <button class="primary" id="open">Iniciar sesión</button>
+  <div class="links"><button>Crear cuenta</button><button>Explorar catálogo</button></div>
+  <button class="terms">Términos y privacidad</button>
+ </section>
+
+ <section class="v in">
+  <h1>Iniciar sesión</h1>
+  <p class="say">Mi correo es</p>
+  <label class="blank"><input id="u-mail" type="email" aria-label="Correo" placeholder="nombre@correo.com" autocomplete="off"><svg class="base"><use href="#s"/></svg><svg class="ink" id="k-mail"><use href="#s"/></svg></label>
+  <p class="say">y mi contraseña,</p>
+  <label class="blank"><input id="u-pass" type="password" aria-label="Contraseña" placeholder="solo tú la sabes" autocomplete="off"><svg class="base"><use href="#s"/></svg><svg class="ink" id="k-pass"><use href="#s"/></svg><button type="button" class="eye" id="eye">Ver</button></label>
+  <div class="opts"><button class="check" id="remember" aria-pressed="false"><i></i>Recordarme</button><button class="f">¿Olvidaste tu clave?</button></div>
+  <button class="primary" id="enter" disabled>Entrar</button>
+  <p class="or">o entra con <button>Google</button>, <button>Apple</button> o <button>Facebook</button></p>
+  <div class="push"></div>
+  <div class="links"><button>Crear cuenta</button><button>Cuentas de prueba</button></div>
+ </section>
+</main>
+<script>
+const $=(i)=>document.getElementById(i),app=$('app'),mail=$('u-mail'),pass=$('u-pass');
+$('open').onclick=()=>app.classList.add('login');
+$('back').onclick=()=>app.classList.remove('login');
+$('theme').onclick=()=>app.classList.toggle('dark');
+$('eye').onclick=(e)=>{const hide=pass.type==='text';pass.type=hide?'password':'text';e.target.textContent=hide?'Ver':'Ocultar'};
+$('remember').onclick=(e)=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+const ink=(id,p)=>{$(id).style.clipPath=`inset(0 ${100-p*100}% 0 0)`};
+mail.oninput=pass.oninput=()=>{
+ const m=/^\S+@\S+\.\S+$/.test(mail.value);
+ ink('k-mail',m?1:Math.min(mail.value.length/18,.8));ink('k-pass',Math.min(pass.value.length/8,1));
+ $('enter').disabled=!(m&&pass.value.length>0);
+};
+</script>
+</body></html>

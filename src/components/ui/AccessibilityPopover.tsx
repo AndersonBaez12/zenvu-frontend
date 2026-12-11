@@ -58,13 +58,14 @@ export function AccessibilityPopover({
   } = useTheme();
   const responsive = useResponsive();
   const [focusedId, setFocusedId] = useState<string | null>(null);
+  const innerSurfaceColor = colors.bgModalRow;
 
   const highContrastDescription = systemAccessibility.systemHighContrast
     ? 'Activado por preferencia del sistema operativo'
     : 'Bordes sólidos de 2 px y contraste superior a 7:1';
 
   const transparencyDescription = isTransparencyLockedByHighContrast
-    ? 'Activa automáticamente mientras el alto contraste está encendido'
+    ? 'Se activa sola mientras uses alto contraste'
     : systemAccessibility.systemReducedTransparency
       ? 'Activada por preferencia del sistema operativo'
       : 'Reemplaza superficies translúcidas por fondos sólidos';
@@ -83,6 +84,14 @@ export function AccessibilityPopover({
       maxWidth={400}
       testID={testID}
     >
+      <View testID="a11y-sample" style={[styles.sample, { borderColor: colors.borderSubtle }]}>
+        <Text style={[typography.micro, { color: colors.textSecondary }]}>Así se va a ver</Text>
+        <Text style={[typography.cardTitle, { color: colors.textPrimary }]}>Laptop Gaming Z15</Text>
+        <Text style={[typography.bodyDense, { color: colors.textSecondary }]}>
+          Pantalla de 15 pulgadas, 16 GB de memoria y envío en dos días a todo el país.
+        </Text>
+      </View>
+
       <View style={styles.section}>
         <Text
           style={[
@@ -113,7 +122,7 @@ export function AccessibilityPopover({
                       ? isHighContrast
                         ? colors.accentBg
                         : colors.bgAccentSoft
-                      : colors.bgSubtle,
+                      : innerSurfaceColor,
                     borderColor: isSelected
                       ? isHighContrast
                         ? colors.borderInteractive
@@ -182,7 +191,7 @@ export function AccessibilityPopover({
                   {
                     backgroundColor: isSelected
                       ? colors.accentBg
-                      : colors.bgSubtle,
+                      : innerSurfaceColor,
                     borderColor: isSelected
                       ? colors.borderInteractive
                       : colors.borderSubtle,
@@ -215,12 +224,34 @@ export function AccessibilityPopover({
         style={[
           styles.switchGroup,
           {
-            backgroundColor: colors.bgSubtle,
+            backgroundColor: innerSurfaceColor,
             borderColor: colors.borderSubtle,
             borderWidth: components.borderWidth,
           },
         ]}
       >
+        <SwitchSettingRow
+          title="Modo lectura"
+          description="Más espacio entre líneas, letras y palabras"
+          value={accessibility.readingMode}
+          onValueChange={(value) => updateAccessibility({ readingMode: value })}
+          switchTestID="a11y-switch-reading-mode"
+          accessibilityLabel="Activar modo lectura"
+        />
+
+        <View style={[styles.rowDivider, { backgroundColor: colors.divider }]} />
+
+        <SwitchSettingRow
+          title="Texto grueso"
+          description="Letras más marcadas"
+          value={accessibility.boldText}
+          onValueChange={(value) => updateAccessibility({ boldText: value })}
+          switchTestID="a11y-switch-bold-text"
+          accessibilityLabel="Activar texto grueso"
+        />
+
+        <View style={[styles.rowDivider, { backgroundColor: colors.divider }]} />
+
         <SwitchSettingRow
           title="Alto contraste"
           description={highContrastDescription}
@@ -269,6 +300,7 @@ export function AccessibilityPopover({
         label="Restablecer preferencias"
         testID="a11y-reset-button"
         onPress={resetAccessibility}
+        style={{ backgroundColor: innerSurfaceColor }}
         leadingIcon={
           <Icon name="refresh" size={16} color={colors.textPrimary} />
         }
@@ -278,6 +310,13 @@ export function AccessibilityPopover({
 }
 
 const styles = StyleSheet.create({
+  sample: {
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderRadius: RADII.category,
+    padding: SPACING[3],
+    gap: 6,
+  },
   section: {
     gap: SPACING[2],
   },

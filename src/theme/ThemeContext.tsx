@@ -178,12 +178,16 @@ export function ThemeProvider({
       fontScaleMultiplier: userAccessibility.fontScaleMultiplier,
       reducedTransparency: effectiveReducedTransparency,
       reducedMotion: effectiveReducedMotion,
+      readingMode: userAccessibility.readingMode,
+      boldText: userAccessibility.boldText,
     }),
     [
       effectiveHighContrast,
       userAccessibility.fontScaleMultiplier,
       effectiveReducedTransparency,
       effectiveReducedMotion,
+      userAccessibility.readingMode,
+      userAccessibility.boldText,
     ],
   );
 
@@ -236,6 +240,8 @@ export function ThemeProvider({
   const typography = useMemo(
     () =>
       createTypographyScale(effectiveAccessibility.fontScaleMultiplier, {
+        readingMode: effectiveAccessibility.readingMode,
+        boldText: effectiveAccessibility.boldText,
         isCompact: isCompactViewport,
         isDesktop: isDesktopViewport,
       }),
@@ -243,6 +249,8 @@ export function ThemeProvider({
       effectiveAccessibility.fontScaleMultiplier,
       isCompactViewport,
       isDesktopViewport,
+      effectiveAccessibility.readingMode,
+      effectiveAccessibility.boldText,
     ],
   );
 

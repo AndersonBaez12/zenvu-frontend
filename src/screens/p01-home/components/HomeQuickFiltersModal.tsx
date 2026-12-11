@@ -28,6 +28,7 @@ export function HomeQuickFiltersContent({
   onClearFilters,
 }: HomeQuickFiltersContentProps): React.JSX.Element {
   const { colors, components, typography } = useTheme();
+  const innerSurfaceColor = colors.bgModalRow;
   const [draftCategoryId, setDraftCategoryId] =
     useState<CategoryId>(selectedCategoryId);
   const [draftOnlyDiscounted, setDraftOnlyDiscounted] =
@@ -79,7 +80,7 @@ export function HomeQuickFiltersContent({
                   {
                     backgroundColor: selected
                       ? colors.accentBg
-                      : colors.bgSubtle,
+                      : innerSurfaceColor,
                     borderColor: selected
                       ? colors.borderInteractive
                       : colors.borderSubtle,
@@ -109,7 +110,7 @@ export function HomeQuickFiltersContent({
         style={[
           styles.switchBox,
           {
-            backgroundColor: colors.bgSubtle,
+            backgroundColor: innerSurfaceColor,
             borderColor: colors.borderSubtle,
             borderWidth: components.borderWidth,
           },
@@ -131,7 +132,7 @@ export function HomeQuickFiltersContent({
           label="Limpiar filtros"
           testID="p01-filters-clear"
           onPress={onClearFilters}
-          style={styles.flexAction}
+          style={[styles.flexAction, { backgroundColor: innerSurfaceColor }]}
         />
         <Button
           variant="primary"

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ZENVU — acceso sobrio</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Colores y radios de src/theme/tokens.ts */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #757370; min-height: 100vh; display: grid; place-items: center; padding: 24px; font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; border: 0; background: none; }
+  button { cursor: pointer; }
+  .phone { --bg:#E5E2DC; --ink:#1B1B19; --soft:#575551; --line:rgba(27,27,25,.12); --lime:#9CC22A; --onlime:#141510; --accent:#4F660E; --surface:rgba(255,255,255,.70); --border:rgba(255,255,255,.88);
+    width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--ink); transition: background .3s, color .3s; }
+  .phone.dark { --bg:#191917; --ink:#F4F4F2; --soft:#A6A7A2; --line:rgba(255,255,255,.14); --accent:#A8D030; --surface:rgba(40,41,38,.78); --border:rgba(255,255,255,.13); }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  header { position: absolute; z-index: 2; left: 16px; right: 16px; top: 16px; display: flex; justify-content: space-between; }
+  header button { width: 44px; height: 44px; display: grid; place-items: center; }
+  #back { opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .login #back { opacity: 1; pointer-events: auto; }
+
+  .brand { position: absolute; left: 0; right: 0; top: 250px; text-align: center; transition: top .6s cubic-bezier(.4,0,.1,1); }
+  .brand svg { width: 52px; height: 52px; fill: var(--ink); transition: width .6s, height .6s; }
+  .brand b { display: block; margin-top: 28px; font: 500 15px 'Plus Jakarta Sans'; letter-spacing: .52em; padding-left: .52em; transition: opacity .3s; }
+  .login .brand { top: 92px; }
+  .login .brand svg { width: 30px; height: 30px; }
+  .login .brand b { opacity: 0; }
+
+  .view { position: absolute; left: 32px; right: 32px; bottom: 28px; transition: opacity .35s, transform .55s cubic-bezier(.4,0,.1,1); text-align: center; }
+  .claim { font: 500 17px/26px 'Plus Jakarta Sans'; color: var(--soft); margin-bottom: 150px; }
+  .primary { width: 100%; height: 52px; border-radius: 9999px; background: var(--lime); color: var(--onlime); font-size: 15px; font-weight: 500; }
+  .quiet { width: 100%; height: 52px; font-size: 15px; font-weight: 500; margin-top: 4px; }
+  .small { display: flex; justify-content: center; gap: 28px; margin-top: 20px; }
+  .small button { height: 44px; font-size: 13px; color: var(--soft); }
+  .login .start { opacity: 0; transform: translateY(16px); pointer-events: none; }
+
+  .access { top: 174px; bottom: 28px; opacity: 0; transform: translateY(20px); pointer-events: none; display: flex; flex-direction: column; }
+  .login .access { opacity: 1; transform: none; pointer-events: auto; transition-delay: .15s; }
+  h1 { font: 500 26px 'Plus Jakarta Sans'; letter-spacing: -.4px; margin-bottom: 36px; }
+  .group { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; text-align: left; }
+  .row { display: flex; align-items: center; height: 58px; padding: 0 20px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row input { flex: 1; min-width: 0; height: 100%; font-size: 16px; outline: none; }
+  .row input::placeholder { color: var(--soft); }
+  .row button { width: 44px; height: 44px; margin-right: -12px; display: grid; place-items: center; color: var(--soft); }
+  .forgot { align-self: flex-end; height: 44px; font-size: 13px; color: var(--soft); margin: 4px 4px 16px 0; }
+  #enter { transition: opacity .3s; }
+  #enter:disabled { opacity: .4; cursor: default; }
+  .push { flex: 1; }
+  .social { display: flex; justify-content: center; gap: 20px; }
+  .social button { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; }
+  .social svg { width: 18px; height: 18px; fill: currentColor; }
+  .create { height: 44px; font-size: 14px; color: var(--soft); margin-top: 20px; }
+  .create em { font-style: normal; font-weight: 600; color: var(--accent); margin-left: 6px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="phone" id="app">
+  <header>
+    <button id="back" aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.500 6.500"/></svg></button>
+    <button id="theme" aria-label="Cambiar tema"><svg class="i" viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg></button>
+  </header>
+
+  <div class="brand">
+    <svg viewBox="24 52 416 416" aria-hidden="true"><path d="M118 72H408L300 162H122C95 162 74 180 62 207L66 134C71 97 90 72 118 72Z"/><path d="M378 124L350 174L192 320L76 405L138 336L300 184Z"/><path d="M60 448L168 352H346C372 352 393 338 406 314L401 386C396 423 372 448 336 448Z"/></svg>
+    <b>ZENVU</b>
+  </div>
+
+  <section class="view start">
+    <p class="claim">Tecnología que va contigo.</p>
+    <button class="primary" id="open">Iniciar sesión</button>
+    <button class="quiet">Crear cuenta</button>
+    <div class="small"><button>Explorar catálogo</button><button>Términos y privacidad</button></div>
+  </section>
+
+  <section class="view access">
+    <h1>Iniciar sesión</h1>
+    <div class="group">
+      <label class="row"><input id="u-mail" type="email" aria-label="Correo" placeholder="Correo" autocomplete="off"></label>
+      <label class="row"><input id="u-pass" type="password" aria-label="Contraseña" placeholder="Contraseña" autocomplete="off">
+        <button type="button" id="eye" aria-label="Mostrar contraseña"><svg class="i" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+    </div>
+    <button class="forgot">¿Olvidaste tu clave?</button>
+    <button class="primary" id="enter" disabled>Entrar</button>
+    <div class="push"></div>
+    <div class="social">
+      <button aria-label="Entrar con Google"><svg viewBox="0 0 24 24"><path d="M12.200 10.200v3.900h5.500c-.250 1.400-1.700 4.100-5.500 4.100a6.200 6.200 0 1 1 0-12.400c1.900 0 3.200.800 3.900 1.500l2.700-2.600C17.100 3.100 14.900 2.100 12.200 2.100a9.900 9.900 0 1 0 0 19.800c5.700 0 9.500-4 9.500-9.700 0-.650-.070-1.150-.160-2z"/></svg></button>
+      <button aria-label="Entrar con Apple"><svg viewBox="0 0 24 24"><path d="M16.400 12.700c0-2.400 2-3.500 2.100-3.600-1.100-1.700-2.900-1.900-3.500-1.900-1.500-.200-2.900.900-3.600.900s-1.900-.9-3.100-.800C6.700 7.300 5.200 8.200 4.400 9.600c-1.700 2.900-.4 7.200 1.200 9.600.800 1.200 1.700 2.500 3 2.400 1.200 0 1.700-.8 3.100-.8s1.900.8 3.200.8 2.100-1.200 2.900-2.300c.9-1.300 1.300-2.600 1.300-2.700 0 0-2.700-1-2.700-3.900zM14 5.600c.7-.8 1.100-1.900 1-3-.9 0-2.100.6-2.800 1.400-.6.700-1.100 1.800-1 2.900 1.100.1 2.100-.5 2.800-1.300z"/></svg></button>
+      <button aria-label="Entrar con Facebook"><svg viewBox="0 0 24 24"><path d="M13.500 21v-8h2.700l.4-3.100h-3.100V7.900c0-.9.250-1.500 1.600-1.500h1.700V3.600c-.3 0-1.300-.100-2.500-.100-2.400 0-4.1 1.500-4.1 4.200v2.2H7.500V13h2.700v8z"/></svg></button>
+    </div>
+    <button class="create">¿Aún no tienes cuenta?<em>Crear cuenta</em></button>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id), app = $('app'), mail = $('u-mail'), pass = $('u-pass');
+$('open').addEventListener('click', () => app.classList.add('login'));
+$('back').addEventListener('click', () => app.classList.remove('login'));
+$('theme').addEventListener('click', () => app.classList.toggle('dark'));
+$('eye').addEventListener('click', () => { pass.type = pass.type === 'password' ? 'text' : 'password'; });
+const check = () => { $('enter').disabled = !(/^\S+@\S+\.\S+$/.test(mail.value) && pass.value.length > 0); };
+mail.addEventListener('input', check); pass.addEventListener('input', check);
+</script>
+</body>
+</html>

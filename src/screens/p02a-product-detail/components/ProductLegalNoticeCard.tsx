@@ -1,10 +1,13 @@
-import React from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
-import { Badge, Icon, SurfaceCard } from '../../../components';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Badge, Icon } from '../../../components';
+import { PurchaseConditionsModal } from '../../../components/catalog/PurchaseConditionsModal';
+import { resolvePurchaseConditions } from '../../../utils/resolvePurchaseConditions';
 import { useTheme } from '../../../theme/ThemeContext';
-import { RADII, SPACING } from '../../../theme/tokens';
+import { SPACING } from '../../../theme/tokens';
 import { TABULAR_NUMS_STYLE } from '../../../theme/typography';
 import type { Product } from '../../../types/domain';
+import { getWebFocusRingStyle } from '../../../theme/focus';
 
 export interface ProductLegalNoticeCardProps {
   readonly product: Product;
@@ -12,188 +15,138 @@ export interface ProductLegalNoticeCardProps {
 }
 
 /**
- * Bloque legal obligatorio Ley 1480 de 2011 y Ley 2439 de 2024:
- * - Identificación del vendedor (nombre comercial, ciudad y verificación).
- * - Plazo máximo de entrega (<= 30 días calendario).
- * - Derecho de retracto (5 días hábiles, reembolso <= 15 días calendario previa devolución física)
- *   O excepción por producto personalizado (Art. 47 numeral 3 + `tiempoPreparacion`).
+ * Resumen editorial de vendedor, entrega y acceso a condiciones completas (P02A).
+ * Reemplaza bloques legales extensos por 2 filas limpias con divisor `1px`; el detalle
+ * completo de devoluciones, excepción bajo pedido y garantía vive en `PurchaseConditionsModal`.
  */
 export function ProductLegalNoticeCard({
   product,
   testID = 'p02a-legal-card',
 }: ProductLegalNoticeCardProps): React.JSX.Element {
   const { colors, typography } = useTheme();
+  const [conditionsOpen, setConditionsOpen] = useState(false);
+  const [triggerFocused, setTriggerFocused] = useState(false);
+
   const { seller } = product;
-  const { withdrawalPolicy } = seller;
-  const isPersonalized =
-    product.isPersonalized || withdrawalPolicy.isPersonalizedException;
-  const prepTime =
-    product.tiempoPreparacion ?? withdrawalPolicy.tiempoPreparacion;
+  const { isPersonalized, preparationTime, withdrawalNotice } =
+    resolvePurchaseConditions(product);
+  const madeToOrderLead = preparationTime
+    ? `Hecho bajo pedido (${preparationTime}).`
+    : 'Hecho bajo pedido; tiempo de preparación por confirmar.';
+  const triggerLabel = isPersonalized
+    ? 'Condiciones de producto a pedido'
+    : 'Garantía y devoluciones';
 
   return (
-    <SurfaceCard
+    <View
       testID={testID}
-      variant="subtle"
-      borderRadius={RADII.category}
-      elevation="none"
-      contentStyle={styles.container}
+      style={[
+        styles.section,
+        {
+          borderTopColor: colors.divider,
+          borderBottomColor: colors.divider,
+        },
+      ]}
     >
-      <Text
-        role={Platform.OS === 'web' ? 'heading' : undefined}
-        aria-level={Platform.OS === 'web' ? 2 : undefined}
-        accessibilityRole="header"
-        style={[
-          typography.bodyDense,
-          styles.sectionHeading,
-          { color: colors.textSecondary },
-        ]}
-      >
-        Información comercial y garantías
-      </Text>
-
-      {/* Fila 1: Identificación del vendedor */}
-      <View style={styles.row} testID={`${testID}-seller`}>
-        <View style={styles.iconSlot}>
-          <Icon name="shield" size={18} color={colors.accentIcon} />
-        </View>
-        <View style={styles.rowBody}>
-          <View style={styles.sellerHeader}>
-            <Text
-              style={[
-                typography.bodyDense,
-                styles.rowTitle,
-                { color: colors.textPrimary },
-              ]}
-            >
-              {`${seller.commercialName} · ${seller.city}`}
-            </Text>
-            {seller.verified ? (
-              <Badge
-                variant="success"
-                label={seller.verificationLabel}
-                testID={`${testID}-verified-badge`}
-              />
-            ) : null}
-          </View>
-          <Text style={[typography.micro, { color: colors.textSecondary }]}>
-            Comercio identificado en Colombia conforme al Estatuto del
-            Consumidor.
-          </Text>
-        </View>
-      </View>
-
-      <View style={[styles.divider, { backgroundColor: colors.divider }]} />
-
-      {/* Fila 2: Plazo máximo de entrega */}
-      <View style={styles.row} testID={`${testID}-delivery`}>
-        <View style={styles.iconSlot}>
-          <Icon name="clock" size={18} color={colors.accentIcon} />
-        </View>
-        <View style={styles.rowBody}>
+      <View style={styles.sellerBlock} testID={`${testID}-seller`}>
+        <View style={styles.sellerHeader}>
           <Text
             style={[
               typography.bodyDense,
-              styles.rowTitle,
+              styles.sellerTitle,
               { color: colors.textPrimary },
             ]}
           >
-            Plazo máximo de entrega
+            {`Vendido por ${seller.commercialName} · ${seller.city}`}
           </Text>
-          <Text
-            style={[
-              typography.micro,
-              TABULAR_NUMS_STYLE,
-              { color: colors.textSecondary },
-            ]}
-          >
-            {seller.deliveryPromiseText}
-          </Text>
+          {seller.verified ? (
+            <Badge
+              variant="success"
+              label="Verificado"
+              testID={`${testID}-verified-badge`}
+            />
+          ) : null}
         </View>
+        <Text
+          testID={`${testID}-delivery`}
+          style={[
+            typography.micro,
+            TABULAR_NUMS_STYLE,
+            { color: colors.textSecondary },
+          ]}
+        >
+          {isPersonalized
+            ? `${madeToOrderLead} Sin devolución por cambio de opinión; mantiene su garantía.`
+            : `${seller.deliveryPromiseText} · Devolución disponible en 5 días hábiles.`}
+        </Text>
       </View>
 
       <View style={[styles.divider, { backgroundColor: colors.divider }]} />
 
-      {/* Fila 3: Derecho de retracto o Excepción por producto personalizado */}
-      <View style={styles.row} testID={`${testID}-withdrawal`}>
-        <View style={styles.iconSlot}>
+      <Pressable
+        testID="product-conditions-trigger"
+        accessibilityRole="button"
+        accessibilityLabel={`Consultar ${triggerLabel.toLowerCase()}`}
+        onPress={() => setConditionsOpen(true)}
+        onFocus={() => setTriggerFocused(true)}
+        onBlur={() => setTriggerFocused(false)}
+        style={({ pressed }) => [
+          styles.triggerRow,
+          { opacity: pressed ? 0.8 : 1 },
+          getWebFocusRingStyle(triggerFocused, colors.focusRing),
+        ]}
+      >
+        <View style={styles.triggerLeft}>
           <Icon
-            name={isPersonalized ? 'alert' : 'refresh'}
-            size={18}
+            name={isPersonalized ? 'alert' : 'shield'}
+            size={17}
             color={isPersonalized ? colors.statusWarning : colors.accentIcon}
           />
-        </View>
-        <View style={styles.rowBody}>
-          <View style={styles.sellerHeader}>
-            <Text
-              style={[
-                typography.bodyDense,
-                styles.rowTitle,
-                { color: colors.textPrimary },
-              ]}
-            >
-              {isPersonalized
-                ? 'Condición especial de retracto'
-                : 'Derecho de retracto'}
-            </Text>
-            {isPersonalized ? (
-              <Badge
-                variant="warning"
-                label="Producto personalizado"
-                testID={`${testID}-personalized-badge`}
-              />
-            ) : null}
-          </View>
-
-          {isPersonalized && prepTime ? (
-            <Text
-              testID={`${testID}-prep-time`}
-              style={[
-                typography.micro,
-                TABULAR_NUMS_STYLE,
-                styles.prepTime,
-                { color: colors.textPrimary },
-              ]}
-            >
-              {`Tiempo de preparación estimado: ${prepTime}.`}
-            </Text>
-          ) : null}
-
           <Text
             style={[
-              typography.micro,
-              TABULAR_NUMS_STYLE,
-              { color: colors.textSecondary },
+              typography.bodyDense,
+              styles.triggerLabel,
+              { color: colors.textPrimary },
             ]}
           >
-            {withdrawalPolicy.legalNotice}
+            {triggerLabel}
           </Text>
         </View>
-      </View>
-    </SurfaceCard>
+        <Icon name="chevron-right" size={18} color={colors.textSecondary} />
+      </Pressable>
+
+      <PurchaseConditionsModal
+        visible={conditionsOpen}
+        onClose={() => setConditionsOpen(false)}
+        testID="p02a-conditions-modal"
+        entries={[
+          {
+            id: seller.id,
+            sellerName: seller.commercialName,
+            city: seller.city,
+            verified: seller.verified,
+            deliveryPromiseText: seller.deliveryPromiseText,
+            maxDeliveryCalendarDays: seller.maxDeliveryCalendarDays,
+            isPersonalized,
+            preparationTime,
+            preparationTimePending: isPersonalized && !preparationTime,
+            withdrawalNotice,
+          },
+        ]}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: SPACING[4],
-    gap: SPACING[3],
+  section: {
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    paddingVertical: SPACING[2],
   },
-  sectionHeading: {
-    fontWeight: '600',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: SPACING[3],
-  },
-  iconSlot: {
-    paddingTop: 2,
-    flexShrink: 0,
-  },
-  rowBody: {
-    flex: 1,
-    minWidth: 0,
-    gap: 4,
+  sellerBlock: {
+    paddingVertical: SPACING[2],
+    gap: 6,
   },
   sellerHeader: {
     flexDirection: 'row',
@@ -201,15 +154,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING[2],
   },
-  rowTitle: {
+  sellerTitle: {
     fontWeight: '600',
     flexShrink: 1,
-  },
-  prepTime: {
-    fontWeight: '600',
   },
   divider: {
     height: 1,
     width: '100%',
+  },
+  triggerRow: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING[2],
+    paddingVertical: 6,
+  },
+  triggerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING[2],
+    flex: 1,
+    minWidth: 0,
+  },
+  triggerLabel: {
+    fontWeight: '600',
+    flexShrink: 1,
   },
 });

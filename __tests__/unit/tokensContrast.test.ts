@@ -28,8 +28,15 @@ describe('Tokens W3C v1.2 — Auditoría matemática WCAG 2.2 AA/AAA y 1.4.11', 
       for (const surface of [
         solid.bgCanvas,
         solid.bgSurface,
+        solid.bgSheet,
+        solid.bgSheetSolid,
+        solid.bgInput,
+        solid.bgInputFocused,
         solid.bgDock,
         solid.bgSubtle,
+        solid.bgModal,
+        solid.bgModalRow,
+        solid.bgChipInactive,
       ]) {
         expect(meetsWcagAA(getContrastRatio(solid.textPrimary, surface))).toBe(
           true,
@@ -59,8 +66,12 @@ describe('Tokens W3C v1.2 — Auditoría matemática WCAG 2.2 AA/AAA y 1.4.11', 
       // Textos y acentos sobre superficies translúcidas compuestas sobre bgCanvas
       for (const translucentSurface of [
         standard.bgSurface,
+        standard.bgSheet,
+        standard.bgInput,
+        standard.bgInputFocused,
         standard.bgDock,
         standard.bgSubtle,
+        standard.bgChipInactive,
       ]) {
         expect(
           meetsWcagAA(
@@ -97,6 +108,43 @@ describe('Tokens W3C v1.2 — Auditoría matemática WCAG 2.2 AA/AAA y 1.4.11', 
           ),
         ).toBeGreaterThanOrEqual(3);
       }
+
+      // Modales 100% sólidos incluso sin reducedTransparency
+      expect(standard.bgModal.startsWith('#')).toBe(true);
+      expect(standard.bgModalRow.startsWith('#')).toBe(true);
+      expect(
+        meetsWcagAA(getContrastRatio(standard.textPrimary, standard.bgModal)),
+      ).toBe(true);
+      expect(
+        meetsWcagAA(getContrastRatio(standard.textSecondary, standard.bgModal)),
+      ).toBe(true);
+      expect(
+        meetsWcagAA(getContrastRatio(standard.textPrimary, standard.bgModalRow)),
+      ).toBe(true);
+      expect(
+        meetsWcagAA(
+          getContrastRatio(standard.textSecondary, standard.bgModalRow),
+        ),
+      ).toBe(true);
+      // Inputs compuestos sobre hoja arquitectónica sólida (bgSheetSolid)
+      expect(
+        meetsWcagAA(
+          getContrastRatio(
+            standard.textPrimary,
+            standard.bgInput,
+            standard.bgSheetSolid,
+          ),
+        ),
+      ).toBe(true);
+      expect(
+        meetsWcagAA(
+          getContrastRatio(
+            standard.textSecondary,
+            standard.bgInputFocused,
+            standard.bgSheetSolid,
+          ),
+        ),
+      ).toBe(true);
 
       // bgAccentSoft (pill editorial, chip activo, dock pill) sobre canvas y sobre superficie
       expect(
@@ -183,6 +231,9 @@ describe('Tokens W3C v1.2 — Auditoría matemática WCAG 2.2 AA/AAA y 1.4.11', 
 
       expect(resolved.isSolidMode).toBe(true);
       expect(resolved.bgSurface.startsWith('#')).toBe(true);
+      expect(resolved.bgSheet.startsWith('#')).toBe(true);
+      expect(resolved.bgInput.startsWith('#')).toBe(true);
+      expect(resolved.bgModal.startsWith('#')).toBe(true);
       expect(resolved.bgDock.startsWith('#')).toBe(true);
       expect(components.borderWidth).toBe(2);
       expect(components.useBlur).toBe(false);
@@ -192,8 +243,14 @@ describe('Tokens W3C v1.2 — Auditoría matemática WCAG 2.2 AA/AAA y 1.4.11', 
       for (const surface of [
         resolved.bgCanvas,
         resolved.bgSurface,
+        resolved.bgSheet,
+        resolved.bgInput,
+        resolved.bgInputFocused,
         resolved.bgDock,
         resolved.bgSubtle,
+        resolved.bgModal,
+        resolved.bgModalRow,
+        resolved.bgChipInactive,
       ]) {
         expect(meetsWcagAAA(getContrastRatio(resolved.textPrimary, surface))).toBe(
           true,
@@ -230,14 +287,22 @@ describe('Tokens W3C v1.2 — Auditoría matemática WCAG 2.2 AA/AAA y 1.4.11', 
   test('reducedTransparency degrada superficies translúcidas a tokens sólidos exactos y blur 0', () => {
     const lightSolid = resolveThemeColors('light', true);
     expect(lightSolid.bgSurface).toBe('#EFECE9');
+    expect(lightSolid.bgSheet).toBe('#F5F3EF');
+    expect(lightSolid.bgInput).toBe('#F4F2EF');
     expect(lightSolid.bgDock).toBe('#F0EDE9');
     expect(lightSolid.bgSubtle).toBe('#F4F2EF');
+    expect(lightSolid.bgModal).toBe('#F6F5F1');
+    expect(lightSolid.bgModalRow).toBe('#FFFFFF');
     expect(lightSolid.bgAccentSoft).toBe('#E3EAC8');
 
     const darkSolid = resolveThemeColors('dark', true);
     expect(darkSolid.bgSurface).toBe('#242522');
+    expect(darkSolid.bgSheet).toBe('#222320');
+    expect(darkSolid.bgInput).toBe('#2E302C');
     expect(darkSolid.bgDock).toBe('#222320');
     expect(darkSolid.bgSubtle).toBe('#2E302C');
+    expect(darkSolid.bgModal).toBe('#222320');
+    expect(darkSolid.bgModalRow).toBe('#2E302C');
     expect(darkSolid.bgAccentSoft).toBe('#333C1D');
 
     const comp = getComponentTokens('dark', {

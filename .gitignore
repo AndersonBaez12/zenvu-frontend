@@ -9,3 +9,8 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Artefactos locales de herramientas
+.playwright-mcp/
+.impeccable/hook.cache.json
+.phase12-protected-before.json

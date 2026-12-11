@@ -16,9 +16,8 @@ export interface ZenvuMarkProps {
 }
 
 /**
- * Isotipo Z oficial de ZENVU (trazo escultórico de 3 piezas con cortes diagonales a 45°
- * y remates caligráficos simétricos fieles a `p01 zenvu y todas.jpg`).
- * En header usa `#9CC722`; en el botón central del dock usa `#141510` sobre círculo `#9CC722`.
+ * Isotipo Z oficial de ZENVU: barra superior, diagonal y barra inferior, trazadas sobre
+ * `p01 zenvu y todas.jpg`. En header usa `accentBg`; en el dock, `accentOnBg` sobre lima.
  */
 export function ZenvuMark({
   size = 22,
@@ -28,28 +27,16 @@ export function ZenvuMark({
   const fill = color ?? colors.accentBg;
 
   return (
-    <Svg width={size} height={size} viewBox="0 0 32 32" fill="none">
-      {/* Barra superior con hombro curvo, serifa caligráfica izquierda y corte diagonal 45° */}
-      <Path
-        d="M9.6 3.8 H28.0 L20.4 10.6 H9.0 Q5.8 10.6 4.2 14.0 V9.4 C4.2 5.9 6.4 3.8 9.6 3.8 Z"
-        fill={fill}
-      />
-      {/* Lanza diagonal afilada central más firme separada por hendiduras limpias */}
-      <Path
-        d="M27.0 7.0 Q17.2 17.2 5.0 25.0 Q14.8 14.8 27.0 7.0 Z"
-        fill={fill}
-      />
-      {/* Barra inferior con simetría rotacional exacta de 180° */}
-      <Path
-        d="M22.4 28.2 H4.0 L11.6 21.4 H23.0 Q26.2 21.4 27.8 18.0 V22.6 C27.8 26.1 25.6 28.2 22.4 28.2 Z"
-        fill={fill}
-      />
+    <Svg width={size} height={size} viewBox="24 52 416 416" fill="none">
+      <Path d="M118 72H408L300 162H122C95 162 74 180 62 207L66 134C71 97 90 72 118 72Z" fill={fill} />
+      <Path d="M378 124L350 174L192 320L76 405L138 336L300 184Z" fill={fill} />
+      <Path d="M60 448L168 352H346C372 352 393 338 406 314L401 386C396 423 372 448 336 448Z" fill={fill} />
     </Svg>
   );
 }
 
 export interface ZenvuLogoProps {
-  readonly variant?: 'stacked' | 'horizontal' | 'dockBadge';
+  readonly variant?: 'stacked' | 'horizontal' | 'dockBadge' | 'editorial';
   readonly compact?: boolean;
   readonly showTagline?: boolean;
 }
@@ -96,6 +83,51 @@ export function ZenvuLogo({
         ]}
       >
         <ZenvuMark size={compact ? 21 : 24} color={colors.accentOnBg} />
+      </View>
+    );
+  }
+
+  if (variant === 'editorial') {
+    // Cabecera de acceso móvil: wordmark muy espaciado y tagline fina
+    const ratio = Math.min(accessibility.fontScaleMultiplier, 1.25);
+    const wordSize = (compact ? 14 : 15) * ratio;
+    return (
+      <View style={styles.stackedRoot} accessible accessibilityLabel="ZENVU, Crafted for few">
+        <View style={[styles.brandRow, { gap: compact ? 7 : 9 }]}>
+          <ZenvuMark size={compact ? 20 : 24} color={colors.accentBg} />
+          <Text
+            allowFontScaling={false}
+            numberOfLines={1}
+            style={[
+              scale.wordmark,
+              {
+                color: colors.textPrimary,
+                fontSize: wordSize,
+                lineHeight: Math.round(wordSize * 1.4),
+                letterSpacing: wordSize * (compact ? 0.24 : 0.34),
+              },
+            ]}
+          >
+            ZENVU
+          </Text>
+        </View>
+        {showTagline ? (
+          <Text
+            allowFontScaling={false}
+            numberOfLines={1}
+            style={[
+              scale.tagline,
+              {
+                color: colors.textSecondary,
+                fontSize: Math.max(12, 11 * ratio),
+                lineHeight: Math.round(Math.max(15, 14 * ratio)),
+                letterSpacing: 1.3 * ratio,
+              },
+            ]}
+          >
+            Crafted for few
+          </Text>
+        ) : null}
       </View>
     );
   }

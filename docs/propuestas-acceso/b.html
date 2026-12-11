@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZENVU, acceso, propuesta B: personas y manos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · custom · DESIGN.md bloqueado · firma: dos personas que comparten audífonos */
+/* crítica: una sola escena grande por pantalla; el cable lima lleva el ojo hasta la acción */
+:root{
+  --f-titulo:"Plus Jakarta Sans",system-ui,sans-serif;
+  --f-texto:Inter,system-ui,sans-serif;
+  --pagina:#2B2A27; --pagina-texto:#F4F4F2;
+  /* tokens de DESIGN.md */
+  --lima:#9CC722; --sobre-lima:#141510;
+}
+.tel{
+  --canvas:#DDD9D6; --superficie:#EFECE9; --sutil:#F4F2EF; --texto:#1B1B19; --texto-2:#575551;
+  --borde:#757370; --enlace:#496309; --enlace-sup:#496309; --foco:#5C7B0E; --peligro:#991B1B;
+  /* tintas de ilustración (extensión propuesta, no están en DESIGN.md) */
+  --tinta:#1B1B19; --piel-a:#B9744F; --piel-b:#E2AA82; --rubor:#9E4A38; --pelo-a:#2A1C18; --pelo-b:#4A2F22;
+  --saco:#E0A03A; --saco-sombra:#B97A1E; --chaqueta:#4F6670; --chaqueta-sombra:#394C55; --jean:#34465C; --pana:#8A5A44;
+  --silla:#B4553B; --silla-sombra:#8F3F2A; --cielo:#BFD6D3; --monte-1:#8DA65A; --monte-2:#5F7B45; --ladrillo:#C26A48; --muro:#F2DFC2;
+  --papel:#FFFDF8; --astro:#F6D27A; --noche:0; --dia:1;
+}
+.tel.oscuro{
+  --canvas:#161615; --superficie:#242522; --sutil:#2E302C; --texto:#F4F4F2; --texto-2:#A6A7A2;
+  --borde:#666862; --enlace:#B1DD2C; --enlace-sup:#B1DD2C; --foco:#B1DD2C; --peligro:#F87171;
+  --tinta:#0B0B0A; --piel-a:#A96745; --piel-b:#CF9772; --saco:#C98C2C; --saco-sombra:#9C6616; --chaqueta:#455A63; --chaqueta-sombra:#31424A;
+  --jean:#2C3B4E; --pana:#704837; --silla:#8E412D; --silla-sombra:#6A2E1F; --cielo:#1F2C35; --monte-1:#27342A; --monte-2:#1C261F;
+  --ladrillo:#6B3B2C; --muro:#4B443A; --papel:#E9E6DD; --astro:#F6D27A; --noche:1; --dia:0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip;background:var(--pagina);color:var(--pagina-texto);font-family:var(--f-texto)}
+main{display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:32px 16px}
+figure{width:390px}
+figcaption{font-size:13px;margin-top:12px;text-align:center}
+.tel{position:relative;width:390px;height:844px;overflow:hidden;border-radius:36px;background:var(--canvas);color:var(--texto)}
+button,a,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+a{text-decoration:none}
+:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.abs{position:absolute}
+
+.barra{position:absolute;inset:12px 16px auto;height:48px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.redondo{width:44px;height:44px;border-radius:99px;background:var(--sutil);border:1px solid var(--superficie);display:grid;place-items:center}
+.marca{position:absolute;left:68px;text-align:left}
+.marca b{display:flex;align-items:center;gap:8px;font:700 16px/1.15 var(--f-titulo);letter-spacing:.2em}
+.marca span{display:block;font-size:12px;color:var(--texto-2);letter-spacing:.06em}
+.derecha{display:flex;gap:8px;margin-left:auto}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+h1{font-family:var(--f-titulo);font-weight:800;letter-spacing:-.03em;overflow-wrap:break-word;min-width:0}
+.puerta h1{position:absolute;top:76px;left:20px;right:20px;font-size:34px;line-height:1.08}
+.puerta .bajada{position:absolute;top:160px;left:20px;right:20px;font-size:15px;color:var(--texto-2)}
+.escena{position:absolute;left:0;top:184px;width:390px;height:430px;display:block}
+.acciones{position:absolute;left:0;right:0;bottom:0;height:232px;background:var(--superficie);border-radius:28px 28px 0 0;padding:22px 20px 0}
+.enchufe{position:absolute;left:183px;top:-2px;width:24px;height:26px}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border-radius:99px;background:var(--lima);color:var(--sobre-lima);font-weight:600;font-size:16px}
+.secundario{display:flex;align-items:center;justify-content:center;height:48px;margin-top:10px;border-radius:99px;border:1.5px solid var(--borde);font-weight:600;font-size:15px}
+.par{display:flex;justify-content:space-between;margin-top:8px}
+.enlace{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:14px;font-weight:600;color:var(--enlace-sup)}
+.enlace.suave{color:var(--texto);font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.terminos{display:flex;justify-content:center}
+.terminos a{color:var(--texto-2);font-size:13px;font-weight:400}
+
+/* inicio de sesión */
+.acceso h1{position:absolute;top:84px;left:20px;width:190px;font-size:32px;line-height:1.08}
+.nota{position:absolute;left:20px;top:216px;width:156px;padding:12px 14px;background:var(--papel);color:var(--tinta);border:2px solid var(--tinta);border-radius:18px 18px 4px 18px;font-size:13px;line-height:1.35;font-weight:500;transform:rotate(-2deg)}
+.asomada{position:absolute;left:192px;top:136px;width:180px;height:210px;z-index:2;pointer-events:none;overflow:visible}
+.hoja{position:absolute;left:0;right:0;top:312px;bottom:0;background:var(--superficie);border-radius:28px 28px 0 0;padding:30px 20px 0}
+label.campo-t{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.campo{display:flex;align-items:center;gap:10px;height:52px;padding-left:16px;background:var(--sutil);border:1.5px solid var(--borde);border-radius:16px;margin-bottom:10px}
+.campo:focus-within{border-color:var(--foco);border-width:2px}
+.campo input{flex:1;min-width:0;height:100%;border:0;background:transparent;font-size:16px;outline:0;text-overflow:ellipsis;padding-right:12px}
+.campo input::placeholder{color:var(--texto-2)}
+.ver{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;flex:none}
+.fila{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 6px}
+.recordar{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer}
+.recordar input{width:22px;height:22px;accent-color:var(--lima)}
+.con{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--texto-2);margin:12px 0 10px}
+.con::before,.con::after{content:"";flex:1;height:1px;background:var(--borde);opacity:.4}
+.sociales{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sociales button{height:48px;display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid var(--borde);border-radius:99px;font-size:13px;font-weight:600}
+.sociales svg{width:17px;height:17px;fill:currentColor}
+.pie{display:flex;justify-content:center;gap:8px;align-items:center;font-size:14px;color:var(--texto-2);margin-top:8px}
+.pie .enlace{text-decoration:underline;text-underline-offset:4px}
+.aviso{display:none;color:var(--peligro);font-size:12px;font-weight:600;margin:-6px 0 6px}
+.error .aviso{display:block}
+.error .campo{border-color:var(--peligro);height:46px;margin-bottom:8px}
+.error .con{margin:6px 0}
+.error .pie{margin-top:0}
+.cargando .cta{opacity:.75;cursor:progress}
+.cargando .campo{opacity:.6}
+
+/* dibujo */
+.l{stroke:var(--tinta);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.t{fill:none;stroke:var(--tinta);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sombra{fill:none;stroke-width:3;stroke-linecap:round}
+.pa{fill:var(--piel-a)}.pb{fill:var(--piel-b)}.ha{fill:var(--pelo-a)}.hb{fill:var(--pelo-b)}
+.saco{fill:var(--saco)}.chaq{fill:var(--chaqueta)}.jean{fill:var(--jean)}.pana{fill:var(--pana)}
+.silla{fill:var(--silla)}.cielo{fill:var(--cielo)}.m1{fill:var(--monte-1)}.m2{fill:var(--monte-2)}
+.lad{fill:var(--ladrillo)}.muro{fill:var(--muro)}.papel{fill:var(--papel)}.lima{fill:var(--lima)}.tin{fill:var(--tinta)}
+.astro{fill:var(--astro)}.rubor{fill:var(--rubor);opacity:.35}.marco{fill:var(--superficie)}
+.ss{stroke:var(--saco-sombra)}.cs{stroke:var(--chaqueta-sombra)}.sis{stroke:var(--silla-sombra)}
+.noche{opacity:var(--noche)}.dia{opacity:var(--dia)}
+.cable-b{fill:none;stroke:var(--tinta);stroke-width:6.5;stroke-linecap:round}
+.cable{fill:none;stroke:var(--lima);stroke-width:3.2;stroke-linecap:round}
+
+/* movimiento: solo transform y opacity */
+.mano{transition:transform .26s cubic-bezier(.22,1,.36,1)}
+.mano.izq{transform:translate(36px,174px)}
+.mano.der{transform:translate(146px,174px)}
+.tapando .mano.izq{transform:translate(70px,104px) rotate(14deg) scale(1.18,-1.18)}
+.tapando .mano.der{transform:translate(111px,104px) rotate(-14deg) scale(-1.18,-1.18)}
+.brazos{opacity:0;transition:opacity .2s ease-out}
+.tapando .brazos{opacity:1}
+.cta,.secundario,.redondo,.sociales button{transition:transform .14s cubic-bezier(.22,1,.36,1)}
+.cta:active,.secundario:active,.redondo:active,.sociales button:active{transform:scale(.97)}
+@keyframes llega{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.escena{animation:llega .42s cubic-bezier(.16,1,.3,1) both}
+@media (prefers-reduced-motion:reduce){
+  .escena{animation:none}
+  .mano,.brazos,.cta,.secundario,.redondo,.sociales button{transition:none}
+  .cta:active,.secundario:active,.redondo:active,.sociales button:active{transform:none;opacity:.85}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="z" viewBox="0 0 32 32">
+    <path d="M9.6 3.8H28L20.4 10.6H9Q5.8 10.6 4.2 14V9.4C4.2 5.9 6.4 3.8 9.6 3.8Z"/>
+    <path d="M27 7Q17.2 17.2 5 25Q14.8 14.8 27 7Z"/>
+    <path d="M22.4 28.2H4L11.6 21.4H23Q26.2 21.4 27.8 18V22.6C27.8 26.1 25.6 28.2 22.4 28.2Z"/>
+  </symbol>
+
+  <!-- Escena de la puerta: dos amigos en el metrocable, un par de audífonos -->
+  <symbol id="cabina" viewBox="0 0 390 430">
+    <!-- ventana -->
+    <rect class="cielo l" x="14" y="8" width="362" height="292" rx="52"/>
+    <circle class="astro dia" cx="66" cy="62" r="17"/>
+    <path class="astro noche" d="M72 42a22 22 0 1 0 10 38a18 18 0 0 1-10-38Z"/>
+    <g class="papel noche"><circle cx="120" cy="40" r="1.8"/><circle cx="196" cy="62" r="1.4"/><circle cx="334" cy="92" r="1.8"/><circle cx="44" cy="112" r="1.3"/></g>
+    <path class="m1" d="M15 196C52 160 76 150 108 164C146 120 180 112 216 150C250 128 292 96 330 118C350 128 366 140 375 150V268H15Z"/>
+    <path class="m2" d="M15 232C60 206 104 214 140 232C190 252 224 196 272 200C312 202 340 226 375 214V274H15Z"/>
+    <!-- casas en la ladera -->
+    <g class="l" style="stroke-width:1.6">
+      <path class="muro" d="M30 230h24v22H30z"/><path class="lad" d="M27 231l15-12l15 12z"/>
+      <path class="lad" d="M56 240h20v20H56z"/><path class="muro" d="M312 226h26v24h-26z"/><path class="lad" d="M309 227l16-13l16 13z"/>
+      <path class="lad" d="M340 236h22v22h-22z"/><path class="muro" d="M290 244h20v18h-20z"/>
+    </g>
+    <g class="astro noche"><path d="M37 236h7v8h-7zM62 246h7v6h-7zM321 233h7v8h-7zM347 242h7v7h-7zM296 249h6v6h-6z"/></g>
+    <!-- otra cabina a lo lejos -->
+    <path class="t" d="M15 96L375 36"/>
+    <path class="t" d="M318 46v14"/>
+    <rect class="lad l" x="302" y="60" width="32" height="30" rx="9"/>
+    <path class="papel" d="M307 66h10v11h-10zM320 66h9v11h-9z"/>
+    <!-- espaldar -->
+    <path class="silla l" d="M26 284C26 260 42 252 66 252H324C348 252 364 260 364 284V434H26Z"/>
+    <path class="sombra sis" d="M46 276V420M195 268V420M344 276V420"/>
+
+    <!-- él: torso -->
+    <path class="chaq l" d="M200 404C198 326 204 266 232 243C240 236 249 232 249 232L277 229C302 234 322 244 332 266C346 300 342 372 340 410Z"/>
+    <path class="papel l" d="M247 232L262 272L279 229C270 240 256 241 247 232Z"/>
+    <path class="t" d="M247 232L240 252L262 272L288 248L279 229M262 272L264 330"/>
+    <path class="sombra cs" d="M320 280C330 316 330 356 327 392M217 300C214 322 214 346 216 366"/>
+    <!-- ella: torso -->
+    <path class="saco l" d="M64 406C58 330 66 260 98 240C106 235 116 231 116 231C124 244 140 244 146 230C164 234 182 242 192 260C206 286 202 346 196 392Z"/>
+    <path class="t" d="M113 232C121 252 143 252 150 231"/>
+    <path class="sombra ss" d="M84 284C76 312 76 346 80 380M176 268C184 280 188 294 188 308"/>
+    <!-- piernas -->
+    <path class="jean l" d="M52 434C52 392 66 372 100 372C130 372 168 378 192 392C200 404 198 420 192 434Z"/>
+    <path class="pana l" d="M198 434C196 408 204 390 226 384C258 374 306 368 330 380C346 392 348 414 346 434Z"/>
+    <path class="t" d="M108 396C130 398 152 406 166 434M286 392C266 396 248 410 240 434"/>
+
+    <!-- él: cabeza inclinada hacia ella -->
+    <g transform="rotate(-9 262 214)">
+      <path class="pb l" d="M249 196V232C255 242 270 242 276 231V196Z"/>
+      <path class="pb l" d="M236 158c-11-6-15 17 1 19"/>
+      <path class="pb l" d="M234 150C234 122 291 118 291 152C292 188 282 212 262 212C242 212 235 188 234 150Z"/>
+      <path class="pb l" d="M290 160c11-6 14 16-2 19"/>
+      <path class="hb l" d="M234 164C222 130 236 112 256 114C262 102 292 108 292 122C302 128 300 148 292 164C289 150 287 143 283 137C270 146 252 144 244 137C238 144 236 154 234 164Z"/>
+      <path class="hb l" d="M236 176C242 192 246 188 253 189C258 183 268 183 274 189C281 188 285 192 289 176C291 204 280 218 262 218C245 218 235 204 236 176Z"/>
+      <path class="papel" style="stroke:var(--tinta);stroke-width:1.8" d="M253 195q10 4 20 0q-3 9-10 9t-10-9Z"/>
+      <g class="t"><circle cx="249" cy="163" r="10.5"/><circle cx="276" cy="163" r="10.5"/><path d="M259.500 161q3-3 6 0M238.500 161l-5-2M286.500 161l4-2M245 165q4 4 8 0M272 165q4 4 8 0M241 149q8-5 15-2M269 147q8-3 14 2M263 167q4 10-3 13"/></g>
+    </g>
+
+    <!-- ella: cabeza -->
+    <path class="ha l" d="M92 210a18 18 0 0 1-12-30a21 21 0 0 1 2-36a22 22 0 0 1 20-30a25 25 0 0 1 40-8a23 23 0 0 1 30 22a21 21 0 0 1 10 35a19 19 0 0 1-12 40Z"/>
+    <path class="pa l" d="M116 198V232C122 246 140 246 146 231V198Z"/>
+    <path class="pa l" d="M101 158C101 130 157 128 158 162C159 196 146 216 128 216C110 216 101 192 101 158Z"/>
+    <path class="pa l" d="M102 170c-12-5-13 17 3 19M157 170c12-5 13 17-3 19"/>
+    <path class="ha l" d="M99 166C94 132 112 122 132 123C152 122 164 140 159 166C150 160 145 150 144 142C134 156 116 160 105 154C103 158 101 162 99 166Z"/>
+    <path class="t" d="M110 172q7 6 14 0M137 172q7 6 14 0M110 161q7-4 13-1M137 160q7-3 13 2M132 170q-1 11-6 15q3 3 8 1"/>
+    <path class="papel" style="stroke:var(--tinta);stroke-width:2" d="M118 195q12 4 26-2q-3 15-13 15t-13-13Z"/>
+    <ellipse class="rubor" cx="112" cy="187" rx="8" ry="5"/><ellipse class="rubor" cx="150" cy="186" rx="7" ry="5"/>
+    <circle cx="98" cy="196" r="7" style="fill:none;stroke:var(--astro);stroke-width:3"/>
+    <path class="t" d="M96 130q6 2 8 8M165 142q-7 1-9 8M120 112q8 2 9 10"/>
+
+    <!-- audífonos compartidos -->
+    <path class="cable-b" d="M159 181C172 212 168 252 178 292M235 177C226 216 198 244 180 292"/>
+    <path class="cable" d="M159 181C172 212 168 252 178 292M235 177C226 216 198 244 180 292"/>
+    <circle class="papel l" cx="157" cy="180" r="5.500"/><circle class="papel l" cx="236" cy="174" r="5.500"/>
+
+    <!-- su brazo -->
+    <path class="saco l" d="M88 262C66 292 58 346 86 366C106 380 132 364 156 354L146 322C130 328 116 336 108 330C106 314 112 292 118 278"/>
+    <path class="t" d="M146 323q9 14 10 31"/>
+    <!-- teléfono -->
+    <g transform="rotate(-9 183 334)">
+      <rect class="tin l" x="154" y="288" width="58" height="96" rx="12"/>
+      <rect class="papel" x="159" y="294" width="48" height="84" rx="8"/>
+      <rect class="lima" x="165" y="304" width="36" height="36" rx="8"/>
+      <use href="#z" x="171" y="310" width="24" height="24" class="tin"/>
+      <path class="t" d="M167 350h32M173 359h20"/>
+      <path class="tin" d="M179 366l11 6l-11 6Z"/>
+    </g>
+    <!-- sus dedos abrazan el teléfono -->
+    <path class="pa l" d="M146 324c8-4 20-3 21 4c1 5-5 7-9 7c8 0 14 3 13 9c-1 5-7 6-13 5c7 2 9 6 7 10c-3 6-13 4-20 1c-5-2-7-7-8-14Z"/>
+    <!-- él señala la canción -->
+    <path class="chaq l" d="M300 248C326 268 336 322 320 356C308 376 274 362 240 346L252 314C270 320 286 328 291 321C295 304 286 282 276 270"/>
+    <path class="t" d="M252 315q-12 12-11 31"/>
+    <path class="pb l" d="M196 358c0-6 6-7 11-7l15-4c4-17 14-27 30-27l-9 29c-3 11-14 17-24 13c-5 8-15 7-14-1c-5 1-9 0-9-3Z"/>
+    <path class="t" d="M222 348q6 2 7 8"/>
+
+    <!-- el cable sigue hasta la acción -->
+    <path class="cable-b" d="M188 382C194 400 214 404 210 416C208 424 195 422 195 434"/>
+    <path class="cable" d="M188 382C194 400 214 404 210 416C208 424 195 422 195 434"/>
+  </symbol>
+</svg>
+
+<main>
+
+<!-- 1. Puerta, claro -->
+<figure>
+  <section class="tel puerta" aria-label="Puerta de acceso, modo claro">
+    <div class="barra">
+      <button class="redondo" aria-label="Volver"><svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6l6 6"/></svg></button>
+      <div class="marca"><b><svg width="22" height="22" class="lima"><use href="#z"/></svg>ZENVU</b><span>Crafted for few</span></div>
+      <div class="derecha">
+        <button class="redondo" aria-label="Cambiar a modo oscuro"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/></svg></button>
+        <button class="redondo" aria-label="Opciones de accesibilidad"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="4.500" r="1.800"/><path d="M4 8.500l8 1.500l8-1.500M12 10v5l-4 6M12 15l4 6"/></svg></button>
+      </div>
+    </div>
+    <h1>Qué rico es<br>estrenar</h1>
+    <p class="bajada">Compra tecnología o administra tu tienda.</p>
+    <svg class="escena" role="img" aria-label="Dos amigos en el metrocable comparten unos audífonos y escogen una canción en el celular"><use href="#cabina"/></svg>
+    <div class="acciones">
+      <svg class="enchufe" viewBox="0 0 24 26" aria-hidden="true"><path class="cable-b" d="M12 0v14"/><path class="cable" d="M12 0v14"/><rect class="lima l" x="5" y="12" width="14" height="12" rx="4"/></svg>
+      <a class="cta" href="#acceso">Iniciar sesión</a>
+      <a class="secundario" href="#crear">Crear cuenta</a>
+      <div class="par"><a class="enlace" href="#recuperar">Recuperar clave</a><a class="enlace suave" href="#catalogo">Explorar catálogo</a></div>
+      <div class="terminos"><a class="enlace" href="#terminos">Términos y privacidad</a></div>
+    </div>
+  </section>
+  <figcaption>1. Puerta de acceso</figcaption>
+</figure>
+
+<!-- 2. Iniciar sesión -->
+<figure id="acceso">
+  <section class="tel acceso" id="login" aria-label="Iniciar sesión">
+    <div class="barra">
+      <button class="redondo" aria-label="Volver"><svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6l6 6"/></svg></button>
+      <div class="marca"><b><svg width="22" height="22" class="lima"><use href="#z"/></svg>ZENVU</b><span>Crafted for few</span></div>
+      <div class="derecha">
+        <button class="redondo" aria-label="Cambiar a modo oscuro"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/></svg></button>
+        <button class="redondo" aria-label="Opciones de accesibilidad"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="4.500" r="1.800"/><path d="M4 8.500l8 1.500l8-1.500M12 10v5l-4 6M12 15l4 6"/></svg></button>
+      </div>
+    </div>
+    <h1>Qué bueno verte otra vez</h1>
+    <p class="nota" id="nota" aria-live="polite">Si muestras la clave, me tapo los ojos.</p>
+
+    <svg class="asomada" viewBox="0 0 180 210" aria-hidden="true">
+      <path class="ha l" d="M48 144a19 19 0 0 1-14-31a22 22 0 0 1 3-38a23 23 0 0 1 21-32a27 27 0 0 1 43-8a24 24 0 0 1 32 24a22 22 0 0 1 10 37a20 20 0 0 1-14 45Z"/>
+      <path class="saco l" d="M30 178C34 150 56 141 76 138C84 152 100 152 106 137C130 140 148 152 152 178Z"/>
+      <path class="pa l" d="M76 124V140C82 155 100 155 106 139V124Z"/>
+      <path class="pa l" d="M60 88C60 55 121 53 122 91C123 128 109 144 91 144C73 144 60 124 60 88Z"/>
+      <path class="pa l" d="M61 100c-12-5-13 17 3 20M121 100c12-5 13 17-3 20"/>
+      <path class="ha l" d="M58 97C52 60 72 49 94 50C116 49 129 69 123 97C113 91 107 80 106 71C96 87 76 92 64 85C62 89 60 93 58 97Z"/>
+      <ellipse class="papel l" cx="76" cy="102" rx="7" ry="8"/><ellipse class="papel l" cx="106" cy="102" rx="7" ry="8"/>
+      <circle class="tin" cx="74" cy="105" r="3.800"/><circle class="tin" cx="104" cy="105" r="3.800"/>
+      <path class="t" d="M68 90q8-6 16-2M99 88q8-4 16 2M93 101q0 12-6 16q3 3 8 1M81 127q10 10 22-1"/>
+      <ellipse class="rubor" cx="72" cy="118" rx="8" ry="5"/><ellipse class="rubor" cx="112" cy="117" rx="8" ry="5"/>
+      <circle cx="58" cy="127" r="7" style="fill:none;stroke:var(--astro);stroke-width:3"/>
+      <g class="brazos">
+        <path class="saco l" d="M30 178C34 146 46 124 60 112L80 124C66 140 60 158 60 178ZM152 178C148 146 135 124 121 112L101 124C115 140 122 158 122 178Z"/>
+      </g>
+      <g class="mano izq"><path class="pa l" d="M-20-14C-20-23 20-23 20-14V8a5 5 0 0 1-10 0V-1v14a5 5 0 0 1-10 0V-1v15a5 5 0 0 1-10 0V-1V9a5 5 0 0 1-10 0Z"/></g>
+      <g class="mano der"><path class="pa l" d="M-20-14C-20-23 20-23 20-14V9a5 5 0 0 1-10 0V-1v15a5 5 0 0 1-10 0V-1v14a5 5 0 0 1-10 0V-1v9a5 5 0 0 1-10 0Z"/></g>
+    </svg>
+
+    <form class="hoja" novalidate>
+      <label class="campo-t" for="correo">Correo</label>
+      <div class="campo">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6l8-6"/></svg>
+        <input id="correo" type="email" autocomplete="email" placeholder="nombre@correo.com">
+      </div>
+      <p class="aviso" id="e1">Escribe tu correo, por ejemplo nombre@correo.com.</p>
+      <label class="campo-t" for="clave">Contraseña</label>
+      <div class="campo">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V8a4 4 0 0 1 8 0v2"/></svg>
+        <input id="clave" type="password" autocomplete="current-password" placeholder="Tu contraseña">
+        <button type="button" class="ver" id="ver" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7s10 7 10 7s-4 7-10 7s-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <p class="aviso" id="e2">Falta tu contraseña.</p>
+      <div class="fila">
+        <label class="recordar"><input type="checkbox">Recordarme</label>
+        <a class="enlace" href="#recuperar">¿Olvidaste tu clave?</a>
+      </div>
+      <button class="cta" id="entrar" type="submit">Entrar</button>
+      <p class="con">O entra con</p>
+      <div class="sociales">
+        <button type="button"><svg viewBox="0 0 24 24"><path d="M12 10.500h9.500c.9 6-3 11-9.500 11a9.500 9.500 0 1 1 6.400-16.500l-2.8 2.800a5.600 5.600 0 1 0 1.700 6H12Z"/></svg>Google</button>
+        <button type="button"><svg viewBox="0 0 24 24"><path d="M16.400 12.700c0-2.4 2-3.500 2-3.600c-1.100-1.600-2.8-1.8-3.4-1.8c-1.500-.2-2.8.8-3.6.8s-1.9-.8-3.100-.8C6.700 7.300 5.200 8.200 4.400 9.600c-1.700 2.9-.4 7.200 1.200 9.6c.8 1.2 1.8 2.5 3 2.4c1.2 0 1.700-.8 3.2-.8s1.9.8 3.1.8c1.300 0 2.1-1.2 2.9-2.4c.9-1.300 1.3-2.7 1.3-2.7s-2.700-1-2.700-3.800ZM14 5.600c.7-.8 1.1-1.9 1-3.100c-1 .1-2.1.7-2.8 1.500c-.6.700-1.1 1.800-1 2.9c1.1.1 2.1-.5 2.8-1.3Z"/></svg>Apple</button>
+        <button type="button"><svg viewBox="0 0 24 24"><path d="M13.500 22v-8h3l.5-3.500h-3.500V8.400c0-1.1.4-1.9 2-1.9h1.700V3.300c-.3 0-1.3-.2-2.5-.2c-2.6 0-4.4 1.6-4.4 4.5v2.900h-3V14h3v8Z"/></svg>Facebook</button>
+      </div>
+      <p class="pie">¿Aún no tienes cuenta? <a class="enlace" href="#crear">Crear cuenta</a></p>
+      <div class="terminos"><button type="button" class="enlace" style="color:var(--texto-2);font-weight:500;font-size:13px">Cuentas de prueba</button></div>
+    </form>
+  </section>
+  <figcaption>2. Iniciar sesión (toca el ojo)</figcaption>
+</figure>
+
+<!-- 3. Puerta, oscuro -->
+<figure>
+  <section class="tel puerta oscuro" aria-label="Puerta de acceso, modo oscuro">
+    <div class="barra">
+      <button class="redondo" aria-label="Volver"><svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6l6 6"/></svg></button>
+      <div class="marca"><b><svg width="22" height="22" class="lima"><use href="#z"/></svg>ZENVU</b><span>Crafted for few</span></div>
+      <div class="derecha">
+        <button class="redondo" aria-label="Cambiar a modo claro"><svg class="ico" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a8 8 0 1 0 11 11Z"/></svg></button>
+        <button class="redondo" aria-label="Opciones de accesibilidad"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="4.500" r="1.800"/><path d="M4 8.500l8 1.500l8-1.500M12 10v5l-4 6M12 15l4 6"/></svg></button>
+      </div>
+    </div>
+    <h1>Qué rico es<br>estrenar</h1>
+    <p class="bajada">Compra tecnología o administra tu tienda.</p>
+    <svg class="escena" role="img" aria-label="De noche en el metrocable, dos amigos comparten unos audífonos"><use href="#cabina"/></svg>
+    <div class="acciones">
+      <svg class="enchufe" viewBox="0 0 24 26" aria-hidden="true"><path class="cable-b" d="M12 0v14"/><path class="cable" d="M12 0v14"/><rect class="lima l" x="5" y="12" width="14" height="12" rx="4"/></svg>
+      <a class="cta" href="#acceso">Iniciar sesión</a>
+      <a class="secundario" href="#crear">Crear cuenta</a>
+      <div class="par"><a class="enlace" href="#recuperar">Recuperar clave</a><a class="enlace suave" href="#catalogo">Explorar catálogo</a></div>
+      <div class="terminos"><a class="enlace" href="#terminos">Términos y privacidad</a></div>
+    </div>
+  </section>
+  <figcaption>3. Puerta de acceso en oscuro</figcaption>
+</figure>
+
+</main>
+
+<script>
+/* Estados del inicio de sesión: ?estado=vacio | carga | error | largo */
+(function(){
+  var tel=document.getElementById('login'), nota=document.getElementById('nota'),
+      correo=document.getElementById('correo'), clave=document.getElementById('clave'),
+      ver=document.getElementById('ver'), entrar=document.getElementById('entrar');
+  ver.addEventListener('click',function(){
+    var mostrar=clave.type==='password';
+    clave.type=mostrar?'text':'password';
+    tel.classList.toggle('tapando',mostrar);
+    ver.setAttribute('aria-pressed',String(mostrar));
+    ver.setAttribute('aria-label',mostrar?'Ocultar contraseña':'Mostrar contraseña');
+    nota.textContent=mostrar?'Listo, no estoy mirando.':'Si muestras la clave, me tapo los ojos.';
+  });
+  function error(){tel.classList.add('error');nota.textContent='Uy, casi. Mira lo que está en rojo.';}
+  function carga(){tel.classList.add('cargando');entrar.textContent='Entrando…';entrar.setAttribute('aria-busy','true');nota.textContent='Un momentico, ya te abro.';}
+  tel.querySelector('form').addEventListener('submit',function(e){
+    e.preventDefault();
+    tel.classList.remove('error');
+    if(!correo.value||!correo.validity.valid||!clave.value){error();}else{carga();}
+  });
+  var estado=new URLSearchParams(location.search).get('estado');
+  if(estado==='error'||estado==='vacio'){error();}
+  if(estado==='carga'){carga();}
+  if(estado==='largo'){correo.value='maria.fernanda.restrepo.valderrama@distribuidoratecnologica.com.co';}
+})();
+</script>
+</body>
+</html>

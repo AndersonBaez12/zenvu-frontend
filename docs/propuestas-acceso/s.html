@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>ZENVU — acceso elegido, sin fotos</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><style>
+ *{box-sizing:border-box;margin:0;padding:0}
+ body{background:#757370;padding:32px;display:flex;gap:32px;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+ /* src/theme/tokens.ts y componentTokens.ts */
+ .phone{flex:none;width:390px;height:844px;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:0 16px 16px;background:var(--bg);color:var(--ink);
+  --bg:#E5E2DC;--ink:#1B1B19;--soft:#575551;--line:rgba(27,27,25,.12);--strong:#757370;--lime:#9CC22A;--onlime:#141510;--accent:#4F660E;--icon:#658017;--softlime:rgba(156,194,42,.24);
+  --surface:rgba(255,255,255,.70);--border:rgba(255,255,255,.88);--shadowCard:0 6px 16px rgba(27,27,25,.06);--shadowHero:0 8px 20px rgba(27,27,25,.07)}
+ .phone.dark{--bg:#191917;--ink:#F4F4F2;--soft:#A6A7A2;--line:rgba(255,255,255,.14);--strong:#7A7C76;--accent:#A8D030;--icon:#9CC22A;--softlime:rgba(156,194,42,.22);--surface:rgba(40,41,38,.78);--border:rgba(255,255,255,.13);--shadowCard:none;--shadowHero:none}
+ .glass{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadowCard)}
+ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ header{height:68px;flex:none;display:flex;align-items:center;justify-content:space-between;position:relative}
+ .round{width:44px;height:44px;border-radius:9999px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border);box-shadow:0 2px 6px rgba(27,27,25,.06)}
+ .acc{color:var(--icon)}
+ .right{display:flex;gap:8px}
+ .brand{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+ .brand b{display:flex;gap:8px;align-items:center;justify-content:center;font:700 16px 'Plus Jakarta Sans';letter-spacing:.14em}
+ .brand b svg{width:20px;height:20px}
+ .brand small{display:block;font-size:12px;color:var(--soft);letter-spacing:.02em}
+ .hero{flex:1;min-height:0;border-radius:22px;box-shadow:var(--shadowHero);position:relative;display:flex;flex-direction:column;padding:18px;overflow:hidden}
+ .chip{align-self:flex-start;display:flex;gap:6px;align-items:center;height:30px;padding:0 12px;border-radius:9999px;background:var(--softlime);font-size:12px;font-weight:600;flex:none}
+ .spark{width:12px;height:12px;fill:var(--icon)}
+ .scene{flex:1;position:relative;min-height:0;margin:0 -18px}
+ .scene img{position:absolute;object-fit:contain;filter:drop-shadow(0 14px 12px rgba(0,0,0,.16))}
+ .laptop{width:272px;right:-34px;top:30px}
+ .phones{width:262px;left:-6px;bottom:-14px;z-index:2}
+ .watch{width:128px;right:22px;bottom:-4px;z-index:3;transform:rotate(9deg)}
+ h1{font:700 30px/35px 'Plus Jakarta Sans';letter-spacing:-.8px}
+ .hero>h1{margin-top:18px}
+ .hero p{margin-top:6px;font-size:14px;line-height:20px;color:var(--soft)}
+ .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none}
+ .act{height:128px;border-radius:20px;padding:14px;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+ .act.lime{background:var(--lime);color:var(--onlime);box-shadow:var(--shadowCard)}
+ .act b{font:700 17px 'Plus Jakarta Sans';letter-spacing:-.02em}
+ .badge{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.70);color:var(--onlime)}
+ .badge.soft{background:var(--softlime);color:var(--ink)}
+ .go{position:absolute;right:14px;top:26px}
+ .bar{height:56px;flex:none;border-radius:9999px;display:flex;align-items:center;gap:14px;padding:0 20px;font-size:15px;font-weight:600;box-shadow:0 4px 12px rgba(27,27,25,.05)}
+ .bar span{flex:1;min-width:0}
+ .bar i{width:1px;height:26px;background:var(--line)}
+ .foot{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--soft);padding:0 6px}
+ .foot span:first-child{color:var(--accent);font-weight:600}
+ .side{justify-content:flex-end}
+ .side .big{position:absolute;right:-86px;top:2%;height:92%;object-fit:contain;transform:rotate(9deg);filter:drop-shadow(0 16px 14px rgba(0,0,0,.18))}
+ .copy{position:relative;z-index:2;max-width:180px;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+ .copy h1{margin-top:auto;font-size:34px;line-height:37px}
+ .in{height:62px;font-weight:400;color:var(--soft);font-size:16px}
+ .in small{display:block;font-size:11px;font-weight:600;color:var(--ink);margin-bottom:2px}
+ .opts{flex:none;display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 6px;font-size:14px}
+ .check{display:flex;gap:10px;align-items:center}
+ .check u{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--strong)}
+ .opts strong{color:var(--accent);font-size:13px;font-weight:600}
+ .cta{flex:none;height:52px;border-radius:9999px;background:var(--lime);color:var(--onlime);display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;font-size:16px}
+ .or{font-size:12px;color:var(--soft);text-align:center}
+ .tiles{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+ .tile{height:72px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:500}
+ .tile svg{width:20px;height:20px;fill:currentColor}
+ .create{flex:none;height:28px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--soft)}
+ .create b{color:var(--accent);font-weight:600}
+ .demo{flex:none;text-align:center;font-size:12px;color:var(--soft);margin-top:-6px}
+
+ .intro{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:0 12px}
+ .eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.04em}
+ .eyebrow::before{content:'';width:24px;height:2px;background:var(--lime)}
+ h2{margin-top:18px;font:600 40px/45px 'Plus Jakarta Sans';letter-spacing:-1.4px}
+ .lead{margin-top:16px;max-width:300px;font-size:15px;line-height:24px;color:var(--soft)}
+ dl{margin-top:40px;border-top:1px solid var(--line)}
+ dl div{display:flex;justify-content:space-between;align-items:center;height:52px;border-bottom:1px solid var(--line)}
+ dt{font:600 14px 'Plus Jakarta Sans'}
+ dd{font-size:13px;color:var(--soft)}
+
+ .intro{justify-content:flex-end;padding:0 12px 28px}
+ h2{margin:0;font:500 52px/56px 'Plus Jakarta Sans';letter-spacing:-2px}
+ .lead{margin-top:22px;max-width:270px;font-size:16px;line-height:25px}
+ .mark{position:relative;white-space:nowrap}
+ .mark svg{position:absolute;left:-4px;bottom:-8px;width:calc(100% + 12px);height:14px;fill:var(--lime);transform:rotate(-1.5deg)}
+
+ .phone{gap:0;padding:0 28px 16px}
+ header{margin:0 -12px;flex:none}
+ .intro{flex:1.2;justify-content:center;padding:0}
+ h2{font-size:40px;line-height:46px;letter-spacing:-1.4px}
+ .lead{margin-top:18px;max-width:300px;font-size:15px}
+ .bar.in{margin-bottom:10px;border-radius:14px;box-shadow:none}
+ .opts{padding:0 2px;margin:0 0 14px}
+ .or{display:flex;align-items:center;gap:12px;margin:22px 0 12px}
+ .or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
+ .tiles{gap:10px}
+ .tile{height:48px;border-radius:9999px;flex-direction:row;background:none;border:1px solid var(--line);box-shadow:none;font-size:13px}
+ .tile svg{width:17px;height:17px}
+ .create{margin-top:22px}
+ .last{flex:1;display:flex;align-items:flex-end;justify-content:space-between;font-size:13px;color:var(--soft);padding-bottom:14px;min-height:56px}
+ .last span:first-child{color:var(--ink);font-weight:600}
+ .demo{margin:0}
+ .intro{flex:none;padding:52px 0 44px}
+ .bar.in{height:66px;margin-bottom:12px}
+ .opts{margin:2px 0 22px}
+ .or{margin:32px 0 16px}
+ .create{margin-top:30px}
+
+ .hello{padding:52px 0 0;flex:none}
+ .asks{flex:1;display:flex;flex-direction:column;justify-content:center;gap:26px}
+ .ask p{font:500 15px 'Plus Jakarta Sans';color:var(--soft);margin:0 0 10px 4px}
+ .opt{height:56px;border-radius:9999px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:16px;font-weight:600}
+ .opt.lime{background:var(--lime);color:var(--onlime)}
+ .opt.line{border:1px solid var(--strong)}
+ .foot3{flex:none;display:flex;justify-content:space-between;font-size:13px;color:var(--soft);padding:0 4px 18px}
+ .foot3 span:first-child{color:var(--accent);font-weight:600}
+
+ .say{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+ .say h3{font:600 38px/52px 'Plus Jakarta Sans';letter-spacing:-1.300px}
+ .say h3 span{position:relative;display:inline-block;padding:0 4px}
+ .loop{position:absolute;left:-12px;top:-3px;width:calc(100% + 24px);height:62px;fill:none;stroke:var(--lime);stroke-width:2.600;stroke-linecap:round}
+ .loop path{vector-effect:non-scaling-stroke}
+ .say p{margin:18px auto 0;max-width:270px;font-size:15px;line-height:24px;color:var(--soft)}
+ .peek{flex:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0 8px;margin-bottom:36px}
+ .cats{display:flex;justify-content:space-between}
+ .cats div{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;width:58px}
+ .cats svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.300;stroke-linecap:round;stroke-linejoin:round}
+ .peek p{height:48px;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;color:var(--accent)}
+ .enter{flex:none;text-align:center;margin-bottom:26px}
+ .b1{height:54px;border-radius:9999px;background:var(--lime);color:var(--onlime);display:grid;place-items:center;font-weight:600;font-size:16px}
+ .b2{height:52px;display:grid;place-items:center;font-weight:600;font-size:16px;margin-top:4px}
+
+ .phone{position:relative}
+ .tag{position:absolute;top:100%;left:0;width:100%;text-align:center;color:#fff;font:600 18px 'Plus Jakarta Sans';margin-top:6px}
+ section.phone{overflow:visible}
+ .mid{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+ .bigz{width:64px;height:64px;margin:0 auto}
+ h4{margin-top:26px;font:600 34px 'Plus Jakarta Sans';letter-spacing:.42em;padding-left:.42em}
+ .craft{margin-top:8px;font-size:13px;letter-spacing:.24em;color:var(--soft)}
+ .mid .stack{margin-top:76px}
+ .stack{flex:none}
+ .b3{height:54px;border-radius:9999px;border:1px solid var(--strong);display:grid;place-items:center;font-weight:600;font-size:16px;margin-top:12px}
+ .look{flex:none;text-align:center;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:5px;margin:24px 0 28px}
+ .top{flex:1;display:flex;align-items:center}
+ h5{font:600 40px/46px 'Plus Jakarta Sans';letter-spacing:-1.4px}
+ .index{flex:none;border-top:1.5px solid var(--ink)}
+ .row{display:flex;justify-content:space-between;align-items:center;height:98px;border-bottom:1px solid var(--line)}
+ .row b{display:block;font:600 22px 'Plus Jakarta Sans';letter-spacing:-.5px}
+ .row small{display:block;margin-top:5px;font-size:13px;color:var(--soft)}
+ .row.on{background:var(--lime);color:var(--onlime);margin:0 -28px;padding:0 28px;border:0}
+ .row.on small{color:var(--onlime)}
+ .foot3.one{justify-content:center;padding-top:26px}
+ .foot3.one span:first-child{color:var(--soft);font-weight:400}
+ .words{flex:1;display:flex;flex-direction:column;justify-content:center}
+ .words p{font:600 58px/66px 'Plus Jakarta Sans';letter-spacing:-2.4px}
+ .words p:first-child{color:var(--strong)}
+ .words .hl{background:linear-gradient(transparent 66%,var(--lime) 66%,var(--lime) 88%,transparent 88%);align-self:flex-start}
+ .words small{margin-top:22px;max-width:260px;font-size:15px;line-height:24px;color:var(--soft)}
+</style></head><body><svg width="0" height="0" style="position:absolute">
+  <symbol id="z" viewBox="24 52 416 416"><g fill="#9CC22A"><path d="M118 72H408L300 162H122C95 162 74 180 62 207L66 134C71 97 90 72 118 72Z"/><path d="M378 124L350 174L192 320L76 405L138 336L300 184Z"/><path d="M60 448L168 352H346C372 352 393 338 406 314L401 386C396 423 372 448 336 448Z"/></g></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="a11y" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><path d="M5 9l7 1 7-1M12 10v5M12 15l-3 6M12 15l3 6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+
+ <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.3-3.6 4.1-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+ <symbol id="spark" viewBox="0 0 24 24"><path d="M12 3c.9 5 3.1 7.600 8 9-4.9 1.4-7.1 4-8 9-.9-5-3.100-7.600-8-9 4.900-1.4 7.100-4 8-9z"/></symbol>
+</svg>
+<section class="phone"><header><span class="round"><svg class="i"><use href="#back"/></svg></span><span></span><span class="right"><span class="round"><svg class="i"><use href="#sun"/></svg></span><span class="round acc"><svg class="i"><use href="#a11y"/></svg></span></span></header><div class="mid"><svg class="bigz"><use href="#z"/></svg><h4>ZENVU</h4><p class="craft">Crafted for few</p>
+ <div class="stack"><div class="b1">Iniciar sesión</div><div class="b3">Crear cuenta</div></div>
+ <p class="look">Explorar catálogo</p></div><div class="foot3"><span>Recuperar clave</span><span>Términos y privacidad</span></div><p class="tag">A</p></section><section class="phone"><header><span class="round"><svg class="i"><use href="#back"/></svg></span><span class="brand"><b><svg><use href="#z"/></svg>ZENVU</b><small>Crafted for few</small></span><span class="right"><span class="round"><svg class="i"><use href="#sun"/></svg></span><span class="round acc"><svg class="i"><use href="#a11y"/></svg></span></span></header><div class="top"><h5>¿Por dónde<br>empezamos?</h5></div><div class="index"><div class="row on"><div><b>Iniciar sesión</b><small>Ya tengo cuenta</small></div><svg class="i"><use href="#arrow"/></svg></div><div class="row"><div><b>Crear cuenta</b><small>Para comprar o abrir mi tienda</small></div><svg class="i"><use href="#arrow"/></svg></div><div class="row"><div><b>Explorar catálogo</b><small>Mirar sin registrarme</small></div><svg class="i"><use href="#arrow"/></svg></div><div class="row"><div><b>Recuperar clave</b><small>Se me olvidó</small></div><svg class="i"><use href="#arrow"/></svg></div></div><div class="foot3 one"><span>Términos y privacidad</span></div><p class="tag">B</p></section><section class="phone"><header><span class="round"><svg class="i"><use href="#back"/></svg></span><span class="brand"><b><svg><use href="#z"/></svg>ZENVU</b><small>Crafted for few</small></span><span class="right"><span class="round"><svg class="i"><use href="#sun"/></svg></span><span class="round acc"><svg class="i"><use href="#a11y"/></svg></span></span></header><div class="words"><p>Mira.</p><p>Elige.</p><p class="hl">Llévatelo.</p>
+ <small>Y si lo tuyo es vender, tu tienda también entra por aquí.</small></div>
+ <div class="stack"><div class="b1">Iniciar sesión</div><div class="b3">Crear cuenta</div></div>
+ <p class="look">Explorar catálogo</p><div class="foot3"><span>Recuperar clave</span><span>Términos y privacidad</span></div><p class="tag">C</p></section></body></html>

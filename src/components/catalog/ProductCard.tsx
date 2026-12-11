@@ -74,6 +74,8 @@ export function ProductCard({
   const entrance = useCardEntrance(entranceIndex, reduceMotion);
 
   const scale = createTypographyScale(accessibility.fontScaleMultiplier, {
+    readingMode: accessibility.readingMode,
+    boldText: accessibility.boldText,
     isCompact: responsive.isCompact,
     isDesktop: responsive.isDesktopHeader,
   });

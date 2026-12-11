@@ -59,6 +59,7 @@ export function PriceRangeSection({
   const { colors, components, typography, accessibility } = useTheme();
   const responsive = useResponsive();
   const [focusedId, setFocusedId] = useState<string | null>(null);
+  const innerSurfaceColor = colors.bgModalRow;
   const stackInputs =
     responsive.isCompact || accessibility.fontScaleMultiplier >= 1.5;
 
@@ -96,7 +97,7 @@ export function PriceRangeSection({
                 {
                   backgroundColor: isSelected
                     ? colors.accentBg
-                    : colors.bgSubtle,
+                    : innerSurfaceColor,
                   borderColor: isSelected
                     ? colors.borderInteractive
                     : colors.borderSubtle,
@@ -150,7 +151,10 @@ export function PriceRangeSection({
               styles.priceInput,
               {
                 color: colors.textPrimary,
-                backgroundColor: colors.bgSubtle,
+                backgroundColor:
+                  focusedId === 'min-input'
+                    ? colors.bgInputFocused
+                    : colors.bgInput,
                 borderColor:
                   focusedId === 'min-input'
                     ? colors.focusRing
@@ -184,7 +188,10 @@ export function PriceRangeSection({
               styles.priceInput,
               {
                 color: colors.textPrimary,
-                backgroundColor: colors.bgSubtle,
+                backgroundColor:
+                  focusedId === 'max-input'
+                    ? colors.bgInputFocused
+                    : colors.bgInput,
                 borderColor:
                   focusedId === 'max-input'
                     ? colors.focusRing

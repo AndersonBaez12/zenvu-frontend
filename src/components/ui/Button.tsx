@@ -28,6 +28,12 @@ import { RADII, TOUCH_TARGETS } from '../../theme/tokens';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'icon';
 
+interface WebGlassButtonStyle extends ViewStyle {
+  readonly backdropFilter?: string;
+  readonly WebkitBackdropFilter?: string;
+  readonly boxShadow?: string;
+}
+
 export interface ButtonProps {
   readonly label?: string;
   readonly onPress?: (event: GestureResponderEvent) => void;
@@ -70,12 +76,33 @@ export function Button({
   textStyle,
   testID,
 }: ButtonProps): React.JSX.Element {
-  const { colors, components, typography, reduceMotion, isHighContrast } =
-    useTheme();
+  const {
+    colors,
+    components,
+    typography,
+    isDark,
+    reduceMotion,
+    reduceTransparency,
+    isHighContrast,
+  } = useTheme();
   const [isFocused, setIsFocused] = useState<boolean>(false);
   const [isHovered, setIsHovered] = useState<boolean>(false);
 
   const isDisabled = disabled || isSubmitting;
+
+  const secondaryBg = isHighContrast
+    ? colors.bgSubtle
+    : reduceTransparency
+      ? colors.bgSurface
+      : isDark
+        ? colors.bgSubtle
+        : 'rgba(255, 255, 255, 0.62)';
+
+  const secondaryBorder = isHighContrast
+    ? colors.borderInteractive
+    : isDark
+      ? colors.borderSubtle
+      : colors.divider;
 
   const backgroundColor =
     variant === 'primary'
@@ -85,7 +112,7 @@ export function Button({
       : variant === 'icon'
         ? colors.bgSurface
         : variant === 'secondary'
-          ? colors.bgSubtle
+          ? secondaryBg
           : 'transparent';
 
   const borderColor =
@@ -94,10 +121,24 @@ export function Button({
         ? colors.borderInteractive
         : 'transparent'
       : variant === 'secondary'
-        ? colors.borderInteractive
+        ? secondaryBorder
         : variant === 'icon'
           ? colors.borderSubtle
           : 'transparent';
+
+  const webSecondaryGlass: WebGlassButtonStyle =
+    Platform.OS === 'web' &&
+    variant === 'secondary' &&
+    !isHighContrast &&
+    !reduceTransparency
+      ? {
+          backdropFilter: 'blur(10px)',
+          WebkitBackdropFilter: 'blur(10px)',
+          boxShadow: isDark
+            ? 'inset 0 1px 0 rgba(255, 255, 255, 0.08)'
+            : '0 2px 10px rgba(27, 27, 25, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.75)',
+        }
+      : {};
 
   const borderWidth =
     variant === 'primary'
@@ -191,6 +232,7 @@ export function Button({
         },
         pressed ? webPressTransition : webTransition,
         variant === 'icon' ? components.elevation.headerButton : null,
+        webSecondaryGlass,
         webFocusStyle,
         style,
       ]}

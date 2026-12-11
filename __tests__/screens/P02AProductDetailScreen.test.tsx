@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render, within } from '@testing-library/react-native';
 import React from 'react';
 import { Dimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -108,14 +108,27 @@ describe('P02AProductDetailScreen — Detalle de producto · Vista pública', ()
     expect(view.getByText('Stock disponible')).toBeTruthy();
     expect(view.getByText('12 unidades')).toBeTruthy();
 
-    // Bloque legal obligatorio
-    expect(view.getByText('Información comercial y garantías')).toBeTruthy();
-    expect(view.getByText('TecnoAndes S.A.S. · Bogotá D.C.')).toBeTruthy();
+    // Tarjeta compacta: vendedor, entrega y acceso a las condiciones
+    expect(view.getByText('Vendido por TecnoAndes S.A.S. · Bogotá D.C.')).toBeTruthy();
     expect(view.getByTestId('p02a-legal-card-verified-badge')).toBeTruthy();
-    expect(view.getByText('Plazo máximo de entrega')).toBeTruthy();
-    expect(view.getByText('Derecho de retracto')).toBeTruthy();
-    expect(view.getByText(/5 días hábiles desde la entrega/)).toBeTruthy();
-    expect(view.getByText(/15 días calendario/)).toBeTruthy();
+    expect(
+      view.getByText(
+        'Entrega en 3 a 5 días hábiles · Devolución disponible en 5 días hábiles.',
+      ),
+    ).toBeTruthy();
+
+    // Bloque legal obligatorio en el modal de condiciones
+    fireEvent.press(view.getByTestId('product-conditions-trigger'));
+    const conditions = within(view.getByTestId('p02a-conditions-modal'));
+    expect(conditions.getByText('TecnoAndes S.A.S.')).toBeTruthy();
+    expect(conditions.getByText('Bogotá D.C.')).toBeTruthy();
+    expect(conditions.getByText('Entrega estimada y plazo máximo')).toBeTruthy();
+    expect(conditions.getByText(/Máximo 8 días calendario/)).toBeTruthy();
+    expect(conditions.getByText('Política de devoluciones')).toBeTruthy();
+    expect(conditions.getByText(/derecho de retracto/)).toBeTruthy();
+    expect(conditions.getByText(/5 días hábiles desde la entrega/)).toBeTruthy();
+    expect(conditions.getByText(/15 días calendario/)).toBeTruthy();
+    fireEvent.press(conditions.getByText('Entendido'));
 
     // Aviso invitado exacto y CTA en formato oración
     expect(
@@ -155,12 +168,22 @@ describe('P02AProductDetailScreen — Detalle de producto · Vista pública', ()
     const { view } = renderP02A({ product: PERSONALIZED_PRODUCT });
 
     expect(view.getByTestId('p02a-purchase-card-personalized-pill')).toBeTruthy();
-    expect(view.getByTestId('p02a-legal-card-personalized-badge')).toBeTruthy();
-    expect(view.getByTestId('p02a-legal-card-prep-time')).toBeTruthy();
     expect(
-      view.getByText('Tiempo de preparación estimado: 5 a 7 días hábiles.'),
+      view.getByText(
+        'Hecho bajo pedido (5 a 7 días hábiles). Sin devolución por cambio de opinión; mantiene su garantía.',
+      ),
     ).toBeTruthy();
-    expect(view.getByText(/artículo 47 numeral 3/i)).toBeTruthy();
+
+    fireEvent.press(view.getByTestId('product-conditions-trigger'));
+    const conditions = within(view.getByTestId('p02a-conditions-modal'));
+    expect(conditions.getByText('Taller Albor Calzado S.A.S.')).toBeTruthy();
+    expect(conditions.getByText('Producto hecho bajo pedido')).toBeTruthy();
+    expect(conditions.getByText('Tiempo de preparación')).toBeTruthy();
+    expect(
+      conditions.getByText('5 a 7 días hábiles antes del despacho.'),
+    ).toBeTruthy();
+    expect(conditions.getByText(/Máximo 15 días calendario/)).toBeTruthy();
+    expect(conditions.getByText(/artículo 47 numeral 3/i)).toBeTruthy();
     view.unmount();
   });
 

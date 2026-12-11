@@ -14,6 +14,7 @@ export interface ScreenContainerProps {
   readonly footer?: ReactNode;
   readonly hasBottomDock?: boolean;
   readonly contentStyle?: StyleProp<ViewStyle>;
+  readonly backgroundColor?: ViewStyle['backgroundColor'];
   readonly testID?: string;
 }
 
@@ -31,6 +32,7 @@ export function ScreenContainer({
   footer,
   hasBottomDock = false,
   contentStyle,
+  backgroundColor,
   testID = 'zenvu-screen-container',
 }: ScreenContainerProps): React.JSX.Element {
   const { colors, typography } = useTheme();
@@ -63,7 +65,9 @@ export function ScreenContainer({
       testID={testID}
       style={[
         styles.root,
-        { backgroundColor: colors.bgCanvas },
+        {
+          backgroundColor: backgroundColor ?? colors.bgCanvas,
+        },
         webScrollPadding,
       ]}
     >
@@ -134,7 +138,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     left: 8,
-    zIndex: 100,
+    zIndex: 10000,
+    elevation: 24,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: RADII.pill,

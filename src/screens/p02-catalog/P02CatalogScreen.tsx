@@ -11,6 +11,8 @@ import {
   ScreenContainer,
   SearchBar,
 } from '../../components';
+import { LoadMore, catalogBatch, useLoadMore } from '../../components/ui/LoadMore';
+import { useScrollMemory } from '../../hooks/useScrollMemory';
 import { useResponsive } from '../../hooks/useResponsive';
 import { useTheme } from '../../theme/ThemeContext';
 import { SPACING } from '../../theme/tokens';
@@ -52,6 +54,8 @@ export function P02CatalogScreen({
   const { colors, typography } = useTheme();
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
+  const scrollMemory = useScrollMemory('p02-catalog');
+  const loadMore = useLoadMore('p02.lotes', products.length, catalogBatch(!responsive.isMobileLayout));
 
   const [sortOpen, setSortOpen] = useState<boolean>(false);
   const [filtersOpen, setFiltersOpen] = useState<boolean>(false);
@@ -180,6 +184,10 @@ export function P02CatalogScreen({
       }
     >
       <ScrollView
+        ref={scrollMemory.ref}
+        onScroll={scrollMemory.onScroll}
+        onContentSizeChange={scrollMemory.onContentSizeChange}
+        scrollEventThrottle={scrollMemory.scrollEventThrottle}
         testID="p02-scroll-view"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
@@ -260,7 +268,7 @@ export function P02CatalogScreen({
                 testID="p02-products-grid"
                 style={[styles.grid, { gap: responsive.gridGap }]}
               >
-                {products.map((product, idx) => (
+                {products.slice(0, loadMore.shown).map((product, idx) => (
                   <View key={product.id} style={{ width: cardWidth }}>
                     <ProductCard
                       product={product}
@@ -273,6 +281,7 @@ export function P02CatalogScreen({
                 ))}
               </View>
             )}
+            {products.length ? <LoadMore testID="p02-load-more" shown={loadMore.shown} total={products.length} itemLabel="productos" onLoadMore={loadMore.loadMore} /> : null}
           </>
         )}
       </ScrollView>

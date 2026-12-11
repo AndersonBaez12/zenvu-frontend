@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>ZENVU — acceso minimalista con tokens del proyecto</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+ /* Valores tomados de src/theme/tokens.ts, primitives.ts y typography.ts */
+ *{box-sizing:border-box;margin:0;padding:0}
+ body{background:#757370;padding:32px;display:flex;gap:32px;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+ .phone{width:390px;height:844px;overflow:hidden;display:flex;flex-direction:column;padding:0 20px 24px;
+  --bgCanvas:#E5E2DC;--bgSurface:rgba(255,255,255,.70);--bgSubtle:rgba(255,255,255,.62);--bgInput:rgba(255,255,255,.86);--borderSubtle:rgba(255,255,255,.88);--divider:rgba(27,27,25,.12);--borderInteractive:#757370;--textPrimary:#1B1B19;--textSecondary:#575551;--accentBg:#9CC22A;--accentOnBg:#141510;--accentText:#4F660E;
+  background:var(--bgCanvas);color:var(--textPrimary)}
+ .phone.dark{--bgCanvas:#191917;--bgSurface:rgba(40,41,38,.78);--bgSubtle:rgba(48,49,45,.74);--bgInput:rgba(25,25,23,.56);--borderSubtle:rgba(255,255,255,.13);--divider:rgba(255,255,255,.14);--borderInteractive:#7A7C76;--textPrimary:#F4F4F2;--textSecondary:#A6A7A2;--accentText:#A8D030}
+ header{height:76px;flex:none;display:flex;align-items:center;justify-content:space-between;position:relative;margin:0 -4px}
+ .round{width:44px;height:44px;border-radius:9999px;background:var(--bgSubtle);border:1px solid var(--borderSubtle);display:grid;place-items:center}
+ svg.i,.round svg,.field svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+ .right{display:flex;gap:8px}
+ .brand{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+ .brand b{display:flex;gap:6px;align-items:center;justify-content:center;font:700 16px 'Plus Jakarta Sans';letter-spacing:.14em}
+ .brand b svg{width:20px;height:20px}
+ .brand small{display:block;font-size:12px;color:var(--textSecondary)}
+ .stage{flex:1;display:grid;place-items:center;position:relative}
+ .disc{width:322px;height:322px;border-radius:9999px;background:var(--bgSurface);display:grid;place-items:center}
+ .disc img{width:316px}
+ h1{font:700 32px/36px 'Plus Jakarta Sans';letter-spacing:-.8px}
+ .sub{margin-top:8px;font-size:16px;line-height:22px;color:var(--textSecondary)}
+ .btn{height:52px;border-radius:9999px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600}
+ .primary{background:var(--accentBg);color:var(--accentOnBg)}
+ .secondary{background:var(--bgSurface);border:1px solid var(--borderSubtle)}
+ .actions{margin-top:24px;display:flex;flex-direction:column;gap:12px}
+ .links{margin-top:8px;display:flex;justify-content:space-between;font-size:14px}
+ .links span,.terms{height:44px;display:flex;align-items:center}
+ .links span:first-child{color:var(--accentText);font-weight:600}
+ .links span:last-child{color:var(--textSecondary);font-weight:500}
+ .terms{justify-content:center;font-size:12px;color:var(--textSecondary);border-top:1px solid var(--divider);height:36px;align-items:flex-end}
+ .intro{flex:1;display:flex;flex-direction:column;justify-content:center}
+ .intro svg{width:56px;height:56px;margin:0 0 20px -6px}
+ .label{font-size:14px;font-weight:600;margin-bottom:5px}
+ .field{height:52px;border-radius:16px;background:var(--bgInput);border:1px solid var(--divider);display:flex;align-items:center;gap:12px;padding:0 16px;margin-bottom:12px;color:var(--textSecondary);font-size:16px}
+ .field svg:last-child:not(:first-child){margin-left:auto}
+ .opts{display:flex;justify-content:space-between;align-items:center;height:44px;margin-bottom:12px;font-size:14px}
+ .check{display:flex;gap:10px;align-items:center}
+ .check i{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--borderInteractive);background:var(--bgInput)}
+ .opts>span:last-child{color:var(--accentText);font-weight:600;font-size:13px}
+ .or{display:flex;align-items:center;gap:12px;margin:20px 0 14px;font-size:12px;color:var(--textSecondary)}
+ .or:before,.or:after{content:"";flex:1;height:1px;background:var(--divider)}
+ .social{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+ .social .btn{font-size:14px;height:48px}
+ .social svg{width:17px;height:17px;fill:currentColor}
+ .create{margin-top:16px;height:44px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;color:var(--textSecondary)}
+ .create b{color:var(--accentText);font-weight:600}
+ .demo{height:36px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--textSecondary)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="z" viewBox="0 0 32 32"><g fill="#9CC22A"><path d="M9.6 3.8 H28.0 L20.4 10.6 H9.0 Q5.8 10.6 4.2 14.0 V9.4 C4.2 5.9 6.4 3.8 9.6 3.8 Z"/><path d="M27.0 7.0 Q17.2 17.2 5.0 25.0 Q14.8 14.8 27.0 7.0 Z"/><path d="M22.4 28.2 H4.0 L11.6 21.4 H23.0 Q26.2 21.4 27.8 18.0 V22.6 C27.8 26.1 25.6 28.2 22.4 28.2 Z"/></g></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="a11y" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><path d="M5 9l7 1 7-1M12 10v5M12 15l-3 6M12 15l3 6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+<section class="phone"><header><span class="round"><svg class="i"><use href="#back"/></svg></span><span class="brand"><b><svg><use href="#z"/></svg>ZENVU</b><small>Crafted for few</small></span><span class="right"><span class="round"><svg class="i"><use href="#sun"/></svg></span><span class="round"><svg class="i"><use href="#a11y"/></svg></span></span></header>
+ <div class="stage"><div class="disc"><img src="../../assets/products/audifonos-pro-x-stage.webp" alt="Audífonos"></div></div>
+ <h1>Accede a ZENVU</h1><p class="sub">Compra piezas seleccionadas o administra tu tienda.</p>
+ <div class="actions"><div class="btn primary">Iniciar sesión <svg class="i"><use href="#arrow"/></svg></div><div class="btn secondary">Crear cuenta</div></div>
+ <div class="links"><span>Recuperar clave</span><span>Explorar catálogo</span></div>
+ <div class="terms">Términos y privacidad</div></section>
+<section class="phone"><header><span class="round"><svg class="i"><use href="#back"/></svg></span><span class="brand"><b><svg><use href="#z"/></svg>ZENVU</b><small>Crafted for few</small></span><span class="right"><span class="round"><svg class="i"><use href="#sun"/></svg></span><span class="round"><svg class="i"><use href="#a11y"/></svg></span></span></header>
+ <div class="intro"><svg><use href="#z"/></svg><h1>Iniciar sesión</h1><p class="sub">Usa tu correo y contraseña para entrar.</p></div>
+ <p class="label">Correo</p><div class="field"><svg class="i"><use href="#mail"/></svg>nombre@correo.com</div>
+ <p class="label">Contraseña</p><div class="field"><svg class="i"><use href="#lock"/></svg>Tu contraseña<svg class="i"><use href="#eye"/></svg></div>
+ <div class="opts"><span class="check"><i></i>Recordarme</span><span>¿Olvidaste tu clave?</span></div>
+ <div class="btn primary">Entrar</div>
+ <div class="or">O entra con</div><div class="social"><div class="btn secondary"><svg viewBox="0 0 24 24"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3zM12 22c2.7 0 5-.9 6.6-2.5L15.4 17c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22zM6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9zM12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.8A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.7 9.4 6 12 6z"/></svg>Google</div><div class="btn secondary"><svg viewBox="0 0 24 24"><path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5a4.3 4.3 0 0 0-3.4-1.8c-1.4-.2-2.8.9-3.5.9s-1.8-.9-3-.8a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3.1.7 2-1.1 2.8-2.3c.9-1.3 1.3-2.6 1.3-2.6s-2.6-1-2.6-3.8zM14.1 5.8c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2-.5 2.7-1.3z"/></svg>Apple</div><div class="btn secondary"><svg viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.5-3.4h-3.2V8.4c0-1 .4-1.8 1.9-1.8h1.4V3.7c-.7-.1-1.5-.2-2.3-.2-2.4 0-4 1.5-4 4.1v3H7.8V14h2.7v8z"/></svg>Facebook</div></div>
+ <div class="create">¿Aún no tienes cuenta? <b>Crear cuenta</b></div><div class="demo">Cuentas de prueba ›</div></section>
+<section class="phone dark"><header><span class="round"><svg class="i"><use href="#back"/></svg></span><span class="brand"><b><svg><use href="#z"/></svg>ZENVU</b><small>Crafted for few</small></span><span class="right"><span class="round"><svg class="i"><use href="#moon"/></svg></span><span class="round"><svg class="i"><use href="#a11y"/></svg></span></span></header>
+ <div class="stage"><div class="disc"><img src="../../assets/products/audifonos-pro-x-stage.webp" alt="Audífonos"></div></div>
+ <h1>Accede a ZENVU</h1><p class="sub">Compra piezas seleccionadas o administra tu tienda.</p>
+ <div class="actions"><div class="btn primary">Iniciar sesión <svg class="i"><use href="#arrow"/></svg></div><div class="btn secondary">Crear cuenta</div></div>
+ <div class="links"><span>Recuperar clave</span><span>Explorar catálogo</span></div>
+ <div class="terms">Términos y privacidad</div></section>
+</body></html>

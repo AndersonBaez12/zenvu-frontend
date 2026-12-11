@@ -21,6 +21,9 @@ export interface AccessibilitySettings {
   readonly fontScaleMultiplier: FontScaleMultiplier;
   readonly reducedTransparency: boolean;
   readonly reducedMotion: boolean;
+  /** Más espacio entre líneas, letras y palabras. */
+  readonly readingMode: boolean;
+  readonly boldText: boolean;
 }
 
 export const DEFAULT_ACCESSIBILITY_SETTINGS: AccessibilitySettings = {
@@ -28,6 +31,8 @@ export const DEFAULT_ACCESSIBILITY_SETTINGS: AccessibilitySettings = {
   fontScaleMultiplier: 1,
   reducedTransparency: false,
   reducedMotion: false,
+  readingMode: false,
+  boldText: false,
 } as const;
 
 /** Los 5 estados obligatorios en toda vista de datos (Estándar v1.2 §5) */

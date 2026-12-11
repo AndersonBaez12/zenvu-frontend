@@ -102,6 +102,17 @@ export function formatBogotaDate(date: Date): string {
   }
 }
 
+/** Hora en America/Bogota, por ejemplo «12:10 p. m.» */
+export function formatBogotaTime(iso: string): string {
+  const date = new Date(iso);
+  try {
+    return new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', hour: 'numeric', minute: '2-digit' }).format(date);
+  } catch {
+    const bogota = new Date(date.getTime() - 5 * 60 * 60 * 1000);
+    return `${String(bogota.getUTCHours()).padStart(2, '0')}:${String(bogota.getUTCMinutes()).padStart(2, '0')}`;
+  }
+}
+
 /** Normaliza cadenas para búsqueda insensible a mayúsculas y tildes (es-CO) */
 export function normalizeSearchText(input: string): string {
   return input

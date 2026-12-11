@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>ZENVU — tu tarjeta</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#757370;min-height:100vh;display:grid;place-items:center;padding:24px;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}
+/* tokens de src/theme/tokens.ts */
+.phone{width:390px;height:844px;position:relative;overflow:hidden;background:#E5E2DC;color:#1B1B19;perspective:1000px}
+.card{position:absolute;left:52px;top:64px;width:286px;height:440px;border-radius:24px;background:#1B1B19;color:#F4F4F2;box-shadow:0 30px 50px rgba(27,27,25,.28);
+ padding:28px;display:flex;flex-direction:column;transform-style:preserve-3d;transition:all .7s cubic-bezier(.3,0,.1,1),transform .15s linear;outline:2px solid transparent;outline-offset:6px}
+.hole{width:46px;height:9px;border-radius:9px;background:#E5E2DC;margin:-8px auto 0;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.card svg{width:64px;height:64px;fill:#9CC22A;margin-top:44px;transition:all .7s}
+.name{margin-top:auto;font:500 30px/36px 'Plus Jakarta Sans';letter-spacing:-.6px;overflow-wrap:anywhere}
+.key{height:20px;margin-top:6px;font-size:15px;letter-spacing:.3em;color:#9CC22A;overflow:hidden;white-space:nowrap}
+.base{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.14);margin-top:18px;padding-top:16px;font-size:12px;color:#A6A7A2}
+.base b{font:600 12px 'Plus Jakarta Sans';letter-spacing:.42em;color:#F4F4F2}
+.login .card{left:24px;top:76px;width:342px;height:214px;padding:22px 24px}
+.login .card svg{width:30px;height:30px;margin:-6px 0 0}
+.login .hole{display:none}
+.login .base{margin-top:10px;padding-top:12px}
+.ready .card{outline-color:#9CC22A}
+.v{position:absolute;left:24px;right:24px;bottom:24px;transition:opacity .35s,transform .55s}
+.primary{width:100%;height:52px;border-radius:9999px;background:#9CC22A;color:#141510;font-weight:600}
+.two{display:flex;justify-content:space-between;margin-top:8px}
+.two button{height:44px;padding:0 8px;font-size:14px;font-weight:500}
+h1{font:500 22px 'Plus Jakarta Sans';letter-spacing:-.4px;text-align:center;margin-bottom:28px}
+.in{opacity:0;transform:translateY(24px);pointer-events:none;top:326px;display:flex;flex-direction:column}
+.login .in{opacity:1;transform:none;pointer-events:auto;transition-delay:.2s}
+.login .out{opacity:0;pointer-events:none}
+.in input{height:58px;border-bottom:1px solid #757370;font-size:18px;outline:none;margin-bottom:6px}
+.in input:focus{border-bottom:2px solid #4F660E}
+.forgot{align-self:flex-end;height:44px;font-size:13px;color:#4F660E;font-weight:600;margin-bottom:16px}
+.primary:disabled{opacity:.4}
+.social{display:flex;justify-content:center;gap:12px;margin-top:auto}
+.social button{height:44px;padding:0 18px;border:1px solid rgba(27,27,25,.12);border-radius:9999px;font-size:13px;font-weight:500}
+.back{position:absolute;left:14px;top:16px;width:44px;height:44px;font-size:22px;opacity:0;pointer-events:none}
+.login .back{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main class="phone" id="app">
+ <button class="back" id="back" aria-label="Volver">‹</button>
+ <div class="card" id="card">
+  <i class="hole"></i>
+  <svg viewBox="24 52 416 416" aria-hidden="true"><path d="M118 72H408L300 162H122C95 162 74 180 62 207L66 134C71 97 90 72 118 72Z"/><path d="M378 124L350 174L192 320L76 405L138 336L300 184Z"/><path d="M60 448L168 352H346C372 352 393 338 406 314L401 386C396 423 372 448 336 448Z"/></svg>
+  <p class="name" id="name">Tu nombre<br>va aquí</p>
+  <p class="key" id="key"></p>
+  <div class="base"><b>ZENVU</b><span>Crafted for few</span></div>
+ </div>
+ <section class="v out">
+  <button class="primary" id="open">Iniciar sesión</button>
+  <div class="two"><button>Crear cuenta</button><button>Explorar catálogo</button></div>
+ </section>
+ <section class="v in">
+  <h1>Iniciar sesión</h1>
+  <input id="u-mail" type="email" placeholder="Correo" aria-label="Correo" autocomplete="off">
+  <input id="u-pass" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="off">
+  <button class="forgot">¿Olvidaste tu clave?</button>
+  <button class="primary" id="enter" disabled>Entrar</button>
+  <div class="social"><button>Google</button><button>Apple</button><button>Facebook</button></div>
+ </section>
+</main>
+<script>
+const $=(i)=>document.getElementById(i),app=$('app'),card=$('card'),mail=$('u-mail'),pass=$('u-pass');
+$('open').onclick=()=>app.classList.add('login');
+$('back').onclick=()=>app.classList.remove('login');
+card.onpointermove=(e)=>{const r=card.getBoundingClientRect();card.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*14}deg)`};
+card.onpointerleave=()=>{card.style.transform=''};
+function engrave(){
+ const user=mail.value.split('@')[0].split(/[._-]/)[0].slice(0,14);
+ if(user)$('name').textContent=user[0].toUpperCase()+user.slice(1);else $('name').innerHTML='Tu nombre<br>va aquí';
+ $('key').textContent='•'.repeat(Math.min(pass.value.length,18));
+ const ok=/^\S+@\S+\.\S+$/.test(mail.value)&&pass.value.length>0;
+ $('enter').disabled=!ok;app.classList.toggle('ready',ok);
+}
+mail.oninput=pass.oninput=engrave;
+</script>
+</body></html>
